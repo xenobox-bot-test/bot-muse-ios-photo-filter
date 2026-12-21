@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 final class EditorCropCoverageTests: XCTestCase {
     private func makeModel() -> PhotoEditorModel {
-        PhotoEditorModel(original: CIImage(color: .orange).cropped(to: CGRect(x: 0, y: 0, width: 10, height: 6)))
+        PhotoEditorModel(original: CIImage(color: .red).cropped(to: CGRect(x: 0, y: 0, width: 10, height: 6)))
     }
 
     func testClearCropWhenNoneDoesNotAddUndoStep() {
