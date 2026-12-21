@@ -1,0 +1,73 @@
+import CoreImage
+import Foundation
+import PhotosUI
+import SwiftUI
+
+@MainActor
+public final class PhotoSelectionModel: ObservableObject {
+    @Published public private(set) var editor: PhotoEditorModel?
+    @Published public private(set) var errorMessage: String?
+
+    public init() {}
+
+    @discardableResult
+    public func load(data: Data) -> Bool {
+        guard let image = CIImage(data: data) else {
+            errorMessage = "이미지를 읽을 수 없어요"
+            return false
+        }
+        editor = PhotoEditorModel(original: ImageMemoryPolicy().previewImage(image))
+        errorMessage = nil
+        return true
+    }
+
+    public func clear() {
+        editor = nil
+        errorMessage = nil
+    }
+}
+
+public struct PhotoFilterAppShell: View {
+    @StateObject private var selection = PhotoSelectionModel()
+    @State private var pickerItem: PhotosPickerItem?
+    public let library: PhotoLibrary
+
+    public init(library: PhotoLibrary = PhotoLibrary()) {
+        self.library = library
+    }
+
+    public var body: some View {
+        NavigationStack {
+            VStack {
+                PhotosPicker(selection: $pickerItem, matching: .images) {
+                    Label("사진 선택", systemImage: "photo")
+                }
+                if let errorMessage = selection.errorMessage {
+                    Text(errorMessage)
+                        .foregroundStyle(.red)
+                }
+                if let editor = selection.editor {
+                    PhotoEditorCanvas(model: editor)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            ForEach(FilterPreset.allCases, id: \.self) { preset in
+                                Button(preset.rawValue) {
+                                    editor.applyPreset(preset)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    PhotoLibraryView(library: library)
+                }
+            }
+            .navigationTitle("사진 필터")
+            .task(id: pickerItem) {
+                guard let pickerItem else { return }
+                if let data = try? await pickerItem.loadTransferable(type: Data.self) {
+                    selection.load(data: data)
+                }
+            }
+        }
+    }
+}
