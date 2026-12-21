@@ -1,0 +1,100 @@
+import Foundation
+import SwiftUI
+
+@MainActor
+public final class CustomPresetModel: ObservableObject {
+    @Published public private(set) var presets: [CustomPreset] = []
+    @Published public private(set) var errorMessage: String?
+    private let store: PresetStore
+
+    public init(store: PresetStore) {
+        self.store = store
+        reload()
+    }
+
+    public static func applicationSupport() -> CustomPresetModel {
+        let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return CustomPresetModel(store: PresetStore(fileURL: directory.appendingPathComponent("custom-presets.json")))
+    }
+
+    public func reload() {
+        do {
+            presets = try store.load()
+            errorMessage = nil
+        } catch {
+            errorMessage = "프리셋을 읽을 수 없어요"
+        }
+    }
+
+    @discardableResult
+    public func save(name: String, settings: FilterSettings) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            errorMessage = "프리셋 이름을 입력해 주세요"
+            return false
+        }
+        presets.removeAll { $0.name == trimmed }
+        presets.append(CustomPreset(name: trimmed, settings: settings))
+        return persist()
+    }
+
+    public func delete(_ preset: CustomPreset) {
+        presets.removeAll { $0.id == preset.id }
+        _ = persist()
+    }
+
+    public func apply(_ preset: CustomPreset, to editor: PhotoEditorModel) {
+        editor.applySettings(preset.settings)
+    }
+
+    private func persist() -> Bool {
+        do {
+            try store.save(presets)
+            errorMessage = nil
+            return true
+        } catch {
+            errorMessage = "프리셋을 저장할 수 없어요"
+            return false
+        }
+    }
+}
+
+public struct CustomPresetView: View {
+    @ObservedObject private var model: CustomPresetModel
+    @ObservedObject private var editor: PhotoEditorModel
+    @State private var name = ""
+
+    public init(model: CustomPresetModel, editor: PhotoEditorModel) {
+        self.model = model
+        self.editor = editor
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                TextField("프리셋 이름", text: $name)
+                Button("저장") {
+                    if model.save(name: name, settings: editor.settings) {
+                        name = ""
+                    }
+                }
+            }
+            if let errorMessage = model.errorMessage {
+                Text(errorMessage)
+                    .foregroundStyle(.red)
+            }
+            ForEach(model.presets) { preset in
+                HStack {
+                    Button(preset.name) {
+                        model.apply(preset, to: editor)
+                    }
+                    Spacer()
+                    Button("삭제", role: .destructive) {
+                        model.delete(preset)
+                    }
+                }
+            }
+        }
+    }
+}
