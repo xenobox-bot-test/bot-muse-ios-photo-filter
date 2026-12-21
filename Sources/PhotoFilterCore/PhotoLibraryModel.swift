@@ -1,0 +1,103 @@
+import Foundation
+import SwiftUI
+
+public struct PhotoLibraryStore: Sendable {
+    public let fileURL: URL
+
+    public init(fileURL: URL) {
+        self.fileURL = fileURL
+    }
+
+    public func load() throws -> [PhotoItem] {
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
+        return try JSONDecoder().decode([PhotoItem].self, from: Data(contentsOf: fileURL))
+    }
+
+    public func save(_ photos: [PhotoItem]) throws {
+        try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(photos).write(to: fileURL, options: .atomic)
+    }
+}
+
+@MainActor
+public final class PhotoLibraryModel: ObservableObject {
+    @Published public private(set) var library: PhotoLibrary
+    @Published public private(set) var errorMessage: String?
+    private let store: PhotoLibraryStore
+
+    public init(store: PhotoLibraryStore) {
+        self.store = store
+        do {
+            library = PhotoLibrary(photos: try store.load())
+            errorMessage = nil
+        } catch {
+            library = PhotoLibrary()
+            errorMessage = "사진 목록을 읽을 수 없어요"
+        }
+    }
+
+    public static func applicationSupport() -> PhotoLibraryModel {
+        let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return PhotoLibraryModel(store: PhotoLibraryStore(fileURL: directory.appendingPathComponent("photo-library.json")))
+    }
+
+    @discardableResult
+    public func add(title: String, album: String, tagsText: String) -> Bool {
+        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanAlbum = album.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanTitle.isEmpty, !cleanAlbum.isEmpty else {
+            errorMessage = "제목과 앨범을 입력해 주세요"
+            return false
+        }
+        let tags = tagsText.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        library.photos.append(PhotoItem(title: cleanTitle, album: cleanAlbum, tags: tags))
+        return persist()
+    }
+
+    public func delete(_ photo: PhotoItem) {
+        library.photos.removeAll { $0.id == photo.id }
+        _ = persist()
+    }
+
+    private func persist() -> Bool {
+        do {
+            try store.save(library.photos)
+            errorMessage = nil
+            return true
+        } catch {
+            errorMessage = "사진 목록을 저장할 수 없어요"
+            return false
+        }
+    }
+}
+
+public struct PhotoLibraryManagerView: View {
+    @ObservedObject private var model: PhotoLibraryModel
+    @State private var title = ""
+    @State private var album = ""
+    @State private var tags = ""
+
+    public init(model: PhotoLibraryModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField("사진 제목", text: $title)
+            TextField("앨범", text: $album)
+            TextField("태그, 쉼표로 구분", text: $tags)
+            Button("사진 정보 추가") {
+                if model.add(title: title, album: album, tagsText: tags) {
+                    title = ""
+                    tags = ""
+                }
+            }
+            if let errorMessage = model.errorMessage {
+                Text(errorMessage)
+                    .foregroundStyle(.red)
+            }
+            PhotoLibraryView(library: model.library)
+        }
+    }
+}

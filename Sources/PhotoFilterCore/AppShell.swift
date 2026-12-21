@@ -60,7 +60,7 @@ public struct PhotoFilterAppShell: View {
                     }
                     CustomPresetView(model: customPresets, editor: editor)
                 } else {
-                    PhotoLibraryView(library: library)
+                    PhotoLibraryManagerView(model: photoLibrary)
                 }
             }
             .navigationTitle("사진 필터")
