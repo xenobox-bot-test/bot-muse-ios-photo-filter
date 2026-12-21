@@ -6,22 +6,62 @@ import SwiftUI
 public final class PhotoEditorModel: ObservableObject {
     @Published public var settings: FilterSettings
     @Published public var comparisonFraction: Double
+    @Published public private(set) var quarterTurns: Int
     public let original: CIImage
-    private let pipeline = FilterPipeline()
+    private var history: EditHistory
+    private let exporter = ImageExporter()
     private let context = CIContext()
 
     public init(original: CIImage, settings: FilterSettings = .identity, comparisonFraction: Double = 0.5) {
         self.original = original
         self.settings = settings
         self.comparisonFraction = min(max(comparisonFraction, 0), 1)
+        self.quarterTurns = 0
+        self.history = EditHistory(current: EditState(settings: settings))
     }
 
+    public var canUndo: Bool { history.canUndo }
+    public var canRedo: Bool { history.canRedo }
+
     public var edited: CIImage {
-        pipeline.apply(settings, to: original)
+        exporter.transformed(original, state: currentState)
+    }
+
+    private var currentState: EditState {
+        EditState(settings: settings, quarterTurns: quarterTurns)
     }
 
     public func applyPreset(_ preset: FilterPreset) {
         settings = preset.settings
+        history.apply(currentState)
+    }
+
+    public func rotate() {
+        quarterTurns = (quarterTurns + 1) % 4
+        history.apply(currentState)
+    }
+
+    public func undo() {
+        restore(history.undo())
+    }
+
+    public func redo() {
+        restore(history.redo())
+    }
+
+    public func reset() {
+        settings = .identity
+        quarterTurns = 0
+        history.apply(currentState)
+    }
+
+    public func export(format: ExportFormat) -> Data? {
+        exporter.export(original, state: currentState, format: format)
+    }
+
+    private func restore(_ state: EditState) {
+        settings = state.settings
+        quarterTurns = state.quarterTurns
     }
 
     public func setComparisonFraction(_ value: Double) {
@@ -59,6 +99,14 @@ public struct PhotoEditorCanvas: View {
             sliderRow("노출", value: $model.settings.exposure, range: -2...2)
             sliderRow("대비", value: $model.settings.contrast, range: 0.5...1.5)
             sliderRow("채도", value: $model.settings.saturation, range: 0...2)
+            HStack {
+                Button("되돌리기") { model.undo() }
+                    .disabled(!model.canUndo)
+                Button("다시 실행") { model.redo() }
+                    .disabled(!model.canRedo)
+                Button("회전") { model.rotate() }
+                Button("초기화") { model.reset() }
+            }
         }
         .padding()
     }
