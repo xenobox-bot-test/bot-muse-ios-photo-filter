@@ -32,7 +32,11 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public func applyPreset(_ preset: FilterPreset) {
-        settings = preset.settings
+        applySettings(preset.settings)
+    }
+
+    public func applySettings(_ newSettings: FilterSettings) {
+        settings = newSettings
         history.apply(currentState)
     }
 
