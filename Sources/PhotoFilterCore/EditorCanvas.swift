@@ -41,6 +41,10 @@ public final class PhotoEditorModel: ObservableObject {
         "\(Int((comparisonFraction * 100).rounded()))%"
     }
 
+    public var rotationDegreeText: String {
+        "\(quarterTurns * 90)°"
+    }
+
     public var editedDimensionText: String {
         let extent = edited.extent
         return "\(Int(extent.width.rounded())) x \(Int(extent.height.rounded()))"
@@ -167,7 +171,7 @@ public struct PhotoEditorCanvas: View {
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
-            Text(model.editedDimensionText)
+            Text("\(model.editedDimensionText) · \(model.rotationDegreeText)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
