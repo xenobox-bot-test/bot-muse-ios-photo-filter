@@ -37,6 +37,11 @@ public final class PhotoEditorModel: ObservableObject {
         exporter.transformed(original, state: currentState)
     }
 
+    public var editedDimensionText: String {
+        let extent = edited.extent
+        return "\(Int(extent.width.rounded())) x \(Int(extent.height.rounded()))"
+    }
+
     private var currentState: EditState {
         EditState(settings: settings, cropRect: cropRect, quarterTurns: quarterTurns)
     }
@@ -158,6 +163,9 @@ public struct PhotoEditorCanvas: View {
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
+            Text(model.editedDimensionText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
             Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
             sliderRow("노출", value: $model.settings.exposure, range: -2...2)
             sliderRow("대비", value: $model.settings.contrast, range: 0.5...1.5)
