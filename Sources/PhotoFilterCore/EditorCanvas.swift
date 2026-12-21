@@ -37,6 +37,10 @@ public final class PhotoEditorModel: ObservableObject {
         exporter.transformed(original, state: currentState)
     }
 
+    public var comparisonPercentText: String {
+        "\(Int((comparisonFraction * 100).rounded()))%"
+    }
+
     public var editedDimensionText: String {
         let extent = edited.extent
         return "\(Int(extent.width.rounded())) x \(Int(extent.height.rounded()))"
@@ -166,7 +170,14 @@ public struct PhotoEditorCanvas: View {
             Text(model.editedDimensionText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
+            HStack {
+                Text("비교")
+                Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
+                Text(model.comparisonPercentText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 44, alignment: .trailing)
+            }
             sliderRow("노출", value: $model.settings.exposure, range: -2...2)
             sliderRow("대비", value: $model.settings.contrast, range: 0.5...1.5)
             sliderRow("채도", value: $model.settings.saturation, range: 0...2)
