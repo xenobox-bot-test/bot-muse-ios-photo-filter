@@ -30,6 +30,7 @@ public final class PhotoSelectionModel: ObservableObject {
 public struct PhotoFilterAppShell: View {
     @StateObject private var selection = PhotoSelectionModel()
     @StateObject private var customPresets = CustomPresetModel.applicationSupport()
+    @StateObject private var photoLibrary = PhotoLibraryModel.applicationSupport()
     @State private var pickerItem: PhotosPickerItem?
     public let library: PhotoLibrary
 
@@ -60,7 +61,7 @@ public struct PhotoFilterAppShell: View {
                     }
                     CustomPresetView(model: customPresets, editor: editor)
                 } else {
-                    PhotoLibraryView(library: library)
+                    PhotoLibraryManagerView(model: photoLibrary)
                 }
             }
             .navigationTitle("사진 필터")
