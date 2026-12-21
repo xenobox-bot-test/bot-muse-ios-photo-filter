@@ -52,6 +52,34 @@ public struct EditHistory: Equatable, Sendable {
 public enum ExportFormat: Sendable {
     case png
     case jpeg(quality: Double)
+
+    public var displayName: String {
+        switch self {
+        case .png: return "PNG"
+        case .jpeg: return "JPEG"
+        }
+    }
+
+    public var fileExtension: String {
+        switch self {
+        case .png: return "png"
+        case .jpeg: return "jpg"
+        }
+    }
+}
+
+public struct ExportedPhoto: Equatable, Identifiable, Sendable {
+    public let url: URL
+    public let formatName: String
+    public let byteCount: Int
+
+    public init(url: URL, formatName: String, byteCount: Int) {
+        self.url = url
+        self.formatName = formatName
+        self.byteCount = byteCount
+    }
+
+    public var id: URL { url }
 }
 
 public struct ImageExporter: Sendable {
