@@ -4,10 +4,18 @@ import SwiftUI
 
 @MainActor
 public final class PhotoEditorModel: ObservableObject {
-    @Published public var settings: FilterSettings
+    @Published public var settings: FilterSettings {
+        didSet { clearExport() }
+    }
     @Published public var comparisonFraction: Double
-    @Published public private(set) var quarterTurns: Int
-    @Published public private(set) var cropRect: CGRect?
+    @Published public private(set) var quarterTurns: Int {
+        didSet { clearExport() }
+    }
+    @Published public private(set) var cropRect: CGRect? {
+        didSet { clearExport() }
+    }
+    @Published public private(set) var exportedPhoto: ExportedPhoto?
+    @Published public private(set) var exportErrorMessage: String?
     public let original: CIImage
     private var history: EditHistory
     private let exporter = ImageExporter()
@@ -85,6 +93,34 @@ public final class PhotoEditorModel: ObservableObject {
         exporter.export(original, state: currentState, format: format)
     }
 
+    @discardableResult
+    public func exportToFile(format: ExportFormat, directory: URL = FileManager.default.temporaryDirectory) -> Bool {
+        guard let data = export(format: format) else {
+            exportedPhoto = nil
+            exportErrorMessage = "사진을 내보낼 수 없어요"
+            return false
+        }
+        let url = directory
+            .appendingPathComponent("photo-filter-\(UUID().uuidString)")
+            .appendingPathExtension(format.fileExtension)
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try data.write(to: url, options: .atomic)
+            exportedPhoto = ExportedPhoto(url: url, formatName: format.displayName, byteCount: data.count)
+            exportErrorMessage = nil
+            return true
+        } catch {
+            exportedPhoto = nil
+            exportErrorMessage = "내보낸 사진을 저장할 수 없어요"
+            return false
+        }
+    }
+
+    public func clearExport() {
+        exportedPhoto = nil
+        exportErrorMessage = nil
+    }
+
     private func restore(_ state: EditState) {
         settings = state.settings
         quarterTurns = state.quarterTurns
@@ -139,6 +175,24 @@ public struct PhotoEditorCanvas: View {
                 Button("여백 크롭") { model.cropInset(fraction: 0.1) }
                 Button("크롭 해제") { model.clearCrop() }
                     .disabled(model.cropRect == nil)
+            }
+            HStack {
+                Button("PNG 내보내기") { model.exportToFile(format: .png) }
+                Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: 0.9)) }
+                if let exportedPhoto = model.exportedPhoto {
+                    ShareLink(item: exportedPhoto.url) {
+                        Label("공유", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+            if let exportedPhoto = model.exportedPhoto {
+                Text("\(exportedPhoto.formatName) · \(exportedPhoto.byteCount) bytes")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let exportErrorMessage = model.exportErrorMessage {
+                Text(exportErrorMessage)
+                    .foregroundStyle(.red)
             }
         }
         .padding()
