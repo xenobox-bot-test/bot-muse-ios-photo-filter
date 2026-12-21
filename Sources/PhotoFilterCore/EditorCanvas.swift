@@ -45,6 +45,15 @@ public final class PhotoEditorModel: ObservableObject {
         "\(quarterTurns * 90)°"
     }
 
+    public var historyStatusText: String {
+        switch (canUndo, canRedo) {
+        case (false, false): return "편집 기록 없음"
+        case (true, false): return "되돌리기 가능"
+        case (false, true): return "다시 실행 가능"
+        case (true, true): return "되돌리기와 다시 실행 가능"
+        }
+    }
+
     public var settingsSummaryText: String {
         String(format: "노출 %.1f · 대비 %.1f · 채도 %.1f", settings.exposure, settings.contrast, settings.saturation)
     }
@@ -196,6 +205,9 @@ public struct PhotoEditorCanvas: View {
             sliderRow("노출", value: $model.settings.exposure, range: -2...2)
             sliderRow("대비", value: $model.settings.contrast, range: 0.5...1.5)
             sliderRow("채도", value: $model.settings.saturation, range: 0...2)
+            Text(model.historyStatusText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
             HStack {
                 Button("되돌리기") { model.undo() }
                     .disabled(!model.canUndo)
