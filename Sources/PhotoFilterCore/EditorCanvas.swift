@@ -7,6 +7,7 @@ public final class PhotoEditorModel: ObservableObject {
     @Published public var settings: FilterSettings
     @Published public var comparisonFraction: Double
     @Published public private(set) var quarterTurns: Int
+    @Published public private(set) var cropRect: CGRect?
     public let original: CIImage
     private var history: EditHistory
     private let exporter = ImageExporter()
@@ -17,6 +18,7 @@ public final class PhotoEditorModel: ObservableObject {
         self.settings = settings
         self.comparisonFraction = min(max(comparisonFraction, 0), 1)
         self.quarterTurns = 0
+        self.cropRect = nil
         self.history = EditHistory(current: EditState(settings: settings))
     }
 
@@ -28,7 +30,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     private var currentState: EditState {
-        EditState(settings: settings, quarterTurns: quarterTurns)
+        EditState(settings: settings, cropRect: cropRect, quarterTurns: quarterTurns)
     }
 
     public func applyPreset(_ preset: FilterPreset) {
@@ -37,6 +39,25 @@ public final class PhotoEditorModel: ObservableObject {
 
     public func applySettings(_ newSettings: FilterSettings) {
         settings = newSettings
+        history.apply(currentState)
+    }
+
+    public func cropToCenterSquare() {
+        let extent = original.extent
+        let side = min(extent.width, extent.height)
+        cropRect = CGRect(x: extent.midX - side / 2, y: extent.midY - side / 2, width: side, height: side)
+        history.apply(currentState)
+    }
+
+    public func cropInset(fraction: Double) {
+        let clamped = min(max(fraction, 0), 0.45)
+        let extent = original.extent
+        cropRect = extent.insetBy(dx: extent.width * clamped, dy: extent.height * clamped)
+        history.apply(currentState)
+    }
+
+    public func clearCrop() {
+        cropRect = nil
         history.apply(currentState)
     }
 
@@ -56,6 +77,7 @@ public final class PhotoEditorModel: ObservableObject {
     public func reset() {
         settings = .identity
         quarterTurns = 0
+        cropRect = nil
         history.apply(currentState)
     }
 
@@ -66,6 +88,7 @@ public final class PhotoEditorModel: ObservableObject {
     private func restore(_ state: EditState) {
         settings = state.settings
         quarterTurns = state.quarterTurns
+        cropRect = state.cropRect
     }
 
     public func setComparisonFraction(_ value: Double) {
@@ -110,6 +133,12 @@ public struct PhotoEditorCanvas: View {
                     .disabled(!model.canRedo)
                 Button("회전") { model.rotate() }
                 Button("초기화") { model.reset() }
+            }
+            HStack {
+                Button("정사각 크롭") { model.cropToCenterSquare() }
+                Button("여백 크롭") { model.cropInset(fraction: 0.1) }
+                Button("크롭 해제") { model.clearCrop() }
+                    .disabled(model.cropRect == nil)
             }
         }
         .padding()
