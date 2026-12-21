@@ -45,6 +45,10 @@ public final class PhotoEditorModel: ObservableObject {
         "\(quarterTurns * 90)°"
     }
 
+    public var settingsSummaryText: String {
+        String(format: "노출 %.1f · 대비 %.1f · 채도 %.1f", settings.exposure, settings.contrast, settings.saturation)
+    }
+
     public var cropStatusText: String {
         cropRect == nil ? "크롭 없음" : "크롭 적용"
     }
@@ -186,6 +190,9 @@ public struct PhotoEditorCanvas: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 44, alignment: .trailing)
             }
+            Text(model.settingsSummaryText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
             sliderRow("노출", value: $model.settings.exposure, range: -2...2)
             sliderRow("대비", value: $model.settings.contrast, range: 0.5...1.5)
             sliderRow("채도", value: $model.settings.saturation, range: 0...2)
