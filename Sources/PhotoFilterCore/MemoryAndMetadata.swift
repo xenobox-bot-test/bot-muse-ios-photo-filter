@@ -1,0 +1,87 @@
+import CoreImage
+import Foundation
+import ImageIO
+
+public struct ImageMemoryPolicy: Equatable, Sendable {
+    public var maxPreviewDimension: CGFloat
+    public var tileDimension: CGFloat
+
+    public init(maxPreviewDimension: CGFloat = 2048, tileDimension: CGFloat = 1024) {
+        self.maxPreviewDimension = max(1, maxPreviewDimension)
+        self.tileDimension = max(1, tileDimension)
+    }
+
+    public func previewScale(for extent: CGRect) -> CGFloat {
+        let longest = max(extent.width, extent.height)
+        guard longest > 0 else { return 1 }
+        return min(1, maxPreviewDimension / longest)
+    }
+
+    public func previewImage(_ image: CIImage) -> CIImage {
+        let scale = previewScale(for: image.extent)
+        guard scale < 1 else { return image }
+        return image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+    }
+
+    public func tileRects(for extent: CGRect) -> [CGRect] {
+        guard extent.width > 0, extent.height > 0 else { return [] }
+        var rects: [CGRect] = []
+        var y = extent.minY
+        while y < extent.maxY {
+            var x = extent.minX
+            while x < extent.maxX {
+                rects.append(CGRect(x: x, y: y, width: min(tileDimension, extent.maxX - x), height: min(tileDimension, extent.maxY - y)))
+                x += tileDimension
+            }
+            y += tileDimension
+        }
+        return rects
+    }
+
+    public func renderTiles(_ image: CIImage) -> [CGImage] {
+        let context = CIContext()
+        return tileRects(for: image.extent).compactMap { context.createCGImage(image, from: $0) }
+    }
+}
+
+public struct EXIFOrientation: Equatable, Sendable {
+    public let rawValue: Int
+
+    public init(rawValue: Int) {
+        self.rawValue = (1...8).contains(rawValue) ? rawValue : 1
+    }
+
+    public var quarterTurnsClockwise: Int {
+        switch rawValue {
+        case 6: return 1
+        case 3: return 2
+        case 8: return 3
+        default: return 0
+        }
+    }
+
+    public var isMirrored: Bool {
+        [2, 4, 5, 7].contains(rawValue)
+    }
+
+    public var swapsDimensions: Bool {
+        [5, 6, 7, 8].contains(rawValue)
+    }
+}
+
+public enum ImageMetadata {
+    public static func orientation(from properties: [String: Any]) -> EXIFOrientation {
+        if let value = properties[kCGImagePropertyOrientation as String] as? NSNumber {
+            return EXIFOrientation(rawValue: value.intValue)
+        }
+        if let exif = properties[kCGImagePropertyExifDictionary as String] as? [String: Any],
+           let value = exif[kCGImagePropertyOrientation as String] as? NSNumber {
+            return EXIFOrientation(rawValue: value.intValue)
+        }
+        return EXIFOrientation(rawValue: 1)
+    }
+
+    public static func colorSpaceName(_ colorSpace: CGColorSpace?) -> String {
+        colorSpace?.name as String? ?? "unknown"
+    }
+}
