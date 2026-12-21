@@ -45,6 +45,10 @@ public final class PhotoEditorModel: ObservableObject {
         "\(quarterTurns * 90)°"
     }
 
+    public var cropStatusText: String {
+        cropRect == nil ? "크롭 없음" : "크롭 적용"
+    }
+
     public var editedDimensionText: String {
         let extent = edited.extent
         return "\(Int(extent.width.rounded())) x \(Int(extent.height.rounded()))"
@@ -171,7 +175,7 @@ public struct PhotoEditorCanvas: View {
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
-            Text("\(model.editedDimensionText) · \(model.rotationDegreeText)")
+            Text("\(model.editedDimensionText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
