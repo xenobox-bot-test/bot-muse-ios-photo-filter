@@ -62,6 +62,11 @@ public final class PhotoEditorModel: ObservableObject {
         cropRect == nil ? "크롭 없음" : "크롭 적용"
     }
 
+    public var sideDifferenceText: String {
+        let extent = edited.extent
+        return "가로세로 차 \(Int(abs(extent.width - extent.height).rounded()))"
+    }
+
     public var sideSumText: String {
         let extent = edited.extent
         return "가로세로 합 \(Int((extent.width + extent.height).rounded()))"
@@ -241,7 +246,7 @@ public struct PhotoEditorCanvas: View {
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
-            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
+            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
