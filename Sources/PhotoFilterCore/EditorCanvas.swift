@@ -169,6 +169,18 @@ public final class PhotoEditorModel: ObservableObject {
         return "긴 변 비율 합 \(String(format: "%.2f", sum))"
     }
 
+    public var longSideRatioAverageText: String {
+        let extent = edited.extent
+        let longSide = max(extent.width, extent.height)
+        let shorterSide = min(extent.width, extent.height)
+        let diagonal = (extent.width * extent.width + extent.height * extent.height).squareRoot()
+        let perimeter = (extent.width + extent.height) * 2
+        let average = shorterSide > 0 && diagonal > 0 && perimeter > 0
+            ? (longSide / shorterSide + longSide / diagonal + longSide / perimeter) / 3
+            : 0
+        return "긴 변 비율 평균 \(String(format: "%.2f", average))"
+    }
+
     public var shorterShareText: String {
         let extent = edited.extent
         let total = extent.width + extent.height
@@ -405,7 +417,7 @@ public struct PhotoEditorCanvas: View {
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
-            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.averageSideText) · \(model.halfPerimeterText) · \(model.widthShareText) · \(model.heightShareText) · \(model.shareDifferenceText) · \(model.averageShareText) · \(model.dominantShareText) · \(model.shorterShareText) · \(model.sideRatioText) · \(model.reciprocalSideRatioText) · \(model.diagonalRatioText) · \(model.diagonalShorterRatioText) · \(model.perimeterDiagonalRatioText) · \(model.areaPerimeterRatioText) · \(model.areaDiagonalRatioText) · \(model.longSidePerimeterRatioText) · \(model.shorterSidePerimeterRatioText) · \(model.diagonalRatioDifferenceText) · \(model.perimeterRatioDifferenceText) · \(model.diagonalPerimeterRatioSumText) · \(model.diagonalPerimeterRatioAverageText) · \(model.longSideRatioSumText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
+            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.averageSideText) · \(model.halfPerimeterText) · \(model.widthShareText) · \(model.heightShareText) · \(model.shareDifferenceText) · \(model.averageShareText) · \(model.dominantShareText) · \(model.shorterShareText) · \(model.sideRatioText) · \(model.reciprocalSideRatioText) · \(model.diagonalRatioText) · \(model.diagonalShorterRatioText) · \(model.perimeterDiagonalRatioText) · \(model.areaPerimeterRatioText) · \(model.areaDiagonalRatioText) · \(model.longSidePerimeterRatioText) · \(model.shorterSidePerimeterRatioText) · \(model.diagonalRatioDifferenceText) · \(model.perimeterRatioDifferenceText) · \(model.diagonalPerimeterRatioSumText) · \(model.diagonalPerimeterRatioAverageText) · \(model.longSideRatioSumText) · \(model.longSideRatioAverageText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
