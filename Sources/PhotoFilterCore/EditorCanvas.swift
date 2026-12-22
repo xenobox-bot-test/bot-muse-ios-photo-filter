@@ -113,6 +113,13 @@ public final class PhotoEditorModel: ObservableObject {
         return "넓이 대 대각선 \(String(format: "%.2f", ratio)):1"
     }
 
+    public var longSidePerimeterRatioText: String {
+        let extent = edited.extent
+        let perimeter = (extent.width + extent.height) * 2
+        let ratio = perimeter > 0 ? max(extent.width, extent.height) / perimeter : 0
+        return "긴 변 대 둘레 \(String(format: "%.2f", ratio)):1"
+    }
+
     public var shorterShareText: String {
         let extent = edited.extent
         let total = extent.width + extent.height
@@ -349,7 +356,7 @@ public struct PhotoEditorCanvas: View {
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
-            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.averageSideText) · \(model.halfPerimeterText) · \(model.widthShareText) · \(model.heightShareText) · \(model.shareDifferenceText) · \(model.averageShareText) · \(model.dominantShareText) · \(model.shorterShareText) · \(model.sideRatioText) · \(model.reciprocalSideRatioText) · \(model.diagonalRatioText) · \(model.diagonalShorterRatioText) · \(model.perimeterDiagonalRatioText) · \(model.areaPerimeterRatioText) · \(model.areaDiagonalRatioText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
+            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.averageSideText) · \(model.halfPerimeterText) · \(model.widthShareText) · \(model.heightShareText) · \(model.shareDifferenceText) · \(model.averageShareText) · \(model.dominantShareText) · \(model.shorterShareText) · \(model.sideRatioText) · \(model.reciprocalSideRatioText) · \(model.diagonalRatioText) · \(model.diagonalShorterRatioText) · \(model.perimeterDiagonalRatioText) · \(model.areaPerimeterRatioText) · \(model.areaDiagonalRatioText) · \(model.longSidePerimeterRatioText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
