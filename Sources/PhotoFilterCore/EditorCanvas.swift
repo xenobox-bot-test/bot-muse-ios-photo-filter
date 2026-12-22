@@ -62,6 +62,13 @@ public final class PhotoEditorModel: ObservableObject {
         cropRect == nil ? "크롭 없음" : "크롭 적용"
     }
 
+    public var sideRatioText: String {
+        let extent = edited.extent
+        let shorter = min(extent.width, extent.height)
+        let ratio = shorter > 0 ? max(extent.width, extent.height) / shorter : 0
+        return "긴 변 대 짧은 변 \(String(format: "%.2f", ratio)):1"
+    }
+
     public var shorterShareText: String {
         let extent = edited.extent
         let total = extent.width + extent.height
@@ -298,7 +305,7 @@ public struct PhotoEditorCanvas: View {
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
-            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.averageSideText) · \(model.halfPerimeterText) · \(model.widthShareText) · \(model.heightShareText) · \(model.shareDifferenceText) · \(model.averageShareText) · \(model.dominantShareText) · \(model.shorterShareText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
+            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.averageSideText) · \(model.halfPerimeterText) · \(model.widthShareText) · \(model.heightShareText) · \(model.shareDifferenceText) · \(model.averageShareText) · \(model.dominantShareText) · \(model.shorterShareText) · \(model.sideRatioText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
