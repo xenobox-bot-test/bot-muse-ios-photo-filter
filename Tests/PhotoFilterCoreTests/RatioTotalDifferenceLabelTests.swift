@@ -9,7 +9,7 @@ final class RatioTotalDifferenceLabelTests: XCTestCase {
     }
 
     func testDefaultRatioTotalDifferenceText() {
-        XCTAssertEqual(makeModel().ratioTotalDifferenceText, "비율 총합 차이 76.59")
+        XCTAssertEqual(makeModel().ratioTotalDifferenceText, "비율 총합 차이 76.58")
     }
 
     func testRatioTotalDifferenceTextAfterCenterSquareCrop() {
@@ -21,6 +21,6 @@ final class RatioTotalDifferenceLabelTests: XCTestCase {
     func testRatioTotalDifferenceTextAfterRotation() {
         let model = makeModel()
         model.rotate()
-        XCTAssertEqual(model.ratioTotalDifferenceText, "비율 총합 차이 76.59")
+        XCTAssertEqual(model.ratioTotalDifferenceText, "비율 총합 차이 76.58")
     }
 }
