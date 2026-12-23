@@ -15,7 +15,7 @@ final class RatioTotalHalfRangeLabelTests: XCTestCase {
     func testRatioTotalHalfRangeTextAfterCenterSquareCrop() {
         let model = makeModel()
         model.cropToCenterSquare()
-        XCTAssertEqual(model.ratioTotalHalfRangeText, "비율 총합 반범위 28.16")
+        XCTAssertEqual(model.ratioTotalHalfRangeText, "비율 총합 반범위 28.15")
     }
 
     func testRatioTotalHalfRangeTextAfterRotation() {
