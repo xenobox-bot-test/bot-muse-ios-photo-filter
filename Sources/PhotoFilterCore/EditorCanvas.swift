@@ -1429,7 +1429,9 @@ public final class PhotoEditorModel: ObservableObject {
             : 0
         let harmonicMean = sumTotal + averageTotal > 0 ? 2 * sumTotal * averageTotal / (sumTotal + averageTotal) : 0
         let quadraticMean = ((sumTotal * sumTotal + averageTotal * averageTotal) / 2).squareRoot()
-        return "비율 총합 평균 산술 기하 조화 중간값 \(String(format: "%.2f", ((harmonicMean + quadraticMean > 0 ? 2 * harmonicMean * quadraticMean / (harmonicMean + quadraticMean) : 0) + (harmonicMean + quadraticMean) / 2) / 2))"
+        let arithmeticMean: CGFloat = (harmonicMean + quadraticMean) / 2
+        let meanHarmonicMean: CGFloat = harmonicMean + quadraticMean > 0 ? 2 * harmonicMean * quadraticMean / (harmonicMean + quadraticMean) : 0
+        return "비율 총합 평균 산술 기하 조화 중간값 \(String(format: "%.2f", (meanHarmonicMean + arithmeticMean) / 2))"
     }
 
     public var shorterShareText: String {
