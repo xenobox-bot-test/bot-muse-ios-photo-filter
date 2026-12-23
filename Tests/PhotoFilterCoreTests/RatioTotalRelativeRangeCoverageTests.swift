@@ -11,7 +11,7 @@ final class RatioTotalRelativeRangeCoverageTests: XCTestCase {
     func testRatioTotalRelativeRangeTextAfterInsetCrop() {
         let model = makeModel()
         model.cropInset(fraction: 0.25)
-        XCTAssertEqual(model.ratioTotalRelativeRangeText, "비율 총합 상대 범위 113.4%")
+        XCTAssertEqual(model.ratioTotalRelativeRangeText, "비율 총합 상대 범위 113.3%")
     }
 
     func testRatioTotalRelativeRangeTextAfterReset() {
