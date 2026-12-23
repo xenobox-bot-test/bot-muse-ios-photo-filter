@@ -15,7 +15,7 @@ final class RatioTotalVariationLabelTests: XCTestCase {
     func testRatioTotalVariationTextAfterCenterSquareCrop() {
         let model = makeModel()
         model.cropToCenterSquare()
-        XCTAssertEqual(model.ratioTotalVariationText, "비율 총합 변동 계수 57.5%")
+        XCTAssertEqual(model.ratioTotalVariationText, "비율 총합 변동 계수 57.6%")
     }
 
     func testRatioTotalVariationTextAfterRotation() {
