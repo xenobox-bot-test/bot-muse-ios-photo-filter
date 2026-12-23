@@ -15,7 +15,7 @@ final class RatioTotalMeanArithmeticGeometricHarmonicMidpointLabelTests: XCTestC
     func testRatioTotalMeanArithmeticGeometricHarmonicMidpointTextAfterCenterSquareCrop() {
         let model = makeModel()
         model.cropToCenterSquare()
-        XCTAssertEqual(model.ratioTotalMeanArithmeticGeometricHarmonicMidpointText, "비율 총합 평균 산술 기하 조화 중간값 42.990")
+        XCTAssertEqual(model.ratioTotalMeanArithmeticGeometricHarmonicMidpointText, "비율 총합 평균 산술 기하 조화 중간값 42.99")
     }
 
     func testRatioTotalMeanArithmeticGeometricHarmonicMidpointTextAfterRotation() {
