@@ -381,6 +381,30 @@ public final class PhotoEditorModel: ObservableObject {
         return "비율 총합 범위 \(String(format: "%.2f", min(sumTotal, averageTotal)))-\(String(format: "%.2f", max(sumTotal, averageTotal)))"
     }
 
+    public var ratioTotalMidpointText: String {
+        let extent = edited.extent
+        let area = extent.width * extent.height
+        let longSide = max(extent.width, extent.height)
+        let shorterSide = min(extent.width, extent.height)
+        let diagonal = (extent.width * extent.width + extent.height * extent.height).squareRoot()
+        let perimeter = (extent.width + extent.height) * 2
+        let sumTotal = longSide > 0 && shorterSide > 0 && diagonal > 0 && perimeter > 0
+            ? (longSide / shorterSide + longSide / diagonal + longSide / perimeter)
+                + (shorterSide / longSide + shorterSide / diagonal + shorterSide / perimeter)
+                + (diagonal / longSide + diagonal / shorterSide + diagonal / perimeter)
+                + (perimeter / longSide + perimeter / shorterSide + perimeter / diagonal)
+                + (area / longSide + area / shorterSide + area / diagonal + area / perimeter)
+            : 0
+        let averageTotal = longSide > 0 && shorterSide > 0 && diagonal > 0 && perimeter > 0
+            ? (longSide / shorterSide + longSide / diagonal + longSide / perimeter) / 3
+                + (shorterSide / longSide + shorterSide / diagonal + shorterSide / perimeter) / 3
+                + (diagonal / longSide + diagonal / shorterSide + diagonal / perimeter) / 3
+                + (perimeter / longSide + perimeter / shorterSide + perimeter / diagonal) / 3
+                + (area / longSide + area / shorterSide + area / diagonal + area / perimeter) / 4
+            : 0
+        return "비율 총합 중간값 \(String(format: "%.2f", (sumTotal + averageTotal) / 2))"
+    }
+
     public var shorterShareText: String {
         let extent = edited.extent
         let total = extent.width + extent.height
@@ -617,7 +641,7 @@ public struct PhotoEditorCanvas: View {
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
-            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.averageSideText) · \(model.halfPerimeterText) · \(model.widthShareText) · \(model.heightShareText) · \(model.shareDifferenceText) · \(model.averageShareText) · \(model.dominantShareText) · \(model.shorterShareText) · \(model.sideRatioText) · \(model.reciprocalSideRatioText) · \(model.diagonalRatioText) · \(model.diagonalShorterRatioText) · \(model.perimeterDiagonalRatioText) · \(model.areaPerimeterRatioText) · \(model.areaDiagonalRatioText) · \(model.longSidePerimeterRatioText) · \(model.shorterSidePerimeterRatioText) · \(model.diagonalRatioDifferenceText) · \(model.perimeterRatioDifferenceText) · \(model.diagonalPerimeterRatioSumText) · \(model.diagonalPerimeterRatioAverageText) · \(model.longSideRatioSumText) · \(model.longSideRatioAverageText) · \(model.shorterSideRatioSumText) · \(model.shorterSideRatioAverageText) · \(model.diagonalRatioSumText) · \(model.diagonalRatioAverageText) · \(model.perimeterRatioSumText) · \(model.perimeterRatioAverageText) · \(model.areaRatioSumText) · \(model.areaRatioAverageText) · \(model.ratioSumTotalText) · \(model.ratioAverageTotalText) · \(model.ratioTotalAverageText) · \(model.ratioTotalDifferenceText) · \(model.ratioTotalRangeText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
+            Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.averageSideText) · \(model.halfPerimeterText) · \(model.widthShareText) · \(model.heightShareText) · \(model.shareDifferenceText) · \(model.averageShareText) · \(model.dominantShareText) · \(model.shorterShareText) · \(model.sideRatioText) · \(model.reciprocalSideRatioText) · \(model.diagonalRatioText) · \(model.diagonalShorterRatioText) · \(model.perimeterDiagonalRatioText) · \(model.areaPerimeterRatioText) · \(model.areaDiagonalRatioText) · \(model.longSidePerimeterRatioText) · \(model.shorterSidePerimeterRatioText) · \(model.diagonalRatioDifferenceText) · \(model.perimeterRatioDifferenceText) · \(model.diagonalPerimeterRatioSumText) · \(model.diagonalPerimeterRatioAverageText) · \(model.longSideRatioSumText) · \(model.longSideRatioAverageText) · \(model.shorterSideRatioSumText) · \(model.shorterSideRatioAverageText) · \(model.diagonalRatioSumText) · \(model.diagonalRatioAverageText) · \(model.perimeterRatioSumText) · \(model.perimeterRatioAverageText) · \(model.areaRatioSumText) · \(model.areaRatioAverageText) · \(model.ratioSumTotalText) · \(model.ratioAverageTotalText) · \(model.ratioTotalAverageText) · \(model.ratioTotalDifferenceText) · \(model.ratioTotalRangeText) · \(model.ratioTotalMidpointText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
