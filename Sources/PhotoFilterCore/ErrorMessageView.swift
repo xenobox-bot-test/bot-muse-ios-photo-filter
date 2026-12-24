@@ -1,5 +1,11 @@
 import SwiftUI
 
+public enum AccessibilityText {
+    public static func bounded(_ text: String, limit: Int = 200) -> String {
+        String(text.prefix(min(max(1, limit), 200)))
+    }
+}
+
 public enum ErrorAccessibilityText {
     public static func normalized(_ message: String) -> String {
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)

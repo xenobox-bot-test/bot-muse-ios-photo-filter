@@ -43,7 +43,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var accessibilitySummaryText: String {
-        "편집 중인 사진, \(editedDimensionText), 비교 \(comparisonPercentText), \(settingsSummaryText), \(cropStatusText)"
+        AccessibilityText.bounded("편집 중인 사진, \(editedDimensionText), 비교 \(comparisonPercentText), \(settingsSummaryText), \(cropStatusText)")
     }
 
     public var comparisonPercentText: String {
