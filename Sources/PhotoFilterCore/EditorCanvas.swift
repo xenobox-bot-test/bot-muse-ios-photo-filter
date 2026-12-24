@@ -42,6 +42,10 @@ public final class PhotoEditorModel: ObservableObject {
         exporter.transformed(original, state: currentState)
     }
 
+    public var accessibilitySummaryText: String {
+        "편집 중인 사진, \(editedDimensionText), 비교 \(comparisonPercentText), \(settingsSummaryText), \(cropStatusText)"
+    }
+
     public var comparisonPercentText: String {
         "\(Int((comparisonFraction * 100).rounded()))%"
     }
@@ -1675,12 +1679,16 @@ public struct PhotoEditorCanvas: View {
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(model.accessibilitySummaryText)
             Text("\(model.orientationText) · \(model.editedDimensionText) · \(model.longestSideText) · \(model.shortestSideText) · \(model.diagonalText) · \(model.perimeterText) · \(model.sideSumText) · \(model.sideDifferenceText) · \(model.averageSideText) · \(model.halfPerimeterText) · \(model.widthShareText) · \(model.heightShareText) · \(model.shareDifferenceText) · \(model.averageShareText) · \(model.dominantShareText) · \(model.shorterShareText) · \(model.sideRatioText) · \(model.reciprocalSideRatioText) · \(model.diagonalRatioText) · \(model.diagonalShorterRatioText) · \(model.perimeterDiagonalRatioText) · \(model.areaPerimeterRatioText) · \(model.areaDiagonalRatioText) · \(model.longSidePerimeterRatioText) · \(model.shorterSidePerimeterRatioText) · \(model.diagonalRatioDifferenceText) · \(model.perimeterRatioDifferenceText) · \(model.diagonalPerimeterRatioSumText) · \(model.diagonalPerimeterRatioAverageText) · \(model.longSideRatioSumText) · \(model.longSideRatioAverageText) · \(model.shorterSideRatioSumText) · \(model.shorterSideRatioAverageText) · \(model.diagonalRatioSumText) · \(model.diagonalRatioAverageText) · \(model.perimeterRatioSumText) · \(model.perimeterRatioAverageText) · \(model.areaRatioSumText) · \(model.areaRatioAverageText) · \(model.ratioSumTotalText) · \(model.ratioAverageTotalText) · \(model.ratioTotalAverageText) · \(model.ratioTotalDifferenceText) · \(model.ratioTotalRangeText) · \(model.ratioTotalMidpointText) · \(model.ratioTotalHalfRangeText) · \(model.ratioTotalRelativeRangeText) · \(model.ratioTotalVariationText) · \(model.ratioTotalDeviationText) · \(model.ratioTotalVarianceText) · \(model.ratioTotalAbsoluteDeviationText) · \(model.ratioTotalSquareSumText) · \(model.ratioTotalRootSquareSumText) · \(model.ratioTotalProductText) · \(model.ratioTotalGeometricMeanText) · \(model.ratioTotalHarmonicMeanText) · \(model.ratioTotalQuadraticMeanText) · \(model.ratioTotalArithmeticGeometricGapText) · \(model.ratioTotalGeometricHarmonicGapText) · \(model.ratioTotalQuadraticArithmeticGapText) · \(model.ratioTotalQuadraticGeometricGapText) · \(model.ratioTotalQuadraticHarmonicGapText) · \(model.ratioTotalArithmeticHarmonicGapText) · \(model.ratioTotalMeanRangeText) · \(model.ratioTotalMeanMidpointText) · \(model.ratioTotalMeanHalfRangeText) · \(model.ratioTotalMeanRelativeRangeText) · \(model.ratioTotalMeanVariationText) · \(model.ratioTotalMeanDeviationText) · \(model.ratioTotalMeanVarianceText) · \(model.ratioTotalMeanAbsoluteDeviationText) · \(model.ratioTotalMeanSquareSumText) · \(model.ratioTotalMeanRootSquareSumText) · \(model.ratioTotalMeanProductText) · \(model.ratioTotalMeanGeometricMeanText) · \(model.ratioTotalMeanHarmonicMeanText) · \(model.ratioTotalMeanQuadraticMeanText) · \(model.ratioTotalMeanArithmeticGeometricGapText) · \(model.ratioTotalMeanGeometricHarmonicGapText) · \(model.ratioTotalMeanQuadraticArithmeticGapText) · \(model.ratioTotalMeanQuadraticGeometricGapText) · \(model.ratioTotalMeanQuadraticHarmonicGapText) · \(model.ratioTotalMeanArithmeticHarmonicGapText) · \(model.ratioTotalMeanArithmeticGeometricHarmonicRangeText) · \(model.ratioTotalMeanArithmeticGeometricHarmonicMidpointText) · \(model.pixelCountText) · \(model.megapixelText) · \(model.aspectRatioText) · \(model.rotationDegreeText) · \(model.cropStatusText)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
+                    .accessibilityLabel("원본 비교 비율")
+                    .accessibilityValue(model.comparisonPercentText)
                 Text(model.comparisonPercentText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -1747,6 +1755,8 @@ public struct PhotoEditorCanvas: View {
             Text(title)
                 .frame(width: 44, alignment: .leading)
             Slider(value: value, in: range)
+                .accessibilityLabel(title)
+                .accessibilityValue(String(format: "%.2f", value.wrappedValue))
         }
     }
 }
