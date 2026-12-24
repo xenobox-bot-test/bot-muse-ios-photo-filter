@@ -126,6 +126,13 @@ public final class FavoritePresetModel: ObservableObject {
         return searchText
     }
 
+    @discardableResult
+    public func clearSearch() -> Bool {
+        guard !searchText.isEmpty else { return false }
+        searchText = ""
+        return true
+    }
+
     public var visiblePresets: [FilterPreset] {
         let base = showsFavoritesOnly ? orderedPresets.filter { favorites.contains($0) } : orderedPresets
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -214,7 +221,12 @@ public struct PhotoFilterAppShell: View {
                             Button("최근 기록 지우기") { recentPresets.clear() }
                         }
                     }
-                    TextField("필터 검색", text: Binding(get: { favoritePresets.searchText }, set: { favoritePresets.setSearchText($0) }))
+                    HStack {
+                        TextField("필터 검색", text: Binding(get: { favoritePresets.searchText }, set: { favoritePresets.setSearchText($0) }))
+                        if !favoritePresets.searchText.isEmpty {
+                            Button("검색 지우기") { favoritePresets.clearSearch() }
+                        }
+                    }
                     HStack {
                         Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
                         if !favoritePresets.favorites.isEmpty {
