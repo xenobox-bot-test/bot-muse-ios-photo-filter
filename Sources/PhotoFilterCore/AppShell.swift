@@ -11,6 +11,7 @@ public final class PhotoSelectionModel: ObservableObject {
     public let maxDataBytes: Int
     public var hasEditor: Bool { editor != nil }
     public var hasError: Bool { errorMessage != nil }
+    public var hasEdits: Bool { editor?.hasEdits ?? false }
 
     public init(maxDataBytes: Int = 50_000_000) {
         self.maxDataBytes = min(max(1, maxDataBytes), 50_000_000)
