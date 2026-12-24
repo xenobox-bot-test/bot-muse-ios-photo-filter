@@ -33,6 +33,15 @@ public enum FilterPreset: String, CaseIterable, Sendable {
     case mono
     case warm
 
+    public var displayName: String {
+        switch self {
+        case .original: return "원본"
+        case .vivid: return "선명하게"
+        case .mono: return "흑백"
+        case .warm: return "따뜻하게"
+        }
+    }
+
     public var settings: FilterSettings {
         switch self {
         case .original: return .identity
