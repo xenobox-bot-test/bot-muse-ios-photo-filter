@@ -78,14 +78,30 @@ public struct EXIFOrientation: Equatable, Sendable {
 
 public enum ImageMetadata {
     public static func orientation(from properties: [String: Any]) -> EXIFOrientation {
-        if let value = properties[kCGImagePropertyOrientation as String] as? NSNumber {
-            return EXIFOrientation(rawValue: value.intValue)
+        if let orientation = orientationValue(properties[kCGImagePropertyOrientation as String]) {
+            return orientation
         }
-        if let exif = properties[kCGImagePropertyExifDictionary as String] as? [String: Any],
-           let value = exif[kCGImagePropertyOrientation as String] as? NSNumber {
-            return EXIFOrientation(rawValue: value.intValue)
+        for key in [kCGImagePropertyExifDictionary as String, kCGImagePropertyTIFFDictionary as String] {
+            if let dictionary = properties[key] as? [String: Any],
+               let orientation = orientationValue(dictionary[kCGImagePropertyOrientation as String]) {
+                return orientation
+            }
         }
         return EXIFOrientation(rawValue: 1)
+    }
+
+    private static func orientationValue(_ value: Any?) -> EXIFOrientation? {
+        switch value {
+        case let number as NSNumber:
+            let double = number.doubleValue
+            guard double.isFinite, double.rounded() == double else { return nil }
+            return EXIFOrientation(rawValue: Int(double))
+        case let string as String:
+            guard let rawValue = Int(string.trimmingCharacters(in: .whitespacesAndNewlines)) else { return nil }
+            return EXIFOrientation(rawValue: rawValue)
+        default:
+            return nil
+        }
     }
 
     public static func colorSpaceName(_ colorSpace: CGColorSpace?) -> String {
