@@ -111,6 +111,31 @@ public final class PhotoLibraryModel: ObservableObject {
         return persist() ? count : 0
     }
 
+    @discardableResult
+    public func rename(_ photo: PhotoItem, to newTitle: String) -> Bool {
+        let clean = String(String(newTitle.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        guard !clean.isEmpty else {
+            errorMessage = "사진 제목을 입력해 주세요"
+            return false
+        }
+        guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else { return false }
+        guard library.photos[index].title != clean else { return false }
+        guard !library.photos.contains(where: { $0.id != photo.id && $0.title == clean && $0.album == library.photos[index].album }) else {
+            errorMessage = "같은 제목의 사진이 이미 있어요"
+            return false
+        }
+        library.photos[index].title = clean
+        return persist()
+    }
+
+    @discardableResult
+    public func rename(title: String, album: String, to newTitle: String) -> Bool {
+        let cleanTitle = String(String(title.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        let cleanAlbum = String(String(album.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        guard let photo = library.photos.first(where: { $0.title == cleanTitle && $0.album == cleanAlbum }) else { return false }
+        return rename(photo, to: newTitle)
+    }
+
     private func persist() -> Bool {
         do {
             try store.save(library.photos)

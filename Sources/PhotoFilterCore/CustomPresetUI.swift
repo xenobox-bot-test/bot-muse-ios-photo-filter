@@ -86,6 +86,30 @@ public final class CustomPresetModel: ObservableObject {
     }
 
     @discardableResult
+    public func rename(_ preset: CustomPreset, to newName: String) -> Bool {
+        let clean = String(String(newName.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        guard !clean.isEmpty else {
+            errorMessage = "프리셋 이름을 입력해 주세요"
+            return false
+        }
+        guard let index = presets.firstIndex(where: { $0.id == preset.id }) else { return false }
+        guard presets[index].name != clean else { return false }
+        guard !presets.contains(where: { $0.id != preset.id && $0.name.localizedCaseInsensitiveCompare(clean) == .orderedSame }) else {
+            errorMessage = "같은 이름의 프리셋이 이미 있어요"
+            return false
+        }
+        presets[index].name = clean
+        return persist()
+    }
+
+    @discardableResult
+    public func rename(name: String, to newName: String) -> Bool {
+        let clean = String(String(name.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        guard let preset = presets.first(where: { $0.name.localizedCaseInsensitiveCompare(clean) == .orderedSame }) else { return false }
+        return rename(preset, to: newName)
+    }
+
+    @discardableResult
     public func apply(_ preset: CustomPreset, to editor: PhotoEditorModel) -> Bool {
         guard presets.contains(where: { $0.id == preset.id }) else { return false }
         editor.applySettings(preset.settings)
