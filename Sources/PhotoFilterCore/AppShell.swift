@@ -37,11 +37,34 @@ public final class PhotoSelectionModel: ObservableObject {
     }
 }
 
+@MainActor
+public final class PresetIntensityModel: ObservableObject {
+    @Published public private(set) var intensity: Double
+
+    public init(intensity: Double = 1) {
+        self.intensity = Self.clamped(intensity)
+    }
+
+    @discardableResult
+    public func setIntensity(_ value: Double) -> Double {
+        intensity = Self.clamped(value)
+        return intensity
+    }
+
+    public var percentText: String { "\(Int((intensity * 100).rounded()))%" }
+
+    private static func clamped(_ value: Double) -> Double {
+        guard !value.isNaN else { return 0 }
+        return min(max(value, 0), 1)
+    }
+}
+
 public struct PhotoFilterAppShell: View {
     @StateObject private var selection = PhotoSelectionModel()
     @StateObject private var customPresets = CustomPresetModel.applicationSupport()
     @StateObject private var photoLibrary = PhotoLibraryModel.applicationSupport()
     @State private var pickerItem: PhotosPickerItem?
+    @StateObject private var presetIntensity = PresetIntensityModel()
     public let library: PhotoLibrary
 
     public init(library: PhotoLibrary = PhotoLibrary()) {
@@ -59,14 +82,18 @@ public struct PhotoFilterAppShell: View {
                 }
                 if let editor = selection.editor {
                     PhotoEditorCanvas(model: editor)
+                    HStack {
+                        Text("필터 강도")
+                        Slider(value: Binding(get: { presetIntensity.intensity }, set: { presetIntensity.setIntensity($0) }), in: 0...1)
+                            .accessibilityLabel("필터 강도")
+                            .accessibilityValue(presetIntensity.percentText)
+                        Text(presetIntensity.percentText)
+                    }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(FilterPreset.allCases, id: \.self) { preset in
                                 Button(preset.displayName) {
-                                    editor.applyPreset(preset)
-                                }
-                                Button("\(preset.displayName) 절반") {
-                                    editor.applyPreset(preset, intensity: 0.5)
+                                    editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                 }
                             }
                         }
