@@ -102,6 +102,37 @@ public final class FavoritePresetModel: ObservableObject {
     }
 }
 
+@MainActor
+public final class RecentPresetModel: ObservableObject {
+    @Published public private(set) var recent: [FilterPreset] = []
+    private let defaults: UserDefaults
+    private let storageKey: String
+    public let limit: Int
+
+    public init(defaults: UserDefaults = .standard, storageKey: String = "recent-presets", limit: Int = 3) {
+        self.defaults = defaults
+        self.storageKey = storageKey
+        self.limit = min(max(limit, 1), FilterPreset.allCases.count)
+        var seen: Set<FilterPreset> = []
+        recent = Array((defaults.stringArray(forKey: storageKey) ?? []).compactMap(FilterPreset.init(rawValue:)).filter { seen.insert($0).inserted }.prefix(self.limit))
+    }
+
+    @discardableResult
+    public func record(_ preset: FilterPreset) -> [FilterPreset] {
+        recent = Array(([preset] + recent.filter { $0 != preset }).prefix(limit))
+        defaults.set(recent.map(\.rawValue), forKey: storageKey)
+        return recent
+    }
+
+    @discardableResult
+    public func clear() -> Bool {
+        guard !recent.isEmpty else { return false }
+        recent = []
+        defaults.removeObject(forKey: storageKey)
+        return true
+    }
+}
+
 public struct PhotoFilterAppShell: View {
     @StateObject private var selection = PhotoSelectionModel()
     @StateObject private var customPresets = CustomPresetModel.applicationSupport()
@@ -109,6 +140,7 @@ public struct PhotoFilterAppShell: View {
     @State private var pickerItem: PhotosPickerItem?
     @StateObject private var presetIntensity = PresetIntensityModel()
     @StateObject private var favoritePresets = FavoritePresetModel()
+    @StateObject private var recentPresets = RecentPresetModel()
     public let library: PhotoLibrary
 
     public init(library: PhotoLibrary = PhotoLibrary()) {
@@ -134,11 +166,24 @@ public struct PhotoFilterAppShell: View {
                         Text(presetIntensity.percentText)
                         Button("강도 초기화") { presetIntensity.reset() }
                     }
+                    if !recentPresets.recent.isEmpty {
+                        HStack {
+                            Text("최근 사용")
+                            ForEach(recentPresets.recent, id: \.self) { preset in
+                                Button(preset.displayName) {
+                                    editor.applyPreset(preset, intensity: presetIntensity.intensity)
+                                    recentPresets.record(preset)
+                                }
+                            }
+                            Button("최근 기록 지우기") { recentPresets.clear() }
+                        }
+                    }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(favoritePresets.orderedPresets, id: \.self) { preset in
                                 Button(favoritePresets.isFavorite(preset) ? "★ \(preset.displayName)" : preset.displayName) {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
+                                    recentPresets.record(preset)
                                 }
                                 Button(favoritePresets.isFavorite(preset) ? "즐겨찾기 해제" : "즐겨찾기") {
                                     favoritePresets.toggle(preset)
