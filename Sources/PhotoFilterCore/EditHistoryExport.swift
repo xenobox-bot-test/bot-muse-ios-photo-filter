@@ -114,7 +114,7 @@ public struct ImageExporter: Sendable {
         case .png:
             return context.pngRepresentation(of: output, format: .RGBA8, colorSpace: colorSpace)
         case .jpeg(let quality):
-            return context.jpegRepresentation(of: output, colorSpace: colorSpace, options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: min(max(quality, 0), 1)])
+            return context.jpegRepresentation(of: output, colorSpace: colorSpace, options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: quality.isNaN ? 0.9 : min(max(quality, 0), 1)])
         }
     }
 }

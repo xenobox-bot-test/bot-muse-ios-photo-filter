@@ -7,8 +7,13 @@ public struct ImageMemoryPolicy: Equatable, Sendable {
     public var tileDimension: CGFloat
 
     public init(maxPreviewDimension: CGFloat = 2048, tileDimension: CGFloat = 1024) {
-        self.maxPreviewDimension = max(1, maxPreviewDimension)
-        self.tileDimension = max(1, tileDimension)
+        self.maxPreviewDimension = Self.sanitized(maxPreviewDimension, fallback: 2048)
+        self.tileDimension = Self.sanitized(tileDimension, fallback: 1024)
+    }
+
+    private static func sanitized(_ value: CGFloat, fallback: CGFloat) -> CGFloat {
+        guard value.isFinite else { return fallback }
+        return max(1, value)
     }
 
     public func previewScale(for extent: CGRect) -> CGFloat {
