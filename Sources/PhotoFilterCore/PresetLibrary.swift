@@ -51,7 +51,7 @@ public struct CustomPreset: Codable, Equatable, Identifiable, Sendable {
 
     public init(id: UUID = UUID(), name: String, settings: FilterSettings) {
         self.id = id
-        self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
         self.settings = settings
     }
 }
@@ -103,8 +103,8 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
 
     public init(id: UUID = UUID(), title: String, album: String, tags: [String] = []) {
         self.id = id
-        self.title = title
-        self.album = album
+        self.title = String(title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        self.album = String(album.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
         self.tags = Array(Set(tags.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().prefix(40)) }.filter { !$0.isEmpty })).sorted().prefix(20).map { $0 }
     }
 }
