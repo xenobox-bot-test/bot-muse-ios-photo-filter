@@ -36,6 +36,8 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var canUndo: Bool { history.canUndo }
+    public var undoCount: Int { history.undoCount }
+    public var redoCount: Int { history.redoCount }
     public var canRedo: Bool { history.canRedo }
 
     public var edited: CIImage {
