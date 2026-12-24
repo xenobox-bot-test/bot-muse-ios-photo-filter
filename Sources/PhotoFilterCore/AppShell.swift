@@ -144,6 +144,10 @@ public final class FavoritePresetModel: ObservableObject {
         return base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) }
     }
 
+    public func randomPreset<G: RandomNumberGenerator>(excluding current: FilterPreset?, using generator: inout G) -> FilterPreset? {
+        visiblePresets.filter { $0 != current }.randomElement(using: &generator)
+    }
+
     public var orderedPresets: [FilterPreset] {
         FilterPreset.allCases.filter { favorites.contains($0) } + FilterPreset.allCases.filter { !favorites.contains($0) }
     }
@@ -232,6 +236,13 @@ public struct PhotoFilterAppShell: View {
                         }
                     }
                     HStack {
+                        Button("무작위 필터") {
+                            var generator = SystemRandomNumberGenerator()
+                            if let preset = favoritePresets.randomPreset(excluding: editor.currentPreset, using: &generator) {
+                                editor.applyPreset(preset, intensity: presetIntensity.intensity)
+                                recentPresets.record(preset)
+                            }
+                        }
                         Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
                         if !favoritePresets.favorites.isEmpty {
                             Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
