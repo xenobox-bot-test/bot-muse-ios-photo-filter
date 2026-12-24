@@ -20,12 +20,15 @@ public final class CustomPresetModel: ObservableObject {
         return CustomPresetModel(store: PresetStore(fileURL: directory.appendingPathComponent("custom-presets.json")))
     }
 
-    public func reload() {
+    @discardableResult
+    public func reload() -> Bool {
         do {
             presets = try store.load()
             errorMessage = nil
+            return true
         } catch {
             errorMessage = "프리셋을 읽을 수 없어요"
+            return false
         }
     }
 
