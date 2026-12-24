@@ -1732,8 +1732,7 @@ public struct PhotoEditorCanvas: View {
                     .foregroundStyle(.secondary)
             }
             if let exportErrorMessage = model.exportErrorMessage {
-                Text(exportErrorMessage)
-                    .foregroundStyle(.red)
+                ErrorMessageView(message: exportErrorMessage)
             }
         }
         .padding()
