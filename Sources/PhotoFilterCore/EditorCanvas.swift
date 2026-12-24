@@ -1576,6 +1576,10 @@ public final class PhotoEditorModel: ObservableObject {
         FilterPreset.allCases.first { $0.settings == settings }
     }
 
+    public var hasEdits: Bool {
+        !settings.isIdentity || quarterTurns != 0 || cropRect != nil
+    }
+
     @discardableResult
     public func applySettings(_ newSettings: FilterSettings) -> Bool {
         guard settings != newSettings else { return false }
