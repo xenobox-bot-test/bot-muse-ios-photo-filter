@@ -3,7 +3,9 @@ import Foundation
 
 public struct EditState: Codable, Equatable, Sendable {
     public var settings: FilterSettings
-    public var cropRect: CGRect?
+    public var cropRect: CGRect? {
+        didSet { cropRect = Self.sanitized(cropRect) }
+    }
     public var quarterTurns: Int {
         didSet { quarterTurns = Self.normalized(quarterTurns) }
     }
