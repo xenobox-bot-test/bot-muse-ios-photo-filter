@@ -7,9 +7,7 @@ public final class PhotoEditorModel: ObservableObject {
     @Published public var settings: FilterSettings {
         didSet { clearExport() }
     }
-    @Published public var comparisonFraction: Double {
-        didSet { comparisonFraction = Self.clamped(comparisonFraction, fallback: 0.5, range: 0...1) }
-    }
+    @Published public private(set) var comparisonFraction: Double
     @Published public private(set) var quarterTurns: Int {
         didSet { clearExport() }
     }

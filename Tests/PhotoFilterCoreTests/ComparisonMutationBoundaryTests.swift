@@ -10,21 +10,21 @@ final class ComparisonMutationBoundaryTests: XCTestCase {
 
     func testComparisonMutationIsClamped() {
         let model = model()
-        model.comparisonFraction = 2
+        model.setComparisonFraction(2)
         XCTAssertEqual(model.comparisonFraction, 1)
-        model.comparisonFraction = -1
+        model.setComparisonFraction(-1)
         XCTAssertEqual(model.comparisonFraction, 0)
     }
 
     func testComparisonNaNFallsBack() {
         let model = model()
-        model.comparisonFraction = .nan
+        model.setComparisonFraction(.nan)
         XCTAssertEqual(model.comparisonFraction, 0.5)
     }
 
     func testComparisonInfinityClamps() {
         let model = model()
-        model.comparisonFraction = .infinity
+        model.setComparisonFraction(.infinity)
         XCTAssertEqual(model.comparisonFraction, 1)
     }
 }
