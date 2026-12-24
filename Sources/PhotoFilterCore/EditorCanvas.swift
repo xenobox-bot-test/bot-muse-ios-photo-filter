@@ -1731,6 +1731,17 @@ public final class PhotoEditorModel: ObservableObject {
         return comparisonFraction
     }
 
+    @discardableResult
+    public func showOriginal() -> Double { setComparisonFraction(1) }
+
+    @discardableResult
+    public func showEdited() -> Double { setComparisonFraction(0) }
+
+    @discardableResult
+    public func toggleComparison() -> Double {
+        comparisonFraction < 0.5 ? showOriginal() : showEdited()
+    }
+
     public func render(_ image: CIImage) -> CGImage? {
         context.createCGImage(image, from: image.extent)
     }
@@ -1772,6 +1783,11 @@ public struct PhotoEditorCanvas: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(width: 44, alignment: .trailing)
+            }
+            HStack {
+                Button("원본 보기") { model.showOriginal() }
+                Button("편집본 보기") { model.showEdited() }
+                Button("비교 전환") { model.toggleComparison() }
             }
             Text(model.settingsSummaryText)
                 .font(.caption)
