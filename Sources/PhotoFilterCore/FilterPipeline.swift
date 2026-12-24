@@ -2,9 +2,15 @@ import CoreImage
 import Foundation
 
 public struct FilterSettings: Equatable, Sendable {
-    public var exposure: Double
-    public var contrast: Double
-    public var saturation: Double
+    public var exposure: Double {
+        didSet { exposure = Self.clamped(exposure, fallback: 0, range: -2...2) }
+    }
+    public var contrast: Double {
+        didSet { contrast = Self.clamped(contrast, fallback: 1, range: 0.5...1.5) }
+    }
+    public var saturation: Double {
+        didSet { saturation = Self.clamped(saturation, fallback: 1, range: 0...2) }
+    }
 
     public init(exposure: Double = 0, contrast: Double = 1, saturation: Double = 1) {
         self.exposure = Self.clamped(exposure, fallback: 0, range: -2...2)
