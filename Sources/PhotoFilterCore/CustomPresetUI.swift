@@ -35,6 +35,13 @@ public final class CustomPresetModel: ObservableObject {
     }
 
     @discardableResult
+    public func clearError() -> Bool {
+        guard errorMessage != nil else { return false }
+        errorMessage = nil
+        return true
+    }
+
+    @discardableResult
     public func save(name: String, settings: FilterSettings) -> Bool {
         let trimmed = String(String(name.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
         guard !trimmed.isEmpty else {

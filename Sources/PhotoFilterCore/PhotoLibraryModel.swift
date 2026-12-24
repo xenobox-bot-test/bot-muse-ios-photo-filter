@@ -66,6 +66,13 @@ public final class PhotoLibraryModel: ObservableObject {
     }
 
     @discardableResult
+    public func clearError() -> Bool {
+        guard errorMessage != nil else { return false }
+        errorMessage = nil
+        return true
+    }
+
+    @discardableResult
     public func add(title: String, album: String, tagsText: String) -> Bool {
         let cleanTitle = String(title.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanAlbum = String(album.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines)
