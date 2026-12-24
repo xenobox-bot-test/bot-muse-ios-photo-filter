@@ -6,10 +6,32 @@ public struct EditState: Codable, Equatable, Sendable {
     public var cropRect: CGRect?
     public var quarterTurns: Int
 
+    private enum CodingKeys: String, CodingKey {
+        case settings
+        case cropRect
+        case quarterTurns
+    }
+
     public init(settings: FilterSettings = .identity, cropRect: CGRect? = nil, quarterTurns: Int = 0) {
         self.settings = settings
-        self.cropRect = cropRect
+        self.cropRect = Self.sanitized(cropRect)
         self.quarterTurns = ((quarterTurns % 4) + 4) % 4
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            settings: try container.decodeIfPresent(FilterSettings.self, forKey: .settings) ?? .identity,
+            cropRect: try container.decodeIfPresent(CGRect.self, forKey: .cropRect),
+            quarterTurns: try container.decodeIfPresent(Int.self, forKey: .quarterTurns) ?? 0
+        )
+    }
+
+    private static func sanitized(_ rect: CGRect?) -> CGRect? {
+        guard let rect, rect.origin.x.isFinite, rect.origin.y.isFinite, rect.size.width.isFinite, rect.size.height.isFinite else { return nil }
+        let standardized = rect.standardized
+        guard standardized.width > 0, standardized.height > 0 else { return nil }
+        return standardized
     }
 }
 
