@@ -39,12 +39,12 @@ public final class CustomPresetModel: ObservableObject {
             errorMessage = "프리셋 이름을 입력해 주세요"
             return false
         }
-        let replacing = presets.contains { $0.name == trimmed }
+        let replacing = presets.contains { $0.name.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }
         guard replacing || presets.count < maxPresetCount else {
             errorMessage = "프리셋은 최대 \(maxPresetCount)개까지 저장할 수 있어요"
             return false
         }
-        presets.removeAll { $0.name == trimmed }
+        presets.removeAll { $0.name.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }
         presets.append(CustomPreset(name: trimmed, settings: settings))
         return persist()
     }
