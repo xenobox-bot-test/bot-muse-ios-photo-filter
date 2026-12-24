@@ -11,9 +11,9 @@ extension FilterSettings: Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
-            exposure: try container.decode(Double.self, forKey: .exposure),
-            contrast: try container.decode(Double.self, forKey: .contrast),
-            saturation: try container.decode(Double.self, forKey: .saturation)
+            exposure: try container.decodeIfPresent(Double.self, forKey: .exposure) ?? 0,
+            contrast: try container.decodeIfPresent(Double.self, forKey: .contrast) ?? 1,
+            saturation: try container.decodeIfPresent(Double.self, forKey: .saturation) ?? 1
         )
     }
 
@@ -29,6 +29,21 @@ public struct CustomPreset: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
     public var name: String
     public var settings: FilterSettings
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case name
+        case settings
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID(),
+            name: try container.decode(String.self, forKey: .name),
+            settings: try container.decodeIfPresent(FilterSettings.self, forKey: .settings) ?? .identity
+        )
+    }
 
     public init(id: UUID = UUID(), name: String, settings: FilterSettings) {
         self.id = id
@@ -60,6 +75,23 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
     public var title: String
     public var album: String
     public var tags: [String]
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case title
+        case album
+        case tags
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID(),
+            title: try container.decode(String.self, forKey: .title),
+            album: try container.decode(String.self, forKey: .album),
+            tags: try container.decodeIfPresent([String].self, forKey: .tags) ?? []
+        )
+    }
 
     public init(id: UUID = UUID(), title: String, album: String, tags: [String] = []) {
         self.id = id
