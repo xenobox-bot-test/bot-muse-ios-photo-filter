@@ -114,6 +114,10 @@ public final class FavoritePresetModel: ObservableObject {
         return showsFavoritesOnly
     }
 
+    public var emptyFavoritesMessage: String {
+        showsFavoritesOnly && favorites.isEmpty ? "즐겨찾기한 필터가 없어요" : ""
+    }
+
     public var visiblePresets: [FilterPreset] {
         showsFavoritesOnly ? orderedPresets.filter { favorites.contains($0) } : orderedPresets
     }
@@ -204,6 +208,9 @@ public struct PhotoFilterAppShell: View {
                         if !favoritePresets.favorites.isEmpty {
                             Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
                         }
+                    }
+                    if !favoritePresets.emptyFavoritesMessage.isEmpty {
+                        Text(favoritePresets.emptyFavoritesMessage)
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
