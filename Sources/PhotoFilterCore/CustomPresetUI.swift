@@ -81,8 +81,7 @@ public struct CustomPresetView: View {
                 }
             }
             if let errorMessage = model.errorMessage {
-                Text(errorMessage)
-                    .foregroundStyle(.red)
+                ErrorMessageView(message: errorMessage)
             }
             ForEach(model.presets) { preset in
                 HStack {

@@ -94,8 +94,7 @@ public struct PhotoLibraryManagerView: View {
                 }
             }
             if let errorMessage = model.errorMessage {
-                Text(errorMessage)
-                    .foregroundStyle(.red)
+                ErrorMessageView(message: errorMessage)
             }
             PhotoLibraryView(library: model.library)
         }

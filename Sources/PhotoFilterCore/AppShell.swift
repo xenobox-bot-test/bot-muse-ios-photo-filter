@@ -45,8 +45,7 @@ public struct PhotoFilterAppShell: View {
                     Label("사진 선택", systemImage: "photo")
                 }
                 if let errorMessage = selection.errorMessage {
-                    Text(errorMessage)
-                        .foregroundStyle(.red)
+                    ErrorMessageView(message: errorMessage)
                 }
                 if let editor = selection.editor {
                     PhotoEditorCanvas(model: editor)
