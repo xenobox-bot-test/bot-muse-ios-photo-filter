@@ -28,7 +28,7 @@ public final class PhotoLibraryModel: ObservableObject {
 
     public init(store: PhotoLibraryStore, maxPhotoCount: Int = 1000) {
         self.store = store
-        self.maxPhotoCount = max(1, maxPhotoCount)
+        self.maxPhotoCount = min(1000, max(1, maxPhotoCount))
         do {
             library = PhotoLibrary(photos: try store.load())
             errorMessage = nil

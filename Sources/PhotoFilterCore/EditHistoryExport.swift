@@ -55,7 +55,7 @@ public struct EditHistory: Equatable, Sendable {
 
     public init(current: EditState = EditState(), maxHistoryCount: Int = 100) {
         self.current = current
-        self.maxHistoryCount = max(1, maxHistoryCount)
+        self.maxHistoryCount = min(100, max(1, maxHistoryCount))
     }
 
     public var canUndo: Bool { !undoStack.isEmpty }
