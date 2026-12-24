@@ -4,7 +4,7 @@ import SwiftUI
 
 @MainActor
 public final class PhotoEditorModel: ObservableObject {
-    @Published public var settings: FilterSettings {
+    @Published public private(set) var settings: FilterSettings {
         didSet { clearExport() }
     }
     @Published public private(set) var comparisonFraction: Double
@@ -1646,6 +1646,12 @@ public final class PhotoEditorModel: ObservableObject {
         cropRect = state.cropRect
     }
 
+    public func updateSettings(_ update: (inout FilterSettings) -> Void) {
+        var newSettings = settings
+        update(&newSettings)
+        settings = newSettings
+    }
+
     public func setComparisonFraction(_ value: Double) {
         comparisonFraction = Self.clamped(value, fallback: 0.5, range: 0...1)
     }
@@ -1695,9 +1701,9 @@ public struct PhotoEditorCanvas: View {
             Text(model.settingsSummaryText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            sliderRow("노출", value: $model.settings.exposure, range: -2...2)
-            sliderRow("대비", value: $model.settings.contrast, range: 0.5...1.5)
-            sliderRow("채도", value: $model.settings.saturation, range: 0...2)
+            sliderRow("노출", value: Binding(get: { model.settings.exposure }, set: { value in model.updateSettings { $0.exposure = value } }), range: -2...2)
+            sliderRow("대비", value: Binding(get: { model.settings.contrast }, set: { value in model.updateSettings { $0.contrast = value } }), range: 0.5...1.5)
+            sliderRow("채도", value: Binding(get: { model.settings.saturation }, set: { value in model.updateSettings { $0.saturation = value } }), range: 0...2)
             Text(model.historyStatusText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
