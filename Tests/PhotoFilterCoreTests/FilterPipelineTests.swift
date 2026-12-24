@@ -31,3 +31,12 @@ final class FilterPipelineTests: XCTestCase {
         XCTAssertEqual(rendered?.height, 4)
     }
 }
+
+final class StarPresetTests: XCTestCase {
+    func testStarPreset() {
+        XCTAssertEqual(FilterPreset.star.displayName, "별")
+        XCTAssertEqual(FilterPreset.star.settings.exposure, -0.12, accuracy: 0.001)
+        XCTAssertEqual(FilterPreset.star.settings.contrast, 1.22, accuracy: 0.001)
+        XCTAssertEqual(FilterPreset.star.settings.saturation, 1.12, accuracy: 0.001)
+    }
+}
