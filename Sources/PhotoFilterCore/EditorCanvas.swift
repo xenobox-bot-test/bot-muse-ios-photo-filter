@@ -1676,8 +1676,10 @@ public final class PhotoEditorModel: ObservableObject {
         settings = newSettings
     }
 
-    public func setComparisonFraction(_ value: Double) {
+    @discardableResult
+    public func setComparisonFraction(_ value: Double) -> Double {
         comparisonFraction = Self.clamped(value, fallback: 0.5, range: 0...1)
+        return comparisonFraction
     }
 
     public func render(_ image: CIImage) -> CGImage? {
