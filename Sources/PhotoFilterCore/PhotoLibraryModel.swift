@@ -53,6 +53,12 @@ public final class PhotoLibraryModel: ObservableObject {
         }
     }
 
+    public func contains(title: String, album: String) -> Bool {
+        let cleanTitle = String(String(title.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        let cleanAlbum = String(String(album.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        return library.photos.contains { $0.title == cleanTitle && $0.album == cleanAlbum }
+    }
+
     public static func applicationSupport() -> PhotoLibraryModel {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
