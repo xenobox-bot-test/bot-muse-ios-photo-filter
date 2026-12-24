@@ -106,6 +106,18 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(FilterPreset.allCases.filter { favorites.contains($0) }.map(\.rawValue), forKey: storageKey)
     }
 
+    @Published public private(set) var showsFavoritesOnly = false
+
+    @discardableResult
+    public func toggleFavoritesOnly() -> Bool {
+        showsFavoritesOnly.toggle()
+        return showsFavoritesOnly
+    }
+
+    public var visiblePresets: [FilterPreset] {
+        showsFavoritesOnly ? orderedPresets.filter { favorites.contains($0) } : orderedPresets
+    }
+
     public var orderedPresets: [FilterPreset] {
         FilterPreset.allCases.filter { favorites.contains($0) } + FilterPreset.allCases.filter { !favorites.contains($0) }
     }
@@ -187,12 +199,15 @@ public struct PhotoFilterAppShell: View {
                             Button("최근 기록 지우기") { recentPresets.clear() }
                         }
                     }
-                    if !favoritePresets.favorites.isEmpty {
-                        Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
+                    HStack {
+                        Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
+                        if !favoritePresets.favorites.isEmpty {
+                            Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
+                        }
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
-                            ForEach(favoritePresets.orderedPresets, id: \.self) { preset in
+                            ForEach(favoritePresets.visiblePresets, id: \.self) { preset in
                                 Button(favoritePresets.isFavorite(preset) ? "★ \(preset.displayName)" : preset.displayName) {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                     recentPresets.record(preset)
