@@ -47,8 +47,8 @@ public final class PhotoLibraryModel: ObservableObject {
 
     @discardableResult
     public func add(title: String, album: String, tagsText: String) -> Bool {
-        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanAlbum = album.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanTitle = String(title.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanAlbum = String(album.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanTitle.isEmpty, !cleanAlbum.isEmpty else {
             errorMessage = "제목과 앨범을 입력해 주세요"
             return false
