@@ -31,7 +31,7 @@ public final class CustomPresetModel: ObservableObject {
 
     @discardableResult
     public func save(name: String, settings: FilterSettings) -> Bool {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = String(String(name.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
         guard !trimmed.isEmpty else {
             errorMessage = "프리셋 이름을 입력해 주세요"
             return false
