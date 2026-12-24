@@ -24,7 +24,7 @@ public struct FilterSettings: Equatable, Sendable {
     }
 
     public func scaled(by intensity: Double) -> FilterSettings {
-        let amount = Self.clamped(intensity, fallback: 1, range: 0...1)
+        let amount = Self.clamped(intensity, fallback: 0, range: 0...1)
         return FilterSettings(
             exposure: exposure * amount,
             contrast: 1 + (contrast - 1) * amount,
