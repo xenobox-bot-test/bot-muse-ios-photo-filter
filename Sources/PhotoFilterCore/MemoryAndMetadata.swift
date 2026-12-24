@@ -36,15 +36,16 @@ public struct ImageMemoryPolicy: Equatable, Sendable {
     }
 
     public func tileRects(for extent: CGRect) -> [CGRect] {
-        guard extent.width > 0, extent.height > 0, extent.width.isFinite, extent.height.isFinite else { return [] }
-        let effectiveTileDimension = max(tileDimension, ceil(extent.width / 64), ceil(extent.height / 64))
+        let standardized = extent.standardized
+        guard standardized.origin.x.isFinite, standardized.origin.y.isFinite, standardized.width > 0, standardized.height > 0, standardized.width.isFinite, standardized.height.isFinite else { return [] }
+        let effectiveTileDimension = max(tileDimension, ceil(standardized.width / 64), ceil(standardized.height / 64))
         var rects: [CGRect] = []
-        rects.reserveCapacity(Int(ceil(extent.width / effectiveTileDimension)) * Int(ceil(extent.height / effectiveTileDimension)))
-        var y = extent.minY
-        while y < extent.maxY {
-            var x = extent.minX
-            while x < extent.maxX {
-                rects.append(CGRect(x: x, y: y, width: min(effectiveTileDimension, extent.maxX - x), height: min(effectiveTileDimension, extent.maxY - y)))
+        rects.reserveCapacity(Int(ceil(standardized.width / effectiveTileDimension)) * Int(ceil(standardized.height / effectiveTileDimension)))
+        var y = standardized.minY
+        while y < standardized.maxY {
+            var x = standardized.minX
+            while x < standardized.maxX {
+                rects.append(CGRect(x: x, y: y, width: min(effectiveTileDimension, standardized.maxX - x), height: min(effectiveTileDimension, standardized.maxY - y)))
                 x += effectiveTileDimension
             }
             y += effectiveTileDimension
