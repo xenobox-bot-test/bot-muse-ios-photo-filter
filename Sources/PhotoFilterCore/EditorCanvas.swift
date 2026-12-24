@@ -1598,12 +1598,18 @@ public final class PhotoEditorModel: ObservableObject {
         history.apply(currentState)
     }
 
-    public func undo() {
+    @discardableResult
+    public func undo() -> Bool {
+        guard canUndo else { return false }
         restore(history.undo())
+        return true
     }
 
-    public func redo() {
+    @discardableResult
+    public func redo() -> Bool {
+        guard canRedo else { return false }
         restore(history.redo())
+        return true
     }
 
     public func reset() {
