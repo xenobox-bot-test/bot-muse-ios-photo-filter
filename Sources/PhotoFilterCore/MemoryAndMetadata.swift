@@ -3,8 +3,12 @@ import Foundation
 import ImageIO
 
 public struct ImageMemoryPolicy: Equatable, Sendable {
-    public var maxPreviewDimension: CGFloat
-    public var tileDimension: CGFloat
+    public var maxPreviewDimension: CGFloat {
+        didSet { maxPreviewDimension = Self.sanitized(maxPreviewDimension, fallback: 2048) }
+    }
+    public var tileDimension: CGFloat {
+        didSet { tileDimension = Self.sanitized(tileDimension, fallback: 1024) }
+    }
 
     public init(maxPreviewDimension: CGFloat = 2048, tileDimension: CGFloat = 1024) {
         self.maxPreviewDimension = Self.sanitized(maxPreviewDimension, fallback: 2048)
