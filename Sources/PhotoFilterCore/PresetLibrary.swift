@@ -163,8 +163,10 @@ public struct PhotoLibrary: Equatable, Sendable {
     }
 
     public func photos(album: String?, tag: String?) -> [PhotoItem] {
-        let normalizedAlbum = album?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let normalizedTag = tag?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let trimmedAlbum = album.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80)) }
+        let trimmedTag = tag.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().prefix(40)) }
+        let normalizedAlbum = trimmedAlbum?.isEmpty == true ? nil : trimmedAlbum
+        let normalizedTag = trimmedTag?.isEmpty == true ? nil : trimmedTag
         return photos.filter { photo in
             (normalizedAlbum == nil || photo.album == normalizedAlbum) && (normalizedTag == nil || photo.tags.contains(normalizedTag!))
         }
