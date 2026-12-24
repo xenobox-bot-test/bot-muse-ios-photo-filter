@@ -81,6 +81,7 @@ public struct PresetStore: Sendable {
     }
 
     public func save(_ presets: [CustomPreset]) throws {
+        try BoundedJSONFile.validate(fileURL)
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(Self.normalized(presets)).write(to: fileURL, options: .atomic)
     }

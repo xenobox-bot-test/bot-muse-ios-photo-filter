@@ -14,6 +14,7 @@ public struct PhotoLibraryStore: Sendable {
     }
 
     public func save(_ photos: [PhotoItem]) throws {
+        try BoundedJSONFile.validate(fileURL)
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(PhotoLibrary(photos: photos).photos).write(to: fileURL, options: .atomic)
     }
