@@ -1653,9 +1653,12 @@ public final class PhotoEditorModel: ObservableObject {
         }
     }
 
-    public func clearExport() {
+    @discardableResult
+    public func clearExport() -> Bool {
+        guard exportedPhoto != nil || exportErrorMessage != nil else { return false }
         exportedPhoto = nil
         exportErrorMessage = nil
+        return true
     }
 
     private func restore(_ state: EditState) {
