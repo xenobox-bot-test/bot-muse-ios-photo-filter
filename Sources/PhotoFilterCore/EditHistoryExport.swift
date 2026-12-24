@@ -4,7 +4,9 @@ import Foundation
 public struct EditState: Codable, Equatable, Sendable {
     public var settings: FilterSettings
     public var cropRect: CGRect?
-    public var quarterTurns: Int
+    public var quarterTurns: Int {
+        didSet { quarterTurns = Self.normalized(quarterTurns) }
+    }
 
     private enum CodingKeys: String, CodingKey {
         case settings
@@ -15,7 +17,7 @@ public struct EditState: Codable, Equatable, Sendable {
     public init(settings: FilterSettings = .identity, cropRect: CGRect? = nil, quarterTurns: Int = 0) {
         self.settings = settings
         self.cropRect = Self.sanitized(cropRect)
-        self.quarterTurns = ((quarterTurns % 4) + 4) % 4
+        self.quarterTurns = Self.normalized(quarterTurns)
     }
 
     public init(from decoder: Decoder) throws {
@@ -25,6 +27,14 @@ public struct EditState: Codable, Equatable, Sendable {
             cropRect: try container.decodeIfPresent(CGRect.self, forKey: .cropRect),
             quarterTurns: try container.decodeIfPresent(Int.self, forKey: .quarterTurns) ?? 0
         )
+    }
+
+    public static func normalizedQuarterTurns(_ value: Int) -> Int {
+        normalized(value)
+    }
+
+    private static func normalized(_ value: Int) -> Int {
+        ((value % 4) + 4) % 4
     }
 
     private static func sanitized(_ rect: CGRect?) -> CGRect? {
@@ -130,7 +140,7 @@ public struct ImageExporter: Sendable {
                 result = result.cropped(to: intersection)
             }
         }
-        for _ in 0..<state.quarterTurns {
+        for _ in 0..<EditState.normalizedQuarterTurns(state.quarterTurns) {
             let extent = result.extent
             let transform = CGAffineTransform(translationX: extent.minX, y: extent.minY)
                 .rotated(by: -.pi / 2)
