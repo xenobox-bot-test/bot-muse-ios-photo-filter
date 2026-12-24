@@ -134,10 +134,17 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
 }
 
 public struct PhotoLibrary: Equatable, Sendable {
-    public var photos: [PhotoItem]
+    public var photos: [PhotoItem] {
+        didSet { photos = Self.normalized(photos) }
+    }
 
     public init(photos: [PhotoItem] = []) {
-        self.photos = photos
+        self.photos = Self.normalized(photos)
+    }
+
+    private static func normalized(_ photos: [PhotoItem]) -> [PhotoItem] {
+        var seen: Set<UUID> = []
+        return Array(photos.filter { seen.insert($0.id).inserted }.prefix(1000))
     }
 
     public var albums: [String] {
@@ -149,8 +156,10 @@ public struct PhotoLibrary: Equatable, Sendable {
     }
 
     public func photos(album: String?, tag: String?) -> [PhotoItem] {
-        photos.filter { photo in
-            (album == nil || photo.album == album) && (tag == nil || photo.tags.contains(tag!.lowercased()))
+        let normalizedAlbum = album?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedTag = tag?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return photos.filter { photo in
+            (normalizedAlbum == nil || photo.album == normalizedAlbum) && (normalizedTag == nil || photo.tags.contains(normalizedTag!))
         }
     }
 }
