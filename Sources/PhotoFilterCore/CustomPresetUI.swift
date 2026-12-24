@@ -64,6 +64,13 @@ public final class CustomPresetModel: ObservableObject {
     }
 
     @discardableResult
+    public func delete(name: String) -> Bool {
+        let clean = String(String(name.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        guard let preset = presets.first(where: { $0.name.localizedCaseInsensitiveCompare(clean) == .orderedSame }) else { return false }
+        return delete(preset)
+    }
+
+    @discardableResult
     public func apply(_ preset: CustomPreset, to editor: PhotoEditorModel) -> Bool {
         guard presets.contains(where: { $0.id == preset.id }) else { return false }
         editor.applySettings(preset.settings)
