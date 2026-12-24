@@ -46,6 +46,12 @@ public final class CustomPresetModel: ObservableObject {
         return persist()
     }
 
+    public func search(_ query: String) -> [CustomPreset] {
+        let normalized = String(query.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        guard !normalized.isEmpty else { return presets }
+        return presets.filter { $0.name.localizedCaseInsensitiveContains(normalized) }
+    }
+
     public func delete(_ preset: CustomPreset) {
         presets.removeAll { $0.id == preset.id }
         _ = persist()
