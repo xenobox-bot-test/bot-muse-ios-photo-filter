@@ -9,7 +9,7 @@ public enum BoundedJSONFile {
 
     public static func data(at fileURL: URL, maxBytes: Int = defaultMaxBytes) throws -> Data? {
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return nil }
-        let limit = max(1, maxBytes)
+        let limit = min(defaultMaxBytes, max(1, maxBytes))
         let values = try fileURL.resourceValues(forKeys: [.fileSizeKey])
         if let fileSize = values.fileSize, fileSize > limit {
             throw PersistenceBoundaryError.fileTooLarge(limit: limit)
