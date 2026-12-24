@@ -10,12 +10,12 @@ public struct PhotoLibraryStore: Sendable {
 
     public func load(maxBytes: Int = BoundedJSONFile.defaultMaxBytes) throws -> [PhotoItem] {
         guard let data = try BoundedJSONFile.data(at: fileURL, maxBytes: maxBytes) else { return [] }
-        return try JSONDecoder().decode([PhotoItem].self, from: data)
+        return PhotoLibrary(photos: try JSONDecoder().decode([PhotoItem].self, from: data)).photos
     }
 
     public func save(_ photos: [PhotoItem]) throws {
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(photos).write(to: fileURL, options: .atomic)
+        try JSONEncoder().encode(PhotoLibrary(photos: photos).photos).write(to: fileURL, options: .atomic)
     }
 }
 

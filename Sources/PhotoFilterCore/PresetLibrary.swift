@@ -71,12 +71,18 @@ public struct PresetStore: Sendable {
 
     public func load(maxBytes: Int = BoundedJSONFile.defaultMaxBytes) throws -> [CustomPreset] {
         guard let data = try BoundedJSONFile.data(at: fileURL, maxBytes: maxBytes) else { return [] }
-        return try JSONDecoder().decode([CustomPreset].self, from: data)
+        return Self.normalized(try JSONDecoder().decode([CustomPreset].self, from: data))
+    }
+
+    private static func normalized(_ presets: [CustomPreset]) -> [CustomPreset] {
+        var seenIDs: Set<UUID> = []
+        var seenNames: Set<String> = []
+        return Array(presets.filter { !$0.name.isEmpty && seenIDs.insert($0.id).inserted && seenNames.insert($0.name).inserted }.prefix(100))
     }
 
     public func save(_ presets: [CustomPreset]) throws {
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(presets).write(to: fileURL, options: .atomic)
+        try JSONEncoder().encode(Self.normalized(presets)).write(to: fileURL, options: .atomic)
     }
 }
 
