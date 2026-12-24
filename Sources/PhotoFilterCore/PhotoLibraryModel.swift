@@ -39,6 +39,18 @@ public final class PhotoLibraryModel: ObservableObject {
         }
     }
 
+    @discardableResult
+    public func reload() -> Bool {
+        do {
+            library = PhotoLibrary(photos: try store.load())
+            errorMessage = nil
+            return true
+        } catch {
+            errorMessage = "사진 목록을 읽을 수 없어요"
+            return false
+        }
+    }
+
     public static func applicationSupport() -> PhotoLibraryModel {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
