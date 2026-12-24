@@ -87,6 +87,14 @@ public final class PhotoLibraryModel: ObservableObject {
         return persist()
     }
 
+    @discardableResult
+    public func delete(title: String, album: String) -> Bool {
+        let cleanTitle = String(title.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanAlbum = String(album.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let photo = library.photos.first(where: { $0.title == cleanTitle && $0.album == cleanAlbum }) else { return false }
+        return delete(photo)
+    }
+
     private func persist() -> Bool {
         do {
             try store.save(library.photos)
