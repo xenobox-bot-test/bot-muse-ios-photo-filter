@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 final class EditedStateBoundaryTests: XCTestCase {
     func testHasEditsTracksSettingsRotationCropAndReset() {
-        let editor = PhotoEditorModel(image: CIImage(color: .red).cropped(to: CGRect(x: 0, y: 0, width: 100, height: 80)))
+        let editor = PhotoEditorModel(original: CIImage(color: .red).cropped(to: CGRect(x: 0, y: 0, width: 100, height: 80)))
         XCTAssertFalse(editor.hasEdits)
         editor.applyPreset(.vivid)
         XCTAssertTrue(editor.hasEdits)
