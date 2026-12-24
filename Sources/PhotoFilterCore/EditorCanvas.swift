@@ -1571,26 +1571,30 @@ public final class PhotoEditorModel: ObservableObject {
         history.apply(currentState)
     }
 
-    public func cropToCenterSquare() {
+    @discardableResult
+    public func cropToCenterSquare() -> CGRect {
         let extent = original.extent
         let side = min(extent.width, extent.height)
         cropRect = CGRect(x: extent.midX - side / 2, y: extent.midY - side / 2, width: side, height: side)
         history.apply(currentState)
+        return cropRect ?? .null
     }
 
-    public func cropInset(fraction: Double) {
+    @discardableResult
+    public func cropInset(fraction: Double) -> CGRect {
         let clamped = Self.clamped(fraction, fallback: 0, range: 0...0.45)
         let extent = original.extent
         cropRect = extent.insetBy(dx: extent.width * clamped, dy: extent.height * clamped)
         history.apply(currentState)
+        return cropRect ?? .null
     }
 
-    public func clearCrop() {
+    @discardableResult
+    public func clearCrop() -> Bool {
+        guard cropRect != nil else { return false }
         cropRect = nil
-        comparisonFraction = 0.5
-        exportedPhoto = nil
-        exportErrorMessage = nil
         history.apply(currentState)
+        return true
     }
 
     @discardableResult
