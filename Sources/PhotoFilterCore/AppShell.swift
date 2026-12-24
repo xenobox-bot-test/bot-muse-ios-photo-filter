@@ -133,6 +133,10 @@ public final class FavoritePresetModel: ObservableObject {
         return true
     }
 
+    public var emptySearchMessage: String {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && visiblePresets.isEmpty ? "검색 결과가 없어요" : ""
+    }
+
     public var visiblePresets: [FilterPreset] {
         let base = showsFavoritesOnly ? orderedPresets.filter { favorites.contains($0) } : orderedPresets
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -232,6 +236,9 @@ public struct PhotoFilterAppShell: View {
                         if !favoritePresets.favorites.isEmpty {
                             Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
                         }
+                    }
+                    if !favoritePresets.emptySearchMessage.isEmpty {
+                        Text(favoritePresets.emptySearchMessage)
                     }
                     if !favoritePresets.emptyFavoritesMessage.isEmpty {
                         Text(favoritePresets.emptyFavoritesMessage)
