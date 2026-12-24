@@ -7,6 +7,8 @@ public final class CustomPresetModel: ObservableObject {
     @Published public private(set) var errorMessage: String?
     private let store: PresetStore
     public let maxPresetCount: Int
+    public var presetCount: Int { presets.count }
+    public var remainingPresetCount: Int { max(0, maxPresetCount - presets.count) }
 
     public init(store: PresetStore, maxPresetCount: Int = 100) {
         self.store = store
