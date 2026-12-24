@@ -17,17 +17,28 @@ public struct EditHistory: Equatable, Sendable {
     public private(set) var current: EditState
     private var undoStack: [EditState] = []
     private var redoStack: [EditState] = []
+    public let maxHistoryCount: Int
 
-    public init(current: EditState = EditState()) {
+    public init(current: EditState = EditState(), maxHistoryCount: Int = 100) {
         self.current = current
+        self.maxHistoryCount = max(1, maxHistoryCount)
     }
 
     public var canUndo: Bool { !undoStack.isEmpty }
     public var canRedo: Bool { !redoStack.isEmpty }
+    public var undoCount: Int { undoStack.count }
+    public var redoCount: Int { redoStack.count }
+
+    private mutating func trim(_ stack: inout [EditState]) {
+        if stack.count > maxHistoryCount {
+            stack.removeFirst(stack.count - maxHistoryCount)
+        }
+    }
 
     public mutating func apply(_ next: EditState) {
         guard next != current else { return }
         undoStack.append(current)
+        trim(&undoStack)
         current = next
         redoStack.removeAll()
     }
@@ -36,6 +47,7 @@ public struct EditHistory: Equatable, Sendable {
     public mutating func undo() -> EditState {
         guard let previous = undoStack.popLast() else { return current }
         redoStack.append(current)
+        trim(&redoStack)
         current = previous
         return current
     }
@@ -44,6 +56,7 @@ public struct EditHistory: Equatable, Sendable {
     public mutating func redo() -> EditState {
         guard let next = redoStack.popLast() else { return current }
         undoStack.append(current)
+        trim(&undoStack)
         current = next
         return current
     }
