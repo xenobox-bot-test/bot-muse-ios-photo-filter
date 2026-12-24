@@ -118,8 +118,19 @@ public final class FavoritePresetModel: ObservableObject {
         showsFavoritesOnly && favorites.isEmpty ? "즐겨찾기한 필터가 없어요" : ""
     }
 
+    @Published public private(set) var searchText = ""
+
+    @discardableResult
+    public func setSearchText(_ value: String) -> String {
+        searchText = String(value.prefix(40))
+        return searchText
+    }
+
     public var visiblePresets: [FilterPreset] {
-        showsFavoritesOnly ? orderedPresets.filter { favorites.contains($0) } : orderedPresets
+        let base = showsFavoritesOnly ? orderedPresets.filter { favorites.contains($0) } : orderedPresets
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return base }
+        return base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) }
     }
 
     public var orderedPresets: [FilterPreset] {
@@ -203,6 +214,7 @@ public struct PhotoFilterAppShell: View {
                             Button("최근 기록 지우기") { recentPresets.clear() }
                         }
                     }
+                    TextField("필터 검색", text: Binding(get: { favoritePresets.searchText }, set: { favoritePresets.setSearchText($0) }))
                     HStack {
                         Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
                         if !favoritePresets.favorites.isEmpty {
