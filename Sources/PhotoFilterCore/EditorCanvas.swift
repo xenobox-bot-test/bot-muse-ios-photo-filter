@@ -1706,6 +1706,11 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
+    public func resetSettings() -> Bool {
+        applySettings(.identity)
+    }
+
+    @discardableResult
     public func setComparisonFraction(_ value: Double) -> Double {
         comparisonFraction = Self.clamped(value, fallback: 0.5, range: 0...1)
         return comparisonFraction
