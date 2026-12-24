@@ -105,7 +105,7 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
         self.id = id
         self.title = title
         self.album = album
-        self.tags = Array(Set(tags.map { $0.lowercased() })).sorted()
+        self.tags = Array(Set(tags.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().prefix(40)) }.filter { !$0.isEmpty })).sorted().prefix(20).map { $0 }
     }
 }
 
