@@ -89,10 +89,12 @@ public struct CustomPresetView: View {
                     Button(preset.name) {
                         model.apply(preset, to: editor)
                     }
+                    .accessibilityLabel("\(preset.accessibilitySummaryText) 적용")
                     Spacer()
                     Button("삭제", role: .destructive) {
                         model.delete(preset)
                     }
+                    .accessibilityLabel("프리셋 \(preset.name) 삭제")
                 }
             }
         }
