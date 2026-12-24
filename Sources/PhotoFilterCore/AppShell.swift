@@ -62,8 +62,11 @@ public struct PhotoFilterAppShell: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(FilterPreset.allCases, id: \.self) { preset in
-                                Button(preset.rawValue) {
+                                Button(preset.displayName) {
                                     editor.applyPreset(preset)
+                                }
+                                Button("\(preset.displayName) 절반") {
+                                    editor.applyPreset(preset, intensity: 0.5)
                                 }
                             }
                         }

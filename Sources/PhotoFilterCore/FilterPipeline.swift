@@ -23,6 +23,15 @@ public struct FilterSettings: Equatable, Sendable {
         return min(max(value, range.lowerBound), range.upperBound)
     }
 
+    public func scaled(by intensity: Double) -> FilterSettings {
+        let amount = Self.clamped(intensity, fallback: 1, range: 0...1)
+        return FilterSettings(
+            exposure: exposure * amount,
+            contrast: 1 + (contrast - 1) * amount,
+            saturation: 1 + (saturation - 1) * amount
+        )
+    }
+
     public static let identity = FilterSettings()
     public var isIdentity: Bool { self == .identity }
 }
