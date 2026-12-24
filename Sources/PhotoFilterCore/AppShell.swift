@@ -69,20 +69,33 @@ public final class PresetIntensityModel: ObservableObject {
 @MainActor
 public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var favorites: Set<FilterPreset> = []
+    private let defaults: UserDefaults
+    private let storageKey: String
 
-    public init() {}
+    public init(defaults: UserDefaults = .standard, storageKey: String = "favorite-presets") {
+        self.defaults = defaults
+        self.storageKey = storageKey
+        let rawValues = defaults.stringArray(forKey: storageKey) ?? []
+        favorites = Set(rawValues.compactMap(FilterPreset.init(rawValue:)))
+    }
 
     @discardableResult
     public func toggle(_ preset: FilterPreset) -> Bool {
         if favorites.contains(preset) {
             favorites.remove(preset)
+            save()
             return false
         }
         favorites.insert(preset)
+        save()
         return true
     }
 
     public func isFavorite(_ preset: FilterPreset) -> Bool { favorites.contains(preset) }
+
+    private func save() {
+        defaults.set(FilterPreset.allCases.filter { favorites.contains($0) }.map(\.rawValue), forKey: storageKey)
+    }
 
     public var orderedPresets: [FilterPreset] {
         FilterPreset.allCases.filter { favorites.contains($0) } + FilterPreset.allCases.filter { !favorites.contains($0) }
