@@ -45,6 +45,10 @@ public struct CustomPreset: Codable, Equatable, Identifiable, Sendable {
         )
     }
 
+    public var accessibilitySummaryText: String {
+        "프리셋 \(name), 노출 \(String(format: "%.1f", settings.exposure)), 대비 \(String(format: "%.1f", settings.contrast)), 채도 \(String(format: "%.1f", settings.saturation))"
+    }
+
     public init(id: UUID = UUID(), name: String, settings: FilterSettings) {
         self.id = id
         self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -91,6 +95,10 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
             album: try container.decode(String.self, forKey: .album),
             tags: try container.decodeIfPresent([String].self, forKey: .tags) ?? []
         )
+    }
+
+    public var accessibilitySummaryText: String {
+        tags.isEmpty ? "사진 \(title), 앨범 \(album), 태그 없음" : "사진 \(title), 앨범 \(album), 태그 \(tags.joined(separator: ", "))"
     }
 
     public init(id: UUID = UUID(), title: String, album: String, tags: [String] = []) {
@@ -153,6 +161,8 @@ public struct PhotoLibraryView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(photo.accessibilitySummaryText)
             }
         }
     }
