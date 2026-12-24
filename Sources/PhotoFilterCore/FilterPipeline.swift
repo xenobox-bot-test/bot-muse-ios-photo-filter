@@ -7,9 +7,14 @@ public struct FilterSettings: Equatable, Sendable {
     public var saturation: Double
 
     public init(exposure: Double = 0, contrast: Double = 1, saturation: Double = 1) {
-        self.exposure = min(max(exposure, -2), 2)
-        self.contrast = min(max(contrast, 0.5), 1.5)
-        self.saturation = min(max(saturation, 0), 2)
+        self.exposure = Self.clamped(exposure, fallback: 0, range: -2...2)
+        self.contrast = Self.clamped(contrast, fallback: 1, range: 0.5...1.5)
+        self.saturation = Self.clamped(saturation, fallback: 1, range: 0...2)
+    }
+
+    private static func clamped(_ value: Double, fallback: Double, range: ClosedRange<Double>) -> Double {
+        guard !value.isNaN else { return fallback }
+        return min(max(value, range.lowerBound), range.upperBound)
     }
 
     public static let identity = FilterSettings()
