@@ -8,11 +8,15 @@ public final class PhotoSelectionModel: ObservableObject {
     @Published public private(set) var editor: PhotoEditorModel?
     @Published public private(set) var errorMessage: String?
 
-    public init() {}
+    public let maxDataBytes: Int
+
+    public init(maxDataBytes: Int = 50_000_000) {
+        self.maxDataBytes = min(max(1, maxDataBytes), 50_000_000)
+    }
 
     @discardableResult
     public func load(data: Data) -> Bool {
-        guard let image = CIImage(data: data) else {
+        guard !data.isEmpty, data.count <= maxDataBytes, let image = CIImage(data: data) else {
             errorMessage = "이미지를 읽을 수 없어요"
             return false
         }
