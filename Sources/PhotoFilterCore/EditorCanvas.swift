@@ -1616,7 +1616,7 @@ public final class PhotoEditorModel: ObservableObject {
 
     @discardableResult
     public func exportToFile(format: ExportFormat, directory: URL = FileManager.default.temporaryDirectory, baseName: String = "photo-filter") -> Bool {
-        guard let data = export(format: format) else {
+        guard directory.isFileURL, let data = export(format: format) else {
             exportedPhoto = nil
             exportErrorMessage = "사진을 내보낼 수 없어요"
             return false
