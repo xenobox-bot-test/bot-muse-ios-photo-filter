@@ -1622,7 +1622,9 @@ public final class PhotoEditorModel: ObservableObject {
         return true
     }
 
-    public func reset() {
+    @discardableResult
+    public func reset() -> Bool {
+        let changed = settings != .identity || quarterTurns != 0 || cropRect != nil || comparisonFraction != 0.5 || exportedPhoto != nil || exportErrorMessage != nil
         settings = .identity
         quarterTurns = 0
         cropRect = nil
@@ -1630,6 +1632,7 @@ public final class PhotoEditorModel: ObservableObject {
         exportedPhoto = nil
         exportErrorMessage = nil
         history.apply(currentState)
+        return changed
     }
 
     public func export(format: ExportFormat) -> Data? {
