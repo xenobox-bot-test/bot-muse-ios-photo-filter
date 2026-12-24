@@ -1562,7 +1562,8 @@ public final class PhotoEditorModel: ObservableObject {
         EditState(settings: settings, cropRect: cropRect, quarterTurns: quarterTurns)
     }
 
-    public func applyPreset(_ preset: FilterPreset) {
+    @discardableResult
+    public func applyPreset(_ preset: FilterPreset) -> Bool {
         applySettings(preset.settings)
     }
 
