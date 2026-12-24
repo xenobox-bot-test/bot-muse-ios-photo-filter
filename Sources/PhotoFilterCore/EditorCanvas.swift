@@ -1670,10 +1670,12 @@ public final class PhotoEditorModel: ObservableObject {
         cropRect = state.cropRect
     }
 
-    public func updateSettings(_ update: (inout FilterSettings) -> Void) {
+    @discardableResult
+    public func updateSettings(_ update: (inout FilterSettings) -> Void) -> FilterSettings {
         var newSettings = settings
         update(&newSettings)
         settings = newSettings
+        return settings
     }
 
     @discardableResult
