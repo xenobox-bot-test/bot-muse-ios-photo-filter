@@ -128,6 +128,8 @@ public struct ExportedPhoto: Equatable, Identifiable, Sendable {
     }
 
     public var id: URL { url }
+    public var isShareableFile: Bool { url.isFileURL }
+    public var fileName: String { url.lastPathComponent.isEmpty ? "photo-filter" : url.lastPathComponent }
 }
 
 public struct ImageExporter: Sendable {
