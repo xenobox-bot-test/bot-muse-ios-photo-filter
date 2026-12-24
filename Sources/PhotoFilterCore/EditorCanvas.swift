@@ -1615,15 +1615,13 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
-    public func exportToFile(format: ExportFormat, directory: URL = FileManager.default.temporaryDirectory) -> Bool {
+    public func exportToFile(format: ExportFormat, directory: URL = FileManager.default.temporaryDirectory, baseName: String = "photo-filter") -> Bool {
         guard let data = export(format: format) else {
             exportedPhoto = nil
             exportErrorMessage = "사진을 내보낼 수 없어요"
             return false
         }
-        let url = directory
-            .appendingPathComponent("photo-filter-\(UUID().uuidString)")
-            .appendingPathExtension(format.fileExtension)
+        let url = directory.appendingPathComponent(ExportFileName.make(baseName: baseName, uniqueID: UUID().uuidString, format: format))
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try data.write(to: url, options: .atomic)
