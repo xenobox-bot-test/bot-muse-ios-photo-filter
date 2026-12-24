@@ -24,10 +24,15 @@ public final class PhotoEditorModel: ObservableObject {
     public init(original: CIImage, settings: FilterSettings = .identity, comparisonFraction: Double = 0.5) {
         self.original = original
         self.settings = settings
-        self.comparisonFraction = min(max(comparisonFraction, 0), 1)
+        self.comparisonFraction = Self.clamped(comparisonFraction, fallback: 0.5, range: 0...1)
         self.quarterTurns = 0
         self.cropRect = nil
         self.history = EditHistory(current: EditState(settings: settings))
+    }
+
+    private static func clamped(_ value: Double, fallback: Double, range: ClosedRange<Double>) -> Double {
+        guard !value.isNaN else { return fallback }
+        return min(max(value, range.lowerBound), range.upperBound)
     }
 
     public var canUndo: Bool { history.canUndo }
@@ -1570,7 +1575,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public func cropInset(fraction: Double) {
-        let clamped = min(max(fraction, 0), 0.45)
+        let clamped = Self.clamped(fraction, fallback: 0, range: 0...0.45)
         let extent = original.extent
         cropRect = extent.insetBy(dx: extent.width * clamped, dy: extent.height * clamped)
         history.apply(currentState)
@@ -1640,7 +1645,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public func setComparisonFraction(_ value: Double) {
-        comparisonFraction = min(max(value, 0), 1)
+        comparisonFraction = Self.clamped(value, fallback: 0.5, range: 0...1)
     }
 
     public func render(_ image: CIImage) -> CGImage? {
