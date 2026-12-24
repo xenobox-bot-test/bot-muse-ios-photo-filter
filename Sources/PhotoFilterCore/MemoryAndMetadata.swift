@@ -109,6 +109,17 @@ public enum ImageMetadata {
     }
 
     public static func colorSpaceName(_ colorSpace: CGColorSpace?) -> String {
-        colorSpace?.name as String? ?? "unknown"
+        guard let name = colorSpace?.name as String? else { return "unknown" }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "unknown" : String(trimmed.prefix(100))
+    }
+
+    public static func colorSpaceDisplayName(_ colorSpace: CGColorSpace?) -> String {
+        switch colorSpaceName(colorSpace) {
+        case CGColorSpace.sRGB as String: return "sRGB"
+        case CGColorSpace.displayP3 as String: return "Display P3"
+        case "unknown": return "알 수 없음"
+        case let name: return name
+        }
     }
 }
