@@ -93,6 +93,15 @@ public final class FavoritePresetModel: ObservableObject {
 
     public func isFavorite(_ preset: FilterPreset) -> Bool { favorites.contains(preset) }
 
+    @discardableResult
+    public func clearAll() -> Int {
+        let count = favorites.count
+        guard count > 0 else { return 0 }
+        favorites = []
+        defaults.removeObject(forKey: storageKey)
+        return count
+    }
+
     private func save() {
         defaults.set(FilterPreset.allCases.filter { favorites.contains($0) }.map(\.rawValue), forKey: storageKey)
     }
@@ -177,6 +186,9 @@ public struct PhotoFilterAppShell: View {
                             }
                             Button("최근 기록 지우기") { recentPresets.clear() }
                         }
+                    }
+                    if !favoritePresets.favorites.isEmpty {
+                        Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
