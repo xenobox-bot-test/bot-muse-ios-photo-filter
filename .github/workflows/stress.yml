@@ -1,0 +1,25 @@
+name: Stress
+on: pull_request
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+  cache:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: .stress-cache
+          key: stress-three-${{ github.run_id }}
+      - run: mkdir -p .stress-cache && date > .stress-cache/time && echo "cache-hit=${{ steps.cache.outputs.cache-hit }}"
+  fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo intentional-failure && exit 7
