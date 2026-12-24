@@ -79,6 +79,13 @@ public final class CustomPresetModel: ObservableObject {
         return true
     }
 
+    @discardableResult
+    public func apply(name: String, to editor: PhotoEditorModel) -> Bool {
+        let clean = String(String(name.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        guard let preset = presets.first(where: { $0.name.localizedCaseInsensitiveCompare(clean) == .orderedSame }) else { return false }
+        return apply(preset, to: editor)
+    }
+
     private func persist() -> Bool {
         do {
             try store.save(presets)
