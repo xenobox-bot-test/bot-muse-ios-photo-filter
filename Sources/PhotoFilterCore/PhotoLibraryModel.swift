@@ -65,6 +65,10 @@ public final class PhotoLibraryModel: ObservableObject {
             errorMessage = "제목과 앨범을 입력해 주세요"
             return false
         }
+        guard !library.photos.contains(where: { $0.title == cleanTitle && $0.album == cleanAlbum }) else {
+            errorMessage = "같은 제목의 사진이 이미 있어요"
+            return false
+        }
         guard library.photos.count < maxPhotoCount else {
             errorMessage = "사진 정보는 최대 \(maxPhotoCount)개까지 저장할 수 있어요"
             return false
