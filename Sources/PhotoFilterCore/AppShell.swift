@@ -51,6 +51,13 @@ public final class PresetIntensityModel: ObservableObject {
         return intensity
     }
 
+    @discardableResult
+    public func reset() -> Bool {
+        guard intensity != 1 else { return false }
+        intensity = 1
+        return true
+    }
+
     public var percentText: String { "\(Int((intensity * 100).rounded()))%" }
 
     private static func clamped(_ value: Double) -> Double {
@@ -88,6 +95,7 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityLabel("필터 강도")
                             .accessibilityValue(presetIntensity.percentText)
                         Text(presetIntensity.percentText)
+                        Button("강도 초기화") { presetIntensity.reset() }
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
