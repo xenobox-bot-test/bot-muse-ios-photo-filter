@@ -1572,6 +1572,10 @@ public final class PhotoEditorModel: ObservableObject {
         applySettings(preset.settings)
     }
 
+    public var currentPreset: FilterPreset? {
+        FilterPreset.allCases.first { $0.settings == settings }
+    }
+
     @discardableResult
     public func applySettings(_ newSettings: FilterSettings) -> Bool {
         guard settings != newSettings else { return false }
