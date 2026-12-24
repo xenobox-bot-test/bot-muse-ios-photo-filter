@@ -51,6 +51,11 @@ public final class CustomPresetModel: ObservableObject {
         return persist()
     }
 
+    public func contains(name: String) -> Bool {
+        let clean = String(String(name.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        return presets.contains { $0.name.localizedCaseInsensitiveCompare(clean) == .orderedSame }
+    }
+
     public func search(_ query: String) -> [CustomPreset] {
         let normalized = String(query.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
         guard !normalized.isEmpty else { return presets }
