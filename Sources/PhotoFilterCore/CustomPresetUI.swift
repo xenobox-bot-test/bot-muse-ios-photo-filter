@@ -52,9 +52,12 @@ public final class CustomPresetModel: ObservableObject {
         return presets.filter { $0.name.localizedCaseInsensitiveContains(normalized) }
     }
 
-    public func delete(_ preset: CustomPreset) {
+    @discardableResult
+    public func delete(_ preset: CustomPreset) -> Bool {
+        let count = presets.count
         presets.removeAll { $0.id == preset.id }
-        _ = persist()
+        guard presets.count < count else { return false }
+        return persist()
     }
 
     public func apply(_ preset: CustomPreset, to editor: PhotoEditorModel) {

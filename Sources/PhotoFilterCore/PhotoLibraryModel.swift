@@ -63,9 +63,12 @@ public final class PhotoLibraryModel: ObservableObject {
         return persist()
     }
 
-    public func delete(_ photo: PhotoItem) {
+    @discardableResult
+    public func delete(_ photo: PhotoItem) -> Bool {
+        let count = library.photos.count
         library.photos.removeAll { $0.id == photo.id }
-        _ = persist()
+        guard library.photos.count < count else { return false }
+        return persist()
     }
 
     private func persist() -> Bool {
