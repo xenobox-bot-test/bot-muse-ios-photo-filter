@@ -1596,6 +1596,17 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
+    public func cropToAspectRatio(width: Double, height: Double) -> CGRect {
+        let extent = original.extent
+        let ratio = Self.clamped(width / height, fallback: 1, range: 0.1...10)
+        let cropWidth = min(extent.width, extent.height * ratio)
+        let cropHeight = cropWidth / ratio
+        cropRect = CGRect(x: extent.midX - cropWidth / 2, y: extent.midY - cropHeight / 2, width: cropWidth, height: cropHeight)
+        history.apply(currentState)
+        return cropRect ?? .null
+    }
+
+    @discardableResult
     public func clearCrop() -> Bool {
         guard cropRect != nil else { return false }
         cropRect = nil
