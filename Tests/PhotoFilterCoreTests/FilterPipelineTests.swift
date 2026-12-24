@@ -40,3 +40,12 @@ final class StarPresetTests: XCTestCase {
         XCTAssertEqual(FilterPreset.star.settings.saturation, 1.12, accuracy: 0.001)
     }
 }
+
+final class MoonPresetTests: XCTestCase {
+    func testMoonPreset() {
+        XCTAssertEqual(FilterPreset.moon.displayName, "달")
+        XCTAssertEqual(FilterPreset.moon.settings.exposure, -0.08, accuracy: 0.001)
+        XCTAssertEqual(FilterPreset.moon.settings.contrast, 1.14, accuracy: 0.001)
+        XCTAssertEqual(FilterPreset.moon.settings.saturation, 0.92, accuracy: 0.001)
+    }
+}
