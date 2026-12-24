@@ -122,8 +122,9 @@ public struct ExportedPhoto: Equatable, Identifiable, Sendable {
 
     public init(url: URL, formatName: String, byteCount: Int) {
         self.url = url
-        self.formatName = formatName
-        self.byteCount = byteCount
+        let trimmed = formatName.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.formatName = trimmed.isEmpty ? "이미지" : String(trimmed.prefix(20))
+        self.byteCount = max(0, byteCount)
     }
 
     public var id: URL { url }
