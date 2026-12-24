@@ -15,6 +15,8 @@ public final class PhotoEditorModel: ObservableObject {
         didSet { clearExport() }
     }
     @Published public private(set) var exportedPhoto: ExportedPhoto?
+    public var hasExportedPhoto: Bool { exportedPhoto != nil }
+    public var hasExportError: Bool { exportErrorMessage != nil }
     @Published public private(set) var exportErrorMessage: String?
     public let original: CIImage
     private var history: EditHistory
