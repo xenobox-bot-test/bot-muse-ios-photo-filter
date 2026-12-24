@@ -1699,6 +1699,13 @@ public final class PhotoEditorModel: ObservableObject {
         return true
     }
 
+    @discardableResult
+    public func clearExportError() -> Bool {
+        guard exportErrorMessage != nil else { return false }
+        exportErrorMessage = nil
+        return true
+    }
+
     private func restore(_ state: EditState) {
         settings = state.settings
         quarterTurns = state.quarterTurns
