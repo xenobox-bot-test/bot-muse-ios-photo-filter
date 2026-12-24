@@ -10,7 +10,7 @@ public final class CustomPresetModel: ObservableObject {
 
     public init(store: PresetStore, maxPresetCount: Int = 100) {
         self.store = store
-        self.maxPresetCount = max(1, maxPresetCount)
+        self.maxPresetCount = min(100, max(1, maxPresetCount))
         reload()
     }
 
