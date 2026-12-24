@@ -44,6 +44,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
     case cinematic
     case cool
     case soft
+    case vintage
 
     public var displayName: String {
         switch self {
@@ -54,6 +55,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .cinematic: return "시네마틱"
         case .cool: return "차갑게"
         case .soft: return "부드럽게"
+        case .vintage: return "빈티지"
         }
     }
 
@@ -66,6 +68,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .cinematic: return FilterSettings(exposure: -0.1, contrast: 1.25, saturation: 0.75)
         case .cool: return FilterSettings(exposure: -0.05, contrast: 1.1, saturation: 0.85)
         case .soft: return FilterSettings(exposure: 0.08, contrast: 0.92, saturation: 0.9)
+        case .vintage: return FilterSettings(exposure: 0.05, contrast: 0.95, saturation: 0.65)
         }
     }
 }
