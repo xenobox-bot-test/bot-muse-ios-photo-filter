@@ -1610,6 +1610,9 @@ public final class PhotoEditorModel: ObservableObject {
         settings = .identity
         quarterTurns = 0
         cropRect = nil
+        comparisonFraction = 0.5
+        exportedPhoto = nil
+        exportErrorMessage = nil
         history.apply(currentState)
     }
 
