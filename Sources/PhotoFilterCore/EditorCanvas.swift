@@ -1587,6 +1587,9 @@ public final class PhotoEditorModel: ObservableObject {
 
     public func clearCrop() {
         cropRect = nil
+        comparisonFraction = 0.5
+        exportedPhoto = nil
+        exportErrorMessage = nil
         history.apply(currentState)
     }
 
