@@ -63,8 +63,11 @@ public final class CustomPresetModel: ObservableObject {
         return persist()
     }
 
-    public func apply(_ preset: CustomPreset, to editor: PhotoEditorModel) {
+    @discardableResult
+    public func apply(_ preset: CustomPreset, to editor: PhotoEditorModel) -> Bool {
+        guard presets.contains(where: { $0.id == preset.id }) else { return false }
         editor.applySettings(preset.settings)
+        return true
     }
 
     private func persist() -> Bool {
