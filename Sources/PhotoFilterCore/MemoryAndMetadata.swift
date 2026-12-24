@@ -21,9 +21,12 @@ public struct ImageMemoryPolicy: Equatable, Sendable {
     }
 
     public func previewScale(for extent: CGRect) -> CGFloat {
-        let longest = max(extent.width, extent.height)
-        guard longest > 0 else { return 1 }
-        return min(1, maxPreviewDimension / longest)
+        let standardized = extent.standardized
+        let longest = max(standardized.width, standardized.height)
+        guard longest.isFinite, longest > 0 else { return 1 }
+        let scale = maxPreviewDimension / longest
+        guard scale.isFinite, scale > 0 else { return 1 }
+        return min(1, scale)
     }
 
     public func previewImage(_ image: CIImage) -> CIImage {
