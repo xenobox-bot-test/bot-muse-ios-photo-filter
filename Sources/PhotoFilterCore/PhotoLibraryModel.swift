@@ -26,6 +26,8 @@ public final class PhotoLibraryModel: ObservableObject {
     @Published public private(set) var errorMessage: String?
     private let store: PhotoLibraryStore
     public let maxPhotoCount: Int
+    public var photoCount: Int { library.photos.count }
+    public var remainingPhotoCount: Int { max(0, maxPhotoCount - library.photos.count) }
 
     public init(store: PhotoLibraryStore, maxPhotoCount: Int = 1000) {
         self.store = store
