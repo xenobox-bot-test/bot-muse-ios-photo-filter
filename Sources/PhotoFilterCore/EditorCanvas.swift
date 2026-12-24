@@ -1604,8 +1604,16 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
+    @discardableResult
     public func rotate() -> Int {
         quarterTurns = (quarterTurns + 1) % 4
+        history.apply(currentState)
+        return quarterTurns
+    }
+
+    @discardableResult
+    public func rotate(by turns: Int) -> Int {
+        quarterTurns = ((quarterTurns + turns) % 4 + 4) % 4
         history.apply(currentState)
         return quarterTurns
     }
