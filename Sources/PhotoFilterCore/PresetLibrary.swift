@@ -27,7 +27,9 @@ extension FilterSettings: Codable {
 
 public struct CustomPreset: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
-    public var name: String
+    public var name: String {
+        didSet { name = Self.normalizedName(name) }
+    }
     public var settings: FilterSettings
 
     private enum CodingKeys: String, CodingKey {
@@ -51,8 +53,12 @@ public struct CustomPreset: Codable, Equatable, Identifiable, Sendable {
 
     public init(id: UUID = UUID(), name: String, settings: FilterSettings) {
         self.id = id
-        self.name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        self.name = Self.normalizedName(name)
         self.settings = settings
+    }
+
+    private static func normalizedName(_ name: String) -> String {
+        String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
     }
 }
 
