@@ -50,6 +50,7 @@ public final class PhotoEditorModel: ObservableObject {
         AccessibilityText.bounded("편집 중인 사진, \(editedDimensionText), 비교 \(comparisonPercentText), \(settingsSummaryText), \(cropStatusText)")
     }
 
+    public var comparisonPercent: Int { Int((comparisonFraction * 100).rounded()) }
     public var comparisonPercentText: String {
         "\(Int((comparisonFraction * 100).rounded()))%"
     }
