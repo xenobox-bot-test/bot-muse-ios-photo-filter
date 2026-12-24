@@ -162,6 +162,12 @@ public struct PhotoLibrary: Equatable, Sendable {
         Array(Set(photos.flatMap(\.tags))).sorted()
     }
 
+    public func search(_ query: String) -> [PhotoItem] {
+        let normalized = String(query.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        guard !normalized.isEmpty else { return photos }
+        return photos.filter { $0.title.localizedCaseInsensitiveContains(normalized) || $0.album.localizedCaseInsensitiveContains(normalized) || $0.tags.contains { $0.localizedCaseInsensitiveContains(normalized) } }
+    }
+
     public func photos(album: String?, tag: String?) -> [PhotoItem] {
         let trimmedAlbum = album.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80)) }
         let trimmedTag = tag.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().prefix(40)) }
