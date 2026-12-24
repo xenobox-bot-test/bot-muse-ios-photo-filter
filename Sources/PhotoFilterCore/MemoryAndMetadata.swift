@@ -29,16 +29,18 @@ public struct ImageMemoryPolicy: Equatable, Sendable {
     }
 
     public func tileRects(for extent: CGRect) -> [CGRect] {
-        guard extent.width > 0, extent.height > 0 else { return [] }
+        guard extent.width > 0, extent.height > 0, extent.width.isFinite, extent.height.isFinite else { return [] }
+        let effectiveTileDimension = max(tileDimension, ceil(extent.width / 64), ceil(extent.height / 64))
         var rects: [CGRect] = []
+        rects.reserveCapacity(Int(ceil(extent.width / effectiveTileDimension)) * Int(ceil(extent.height / effectiveTileDimension)))
         var y = extent.minY
         while y < extent.maxY {
             var x = extent.minX
             while x < extent.maxX {
-                rects.append(CGRect(x: x, y: y, width: min(tileDimension, extent.maxX - x), height: min(tileDimension, extent.maxY - y)))
-                x += tileDimension
+                rects.append(CGRect(x: x, y: y, width: min(effectiveTileDimension, extent.maxX - x), height: min(effectiveTileDimension, extent.maxY - y)))
+                x += effectiveTileDimension
             }
-            y += tileDimension
+            y += effectiveTileDimension
         }
         return rects
     }
