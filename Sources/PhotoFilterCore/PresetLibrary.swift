@@ -63,9 +63,9 @@ public struct PresetStore: Sendable {
         self.fileURL = fileURL
     }
 
-    public func load() throws -> [CustomPreset] {
-        guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
-        return try JSONDecoder().decode([CustomPreset].self, from: Data(contentsOf: fileURL))
+    public func load(maxBytes: Int = BoundedJSONFile.defaultMaxBytes) throws -> [CustomPreset] {
+        guard let data = try BoundedJSONFile.data(at: fileURL, maxBytes: maxBytes) else { return [] }
+        return try JSONDecoder().decode([CustomPreset].self, from: data)
     }
 
     public func save(_ presets: [CustomPreset]) throws {
