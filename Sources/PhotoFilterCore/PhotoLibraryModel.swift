@@ -57,7 +57,8 @@ public final class PhotoLibraryModel: ObservableObject {
             errorMessage = "사진 정보는 최대 \(maxPhotoCount)개까지 저장할 수 있어요"
             return false
         }
-        let tags = tagsText.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        let boundedTagsText = String(tagsText.prefix(1000))
+        let tags = boundedTagsText.split(whereSeparator: { $0 == "," || $0 == ";" || $0 == "\n" }).map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         library.photos.append(PhotoItem(title: cleanTitle, album: cleanAlbum, tags: tags))
         return persist()
     }
