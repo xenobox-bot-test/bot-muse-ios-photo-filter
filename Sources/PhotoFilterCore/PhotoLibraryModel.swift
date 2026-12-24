@@ -24,9 +24,11 @@ public final class PhotoLibraryModel: ObservableObject {
     @Published public private(set) var library: PhotoLibrary
     @Published public private(set) var errorMessage: String?
     private let store: PhotoLibraryStore
+    public let maxPhotoCount: Int
 
-    public init(store: PhotoLibraryStore) {
+    public init(store: PhotoLibraryStore, maxPhotoCount: Int = 1000) {
         self.store = store
+        self.maxPhotoCount = max(1, maxPhotoCount)
         do {
             library = PhotoLibrary(photos: try store.load())
             errorMessage = nil
@@ -48,6 +50,10 @@ public final class PhotoLibraryModel: ObservableObject {
         let cleanAlbum = album.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanTitle.isEmpty, !cleanAlbum.isEmpty else {
             errorMessage = "제목과 앨범을 입력해 주세요"
+            return false
+        }
+        guard library.photos.count < maxPhotoCount else {
+            errorMessage = "사진 정보는 최대 \(maxPhotoCount)개까지 저장할 수 있어요"
             return false
         }
         let tags = tagsText.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
