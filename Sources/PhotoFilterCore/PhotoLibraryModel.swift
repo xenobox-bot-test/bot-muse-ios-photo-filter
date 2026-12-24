@@ -103,6 +103,14 @@ public final class PhotoLibraryModel: ObservableObject {
         return delete(photo)
     }
 
+    @discardableResult
+    public func deleteAll() -> Int {
+        let count = library.photos.count
+        guard count > 0 else { return 0 }
+        library.photos = []
+        return persist() ? count : 0
+    }
+
     private func persist() -> Bool {
         do {
             try store.save(library.photos)

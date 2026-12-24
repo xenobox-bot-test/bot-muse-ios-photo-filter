@@ -78,6 +78,14 @@ public final class CustomPresetModel: ObservableObject {
     }
 
     @discardableResult
+    public func deleteAll() -> Int {
+        let count = presets.count
+        guard count > 0 else { return 0 }
+        presets = []
+        return persist() ? count : 0
+    }
+
+    @discardableResult
     public func apply(_ preset: CustomPreset, to editor: PhotoEditorModel) -> Bool {
         guard presets.contains(where: { $0.id == preset.id }) else { return false }
         editor.applySettings(preset.settings)
