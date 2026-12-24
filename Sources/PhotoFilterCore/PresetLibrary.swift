@@ -76,9 +76,15 @@ public struct PresetStore: Sendable {
 
 public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
-    public var title: String
-    public var album: String
-    public var tags: [String]
+    public var title: String {
+        didSet { title = Self.normalizedTitle(title) }
+    }
+    public var album: String {
+        didSet { album = Self.normalizedAlbum(album) }
+    }
+    public var tags: [String] {
+        didSet { tags = Self.normalizedTags(tags) }
+    }
 
     private enum CodingKeys: String, CodingKey {
         case id
@@ -103,9 +109,21 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
 
     public init(id: UUID = UUID(), title: String, album: String, tags: [String] = []) {
         self.id = id
-        self.title = String(title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
-        self.album = String(album.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
-        self.tags = Array(Set(tags.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().prefix(40)) }.filter { !$0.isEmpty })).sorted().prefix(20).map { $0 }
+        self.title = Self.normalizedTitle(title)
+        self.album = Self.normalizedAlbum(album)
+        self.tags = Self.normalizedTags(tags)
+    }
+
+    private static func normalizedTitle(_ title: String) -> String {
+        String(title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+    }
+
+    private static func normalizedAlbum(_ album: String) -> String {
+        String(album.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+    }
+
+    private static func normalizedTags(_ tags: [String]) -> [String] {
+        Array(Set(tags.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().prefix(40)) }.filter { !$0.isEmpty })).sorted().prefix(20).map { $0 }
     }
 }
 
