@@ -52,6 +52,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
     case morning
     case spring
     case summer
+    case autumn
 
     public var displayName: String {
         switch self {
@@ -70,6 +71,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .morning: return "아침"
         case .spring: return "봄"
         case .summer: return "여름"
+        case .autumn: return "가을"
         }
     }
 
@@ -90,6 +92,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .morning: return FilterSettings(exposure: 0.14, contrast: 1.02, saturation: 1.05)
         case .spring: return FilterSettings(exposure: 0.06, contrast: 1.04, saturation: 1.15)
         case .summer: return FilterSettings(exposure: 0.1, contrast: 1.1, saturation: 1.3)
+        case .autumn: return FilterSettings(exposure: 0.02, contrast: 1.12, saturation: 0.95)
         }
     }
 }
