@@ -66,12 +66,36 @@ public final class PresetIntensityModel: ObservableObject {
     }
 }
 
+@MainActor
+public final class FavoritePresetModel: ObservableObject {
+    @Published public private(set) var favorites: Set<FilterPreset> = []
+
+    public init() {}
+
+    @discardableResult
+    public func toggle(_ preset: FilterPreset) -> Bool {
+        if favorites.contains(preset) {
+            favorites.remove(preset)
+            return false
+        }
+        favorites.insert(preset)
+        return true
+    }
+
+    public func isFavorite(_ preset: FilterPreset) -> Bool { favorites.contains(preset) }
+
+    public var orderedPresets: [FilterPreset] {
+        FilterPreset.allCases.filter { favorites.contains($0) } + FilterPreset.allCases.filter { !favorites.contains($0) }
+    }
+}
+
 public struct PhotoFilterAppShell: View {
     @StateObject private var selection = PhotoSelectionModel()
     @StateObject private var customPresets = CustomPresetModel.applicationSupport()
     @StateObject private var photoLibrary = PhotoLibraryModel.applicationSupport()
     @State private var pickerItem: PhotosPickerItem?
     @StateObject private var presetIntensity = PresetIntensityModel()
+    @StateObject private var favoritePresets = FavoritePresetModel()
     public let library: PhotoLibrary
 
     public init(library: PhotoLibrary = PhotoLibrary()) {
@@ -99,9 +123,12 @@ public struct PhotoFilterAppShell: View {
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
-                            ForEach(FilterPreset.allCases, id: \.self) { preset in
-                                Button(preset.displayName) {
+                            ForEach(favoritePresets.orderedPresets, id: \.self) { preset in
+                                Button(favoritePresets.isFavorite(preset) ? "★ \(preset.displayName)" : preset.displayName) {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
+                                }
+                                Button(favoritePresets.isFavorite(preset) ? "즐겨찾기 해제" : "즐겨찾기") {
+                                    favoritePresets.toggle(preset)
                                 }
                             }
                         }
