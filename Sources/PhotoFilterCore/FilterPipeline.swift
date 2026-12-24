@@ -24,6 +24,7 @@ public struct FilterSettings: Equatable, Sendable {
     }
 
     public static let identity = FilterSettings()
+    public var isIdentity: Bool { self == .identity }
 }
 
 public enum FilterPreset: String, CaseIterable, Sendable {
