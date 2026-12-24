@@ -6,9 +6,11 @@ public final class CustomPresetModel: ObservableObject {
     @Published public private(set) var presets: [CustomPreset] = []
     @Published public private(set) var errorMessage: String?
     private let store: PresetStore
+    public let maxPresetCount: Int
 
-    public init(store: PresetStore) {
+    public init(store: PresetStore, maxPresetCount: Int = 100) {
         self.store = store
+        self.maxPresetCount = max(1, maxPresetCount)
         reload()
     }
 
@@ -32,6 +34,11 @@ public final class CustomPresetModel: ObservableObject {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             errorMessage = "프리셋 이름을 입력해 주세요"
+            return false
+        }
+        let replacing = presets.contains { $0.name == trimmed }
+        guard replacing || presets.count < maxPresetCount else {
+            errorMessage = "프리셋은 최대 \(maxPresetCount)개까지 저장할 수 있어요"
             return false
         }
         presets.removeAll { $0.name == trimmed }
