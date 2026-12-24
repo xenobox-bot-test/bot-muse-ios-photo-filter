@@ -25,9 +25,12 @@ public final class PhotoSelectionModel: ObservableObject {
         return true
     }
 
-    public func clear() {
+    @discardableResult
+    public func clear() -> Bool {
+        guard editor != nil || errorMessage != nil else { return false }
         editor = nil
         errorMessage = nil
+        return true
     }
 }
 
