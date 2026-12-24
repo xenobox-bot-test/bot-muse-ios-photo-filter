@@ -8,9 +8,9 @@ public struct PhotoLibraryStore: Sendable {
         self.fileURL = fileURL
     }
 
-    public func load() throws -> [PhotoItem] {
-        guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
-        return try JSONDecoder().decode([PhotoItem].self, from: Data(contentsOf: fileURL))
+    public func load(maxBytes: Int = BoundedJSONFile.defaultMaxBytes) throws -> [PhotoItem] {
+        guard let data = try BoundedJSONFile.data(at: fileURL, maxBytes: maxBytes) else { return [] }
+        return try JSONDecoder().decode([PhotoItem].self, from: data)
     }
 
     public func save(_ photos: [PhotoItem]) throws {
