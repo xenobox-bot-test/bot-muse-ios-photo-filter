@@ -202,6 +202,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "짧은 변 대 둘레 \(String(format: "%.2f", ratio)):1"
     }
 
+    public var shorterSidePerimeterRatioAccessibilityText: String {
+        "사진 짧은 변 둘레 비율, \(shorterSidePerimeterRatioText)"
+    }
+
     public var diagonalRatioDifferenceText: String {
         let extent = edited.extent
         let diagonal = (extent.width * extent.width + extent.height * extent.height).squareRoot()
@@ -2090,6 +2094,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.longSidePerimeterRatioAccessibilityText)
                 .accessibilityHint("현재 사진의 긴 변과 둘레 비율을 알려 줍니다")
+            Text(model.shorterSidePerimeterRatioText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.shorterSidePerimeterRatioAccessibilityText)
+                .accessibilityHint("현재 사진의 짧은 변과 둘레 비율을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
