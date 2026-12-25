@@ -1565,6 +1565,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "\(Int(extent.width * extent.height)) 픽셀"
     }
 
+    public var pixelCountAccessibilityText: String {
+        "픽셀 수, \(pixelCountText)"
+    }
+
     public var orientationText: String {
         let extent = edited.extent
         if extent.width > extent.height {
@@ -1865,6 +1869,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.orientationAccessibilityText)
                 .accessibilityHint("현재 사진 방향을 알려 줍니다")
+            Text(model.pixelCountText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.pixelCountAccessibilityText)
+                .accessibilityHint("현재 사진의 픽셀 수를 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
