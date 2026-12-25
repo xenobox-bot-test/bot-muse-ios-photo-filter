@@ -25,7 +25,7 @@ public final class PhotoSelectionModel: ObservableObject {
             errorMessage = "이미지를 읽을 수 없어요"
             return false
         }
-        editor = PhotoEditorModel(original: ImageMemoryPolicy().previewImage(image))
+        editor = PhotoEditorModel(original: ImageMemoryPolicy().previewImage(image), defaults: .standard)
         errorMessage = nil
         return true
     }

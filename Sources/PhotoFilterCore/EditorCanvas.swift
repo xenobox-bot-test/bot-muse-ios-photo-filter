@@ -27,14 +27,23 @@ public final class PhotoEditorModel: ObservableObject {
     private var history: EditHistory
     private let exporter = ImageExporter()
     private let context = CIContext()
+    private let defaults: UserDefaults?
 
-    public init(original: CIImage, settings: FilterSettings = .identity, comparisonFraction: Double = 0.5) {
+    public init(original: CIImage, settings: FilterSettings = .identity, comparisonFraction: Double = 0.5, defaults: UserDefaults? = nil) {
         self.original = original
         self.settings = settings
         self.comparisonFraction = Self.clamped(comparisonFraction, fallback: 0.5, range: 0...1)
         self.quarterTurns = 0
         self.cropRect = nil
         self.history = EditHistory(current: EditState(settings: settings))
+        self.defaults = defaults
+        if let storedQuality = defaults?.object(forKey: "export-jpeg-quality") as? Double {
+            jpegQuality = Self.clamped(storedQuality, fallback: 0.9, range: 0.1...1)
+        }
+        if let storedName = defaults?.string(forKey: "export-base-name") {
+            let trimmed = storedName.trimmingCharacters(in: .whitespacesAndNewlines)
+            exportBaseName = trimmed.isEmpty ? "photo-filter" : String(trimmed.prefix(40))
+        }
     }
 
     private static func clamped(_ value: Double, fallback: Double, range: ClosedRange<Double>) -> Double {
@@ -1946,6 +1955,7 @@ public final class PhotoEditorModel: ObservableObject {
             jpegQuality = newQuality
             clearExport()
         }
+        defaults?.set(jpegQuality, forKey: "export-jpeg-quality")
         return jpegQuality
     }
 
@@ -1963,6 +1973,7 @@ public final class PhotoEditorModel: ObservableObject {
             exportBaseName = newBaseName
             clearExport()
         }
+        defaults?.set(exportBaseName, forKey: "export-base-name")
         return exportBaseName
     }
 
