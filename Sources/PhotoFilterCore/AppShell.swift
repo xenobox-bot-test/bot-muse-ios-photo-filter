@@ -247,7 +247,7 @@ public final class RecentPresetModel: ObservableObject {
         recent = Array((defaults.stringArray(forKey: storageKey) ?? []).compactMap(FilterPreset.init(rawValue:)).filter { $0 != .original && seen.insert($0).inserted }.prefix(self.limit))
     }
 
-    public var visibilityButtonTitle: String { isVisible ? "최근 사용 숨기기" : "최근 사용 보이기" }
+    public var visibilityButtonTitle: String { recent.isEmpty ? (isVisible ? "최근 사용 숨기기" : "최근 사용 보이기") : (isVisible ? "최근 사용 \(recent.count)개 숨기기" : "최근 사용 \(recent.count)개 보이기") }
     @discardableResult
     public func toggleVisibility() -> Bool {
         isVisible.toggle()
