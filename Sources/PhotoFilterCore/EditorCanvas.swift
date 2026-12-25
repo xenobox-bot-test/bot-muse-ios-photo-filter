@@ -1834,7 +1834,8 @@ public struct PhotoEditorCanvas: View {
                     .disabled(!model.canUndo)
                 Button("다시 실행") { model.redo() }
                     .disabled(!model.canRedo)
-                Button("회전") { model.rotate() }
+                Button("오른쪽 회전") { model.rotate() }
+                Button("왼쪽 회전") { model.rotate(by: -1) }
                 Button("초기화") { model.reset() }
             }
             HStack {
