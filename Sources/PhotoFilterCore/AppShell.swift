@@ -199,6 +199,12 @@ public final class FavoritePresetModel: ObservableObject {
     public var clearFiltersButtonTitle: String { "필터 조건 모두 지우기" }
     public func favoriteCount(in category: FilterCategory) -> Int { favorites.filter { $0.category == category }.count }
     public var categoryPickerAccessibilityText: String { selectedCategory.map { "필터 카테고리, \($0.displayName) 선택됨" } ?? "필터 카테고리, 전체 선택됨" }
+    @discardableResult
+    public func cycleCategory() -> FilterCategory? {
+        let all: [FilterCategory?] = [nil] + FilterCategory.allCases.map { Optional($0) }
+        let index = all.firstIndex(of: selectedCategory) ?? 0
+        return setCategory(all[(index + 1) % all.count])
+    }
     public func categoryButtonTitle(for category: FilterCategory?) -> String { selectedCategory == category ? "✓ \(category?.displayName ?? "전체")" : (category?.displayName ?? "전체") }
     @discardableResult
     public func setSearchText(_ value: String) -> String {
