@@ -132,6 +132,11 @@ public final class PhotoEditorModel: ObservableObject {
         AccessibilityText.bounded("편집 설정, \(settingsSummaryText)")
     }
 
+    public var insetCropButtonTitle: String {
+        let width = Int((original.extent.width * 0.8).rounded())
+        let height = Int((original.extent.height * 0.8).rounded())
+        return "여백 크롭 \(width)×\(height)"
+    }
     public func aspectCropButtonTitle(width: Int, height: Int) -> String {
         let ratio = Double(width) / Double(height)
         let selected = cropRect.map { abs($0.width / $0.height - ratio) < 0.01 } ?? false
@@ -2630,7 +2635,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel("16 대 9 크롭, 지금 \(model.cropAccessibilityText)")
                     .accessibilityHint("사진을 가로 16 세로 9 비율로 자릅니다")
                 Button(model.clearCropButtonTitle) { model.clearCrop() }
-                Button("여백 크롭") { model.cropInset(fraction: 0.1) }
+                Button(model.insetCropButtonTitle) { model.cropInset(fraction: 0.1) }
                 Button(model.clearCropButtonTitle) { model.clearCrop() }
                     .disabled(model.cropRect == nil)
             }
