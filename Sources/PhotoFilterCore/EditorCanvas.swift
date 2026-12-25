@@ -29,10 +29,11 @@ public final class PhotoEditorModel: ObservableObject {
     private let context = CIContext()
     private let defaults: UserDefaults?
 
-    public init(original: CIImage, settings: FilterSettings = .identity, comparisonFraction: Double = 0.5, defaults: UserDefaults? = nil) {
+    public init(original: CIImage, settings: FilterSettings = .identity, comparisonFraction: Double? = nil, defaults: UserDefaults? = nil) {
         self.original = original
         self.settings = settings
-        self.comparisonFraction = Self.clamped(comparisonFraction, fallback: 0.5, range: 0...1)
+        let storedComparison = defaults?.object(forKey: "comparison-fraction") as? Double
+        self.comparisonFraction = Self.clamped(comparisonFraction ?? storedComparison ?? 0.5, fallback: 0.5, range: 0...1)
         self.quarterTurns = 0
         self.cropRect = nil
         self.history = EditHistory(current: EditState(settings: settings))
@@ -1942,6 +1943,7 @@ public final class PhotoEditorModel: ObservableObject {
         quarterTurns = 0
         cropRect = nil
         comparisonFraction = 0.5
+        defaults?.set(comparisonFraction, forKey: "comparison-fraction")
         exportedPhoto = nil
         exportErrorMessage = nil
         history.apply(currentState)
@@ -2067,6 +2069,7 @@ public final class PhotoEditorModel: ObservableObject {
     @discardableResult
     public func setComparisonFraction(_ value: Double) -> Double {
         comparisonFraction = Self.clamped(value, fallback: 0.5, range: 0...1)
+        defaults?.set(comparisonFraction, forKey: "comparison-fraction")
         return comparisonFraction
     }
 
