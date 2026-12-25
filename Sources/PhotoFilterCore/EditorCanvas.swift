@@ -1874,11 +1874,17 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var currentPresetText: String {
-        "현재 필터: \(currentPreset?.displayName ?? "직접 조정")"
+        if let preset = lastAppliedPreset, settings == preset.settings.scaled(by: lastAppliedIntensity), lastAppliedIntensity < 1 {
+            return "현재 필터: \(preset.displayName) \(Int((lastAppliedIntensity * 100).rounded()))%"
+        }
+        return "현재 필터: \(currentPreset?.displayName ?? "직접 조정")"
     }
 
     public var currentPresetAccessibilityText: String {
-        currentPreset == nil ? "현재 필터, 직접 조정 중입니다" : "현재 필터, \(currentPreset!.displayName)입니다"
+        if let preset = lastAppliedPreset, settings == preset.settings.scaled(by: lastAppliedIntensity), lastAppliedIntensity < 1 {
+            return "현재 필터, \(preset.displayName) 강도 \(Int((lastAppliedIntensity * 100).rounded()))%입니다"
+        }
+        return currentPreset == nil ? "현재 필터, 직접 조정 중입니다" : "현재 필터, \(currentPreset!.displayName)입니다"
     }
 
     public var hasEdits: Bool {
