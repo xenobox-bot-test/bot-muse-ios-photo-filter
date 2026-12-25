@@ -2394,9 +2394,17 @@ public struct PhotoEditorCanvas: View {
             }
             HStack {
                 Button("원본 보기") { model.showOriginal() }
+                    .accessibilityLabel("원본 보기, 지금 \(model.comparisonAccessibilityText)")
+                    .accessibilityHint("편집 전 사진을 보여 줍니다")
                 Button("편집본 보기") { model.showEdited() }
+                    .accessibilityLabel("편집본 보기, 지금 \(model.comparisonAccessibilityText)")
+                    .accessibilityHint("편집한 사진을 보여 줍니다")
                 Button("원본 보기") { model.showOriginal() }
+                    .accessibilityLabel("원본 보기, 지금 \(model.comparisonAccessibilityText)")
+                    .accessibilityHint("편집 전 사진을 보여 줍니다")
                 Button("편집본 보기") { model.showEdited() }
+                    .accessibilityLabel("편집본 보기, 지금 \(model.comparisonAccessibilityText)")
+                    .accessibilityHint("편집한 사진을 보여 줍니다")
                 Button("비교 전환") { model.toggleComparison() }
                 Button("반반 비교") { model.showComparisonCenter() }
                 Button("비교 낮추기") { model.stepComparisonFraction(by: -0.1) }
