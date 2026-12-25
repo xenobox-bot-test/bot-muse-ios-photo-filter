@@ -104,6 +104,7 @@ public final class FavoritePresetModel: ObservableObject {
 
     public func isFavorite(_ preset: FilterPreset) -> Bool { favorites.contains(preset) }
     public func accessibilityText(for preset: FilterPreset) -> String { isFavorite(preset) ? "즐겨찾기 필터 \(preset.displayName)" : "필터 \(preset.displayName)" }
+    public func favoriteToggleAccessibilityText(for preset: FilterPreset) -> String { isFavorite(preset) ? "\(preset.displayName) 즐겨찾기 해제" : "\(preset.displayName) 즐겨찾기 추가" }
 
     public var clearAllAccessibilityText: String { favorites.isEmpty ? "즐겨찾기 모두 지우기, 지울 항목이 없어요" : "즐겨찾기 모두 지우기, \(favorites.count)개" }
     @discardableResult
@@ -327,6 +328,8 @@ public struct PhotoFilterAppShell: View {
                                 Button(favoritePresets.isFavorite(preset) ? "즐겨찾기 해제" : "즐겨찾기") {
                                     favoritePresets.toggle(preset)
                                 }
+                                .accessibilityLabel(favoritePresets.favoriteToggleAccessibilityText(for: preset))
+                                .accessibilityHint("이 필터를 즐겨찾기에 넣거나 뺍니다")
                             }
                         }
                     }
