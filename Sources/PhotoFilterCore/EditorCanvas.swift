@@ -14,6 +14,7 @@ public final class PhotoEditorModel: ObservableObject {
     @Published public private(set) var cropRect: CGRect? {
         didSet { clearExport() }
     }
+    @Published public private(set) var jpegQuality: Double = 0.9
     @Published public private(set) var exportedPhoto: ExportedPhoto?
     public var hasExportedPhoto: Bool { exportedPhoto != nil }
     public var hasExportError: Bool { exportErrorMessage != nil }
@@ -1671,6 +1672,14 @@ public final class PhotoEditorModel: ObservableObject {
         return changed
     }
 
+    @discardableResult
+    public func setJPEGQuality(_ value: Double) -> Double {
+        jpegQuality = Self.clamped(value, fallback: 0.9, range: 0.1...1)
+        return jpegQuality
+    }
+
+    public var jpegQualityPercentText: String { "\(Int((jpegQuality * 100).rounded()))%" }
+
     public func export(format: ExportFormat) -> Data? {
         exporter.export(original, state: currentState, format: format)
     }
@@ -1822,8 +1831,15 @@ public struct PhotoEditorCanvas: View {
                     .disabled(model.cropRect == nil)
             }
             HStack {
+                Text("JPEG 품질")
+                Slider(value: Binding(get: { model.jpegQuality }, set: { model.setJPEGQuality($0) }), in: 0.1...1)
+                    .accessibilityLabel("JPEG 품질")
+                    .accessibilityValue(model.jpegQualityPercentText)
+                Text(model.jpegQualityPercentText)
+            }
+            HStack {
                 Button("PNG 내보내기") { model.exportToFile(format: .png) }
-                Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: 0.9)) }
+                Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
                 if let exportedPhoto = model.exportedPhoto {
                     ShareLink(item: exportedPhoto.url) {
                         Label("공유", systemImage: "square.and.arrow.up")
