@@ -87,6 +87,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
     case glacier
     case volcano
     case peak
+    case ridge
 
     public var displayName: String {
         switch self {
@@ -140,6 +141,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .glacier: return "빙하"
         case .volcano: return "화산"
         case .peak: return "봉우리"
+        case .ridge: return "능선"
         }
     }
 
@@ -195,6 +197,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .glacier: return FilterSettings(exposure: 0.1, contrast: 1.08, saturation: 0.9)
         case .volcano: return FilterSettings(exposure: -0.03, contrast: 1.2, saturation: 1.18)
         case .peak: return FilterSettings(exposure: 0.05, contrast: 1.13, saturation: 1.09)
+        case .ridge: return FilterSettings(exposure: 0.03, contrast: 1.15, saturation: 1.05)
         }
     }
 }
