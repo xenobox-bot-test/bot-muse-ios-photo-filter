@@ -1,0 +1,28 @@
+name: Stress
+on: pull_request
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build
+  cache:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: .build
+          key: stress-${{ runner.os }}-${{ hashFiles('Package.swift') }}
+      - run: echo "cache-hit=${{ steps.cache.outputs.cache-hit }}"
+  fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "intentional stress failure"
+          exit 1
