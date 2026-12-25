@@ -10,6 +10,7 @@ public final class CustomPresetModel: ObservableObject {
     public var presetCount: Int { presets.count }
     public var remainingPresetCount: Int { max(0, maxPresetCount - presets.count) }
     public var hasError: Bool { errorMessage != nil }
+    public func deleteButtonTitle(for preset: CustomPreset) -> String { "삭제 \(preset.name)" }
     public func saveButtonTitle(name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? "저장" : "저장 \(trimmed)"
@@ -180,7 +181,7 @@ public struct CustomPresetView: View {
                     }
                     .accessibilityLabel("\(preset.accessibilitySummaryText) 적용")
                     Spacer()
-                    Button("삭제", role: .destructive) {
+                    Button(model.deleteButtonTitle(for: preset), role: .destructive) {
                         model.delete(preset)
                     }
                     .accessibilityLabel("프리셋 \(preset.name) 삭제")
