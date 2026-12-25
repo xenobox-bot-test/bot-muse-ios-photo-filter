@@ -100,7 +100,8 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var exportedShareAccessibilityText: String { AccessibilityText.bounded(exportedPhoto.map { "내보낸 사진 공유, \($0.formatName), \($0.byteCount) bytes" } ?? "내보낸 사진 공유") }
-    public var shareAccessibilityText: String { AccessibilityText.bounded("설정 공유, \(settingsSummaryText)") }
+    public var shareText: String { "\(currentPresetText), \(settingsSummaryText)" }
+    public var shareAccessibilityText: String { AccessibilityText.bounded("설정 공유, \(shareText)") }
     public var settingsSummaryText: String {
         "노출 \(Self.settingsValueText(settings.exposure)) · 대비 \(Self.settingsValueText(settings.contrast)) · 채도 \(Self.settingsValueText(settings.saturation))"
     }
@@ -1838,7 +1839,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     private var currentState: EditState {
-        EditState(settings: settings, cropRect: cropRect, quarterTurns: quarterTurns)
+        EditState(settings: settings, cropRect: cropRect, quarterTurns: quarterTurns, presetRawValue: lastAppliedPreset?.rawValue, presetIntensity: lastAppliedIntensity)
     }
 
     @Published public private(set) var lastAppliedPreset: FilterPreset?
@@ -1857,6 +1858,11 @@ public final class PhotoEditorModel: ObservableObject {
         return applySettings(preset.settings.scaled(by: bounded))
     }
 
+    public func clearLastAppliedPreset() {
+        lastAppliedPreset = nil
+        lastAppliedIntensity = 1
+    }
+
     @discardableResult
     public func reapplyLastPreset(intensity: Double) -> Bool {
         guard let preset = lastAppliedPreset, settings == preset.settings.scaled(by: lastAppliedIntensity) else { return false }
@@ -1866,7 +1872,19 @@ public final class PhotoEditorModel: ObservableObject {
         guard settings != newSettings else { return false }
         settings = newSettings
         exportedPhoto = nil
+        exportErrorMessage = nil
         return true
+    }
+
+    public var selectedPreset: FilterPreset? {
+        if let preset = lastAppliedPreset, settings == preset.settings.scaled(by: lastAppliedIntensity) {
+            return preset
+        }
+        return currentPreset
+    }
+
+    public func isPresetSelected(_ preset: FilterPreset) -> Bool {
+        currentPreset == preset || (lastAppliedPreset == preset && settings == preset.settings.scaled(by: lastAppliedIntensity))
     }
 
     public var currentPreset: FilterPreset? {
@@ -1874,14 +1892,14 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var currentPresetText: String {
-        if let preset = lastAppliedPreset, settings == preset.settings.scaled(by: lastAppliedIntensity), lastAppliedIntensity < 1 {
+        if let preset = lastAppliedPreset, preset != .original, settings == preset.settings.scaled(by: lastAppliedIntensity), lastAppliedIntensity < 1 {
             return "현재 필터: \(preset.displayName) \(Int((lastAppliedIntensity * 100).rounded()))%"
         }
         return "현재 필터: \(currentPreset?.displayName ?? "직접 조정")"
     }
 
     public var currentPresetAccessibilityText: String {
-        if let preset = lastAppliedPreset, settings == preset.settings.scaled(by: lastAppliedIntensity), lastAppliedIntensity < 1 {
+        if let preset = lastAppliedPreset, preset != .original, settings == preset.settings.scaled(by: lastAppliedIntensity), lastAppliedIntensity < 1 {
             return "현재 필터, \(preset.displayName) 강도 \(Int((lastAppliedIntensity * 100).rounded()))%입니다"
         }
         return currentPreset == nil ? "현재 필터, 직접 조정 중입니다" : "현재 필터, \(currentPreset!.displayName)입니다"
@@ -1974,6 +1992,8 @@ public final class PhotoEditorModel: ObservableObject {
         defaults?.set(comparisonFraction, forKey: "comparison-fraction")
         exportedPhoto = nil
         exportErrorMessage = nil
+        lastAppliedPreset = nil
+        lastAppliedIntensity = 1
         history.apply(currentState)
         return changed
     }
@@ -2009,6 +2029,25 @@ public final class PhotoEditorModel: ObservableObject {
 
     public func exportButtonTitle(for formatName: String) -> String {
         lastExportFormatName == formatName ? "✓ \(formatName) 내보내기" : "\(formatName) 내보내기"
+    }
+
+    public var suggestedCustomPresetName: String {
+        if let preset = selectedPreset, preset != .original {
+            return lastAppliedIntensity < 1 ? "\(preset.displayName) \(Int((lastAppliedIntensity * 100).rounded()))%" : preset.displayName
+        }
+        return "내 필터"
+    }
+
+    public var suggestedExportBaseName: String {
+        if let preset = selectedPreset, preset != .original {
+            return "photo-\(preset.rawValue)"
+        }
+        return "photo-filter"
+    }
+
+    @discardableResult
+    public func useSuggestedExportBaseName() -> String {
+        setExportBaseName(suggestedExportBaseName)
     }
 
     public var exportBaseNameAccessibilityText: String {
@@ -2067,12 +2106,24 @@ public final class PhotoEditorModel: ObservableObject {
         settings = state.settings
         quarterTurns = state.quarterTurns
         cropRect = state.cropRect
+        lastAppliedPreset = state.presetRawValue.flatMap(FilterPreset.init(rawValue:))
+        lastAppliedIntensity = state.presetIntensity
+        if let preset = lastAppliedPreset, settings != preset.settings.scaled(by: lastAppliedIntensity) {
+            clearLastAppliedPreset()
+        }
     }
 
     @discardableResult
     public func updateSettings(_ update: (inout FilterSettings) -> Void) -> FilterSettings {
         var newSettings = settings
         update(&newSettings)
+        if newSettings != settings {
+            exportedPhoto = nil
+            exportErrorMessage = nil
+            if let preset = lastAppliedPreset, newSettings != preset.settings.scaled(by: lastAppliedIntensity) {
+                clearLastAppliedPreset()
+            }
+        }
         settings = newSettings
         return settings
     }
@@ -2097,7 +2148,10 @@ public final class PhotoEditorModel: ObservableObject {
 
     @discardableResult
     public func resetSettings() -> Bool {
-        applySettings(.identity)
+        let changed = applySettings(.identity)
+        lastAppliedPreset = nil
+        lastAppliedIntensity = 1
+        return changed
     }
 
     @discardableResult
@@ -2126,6 +2180,7 @@ public final class PhotoEditorModel: ObservableObject {
         comparisonFraction < 0.5 ? showOriginal() : showEdited()
     }
 
+    public var comparisonCenterButtonTitle: String { comparisonFraction == 0.5 ? "✓ 반반 비교" : "반반 비교" }
     @discardableResult
     public func showComparisonCenter() -> Double { setComparisonFraction(0.5) }
 
@@ -2459,7 +2514,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel("편집본 보기, 지금 \(model.comparisonAccessibilityText)")
                     .accessibilityHint("편집한 사진을 보여 줍니다")
                 Button("비교 전환") { model.toggleComparison() }
-                Button("반반 비교") { model.showComparisonCenter() }
+                Button(model.comparisonCenterButtonTitle) { model.showComparisonCenter() }
                 Button("비교 낮추기") { model.stepComparisonFraction(by: -0.1) }
                     .accessibilityHint("원본 비교 비율을 10% 낮춥니다")
                 Button("비교 높이기") { model.stepComparisonFraction(by: 0.1) }
@@ -2474,7 +2529,7 @@ public struct PhotoEditorCanvas: View {
                     .foregroundStyle(.secondary)
                     .accessibilityLabel(model.settingsSummaryAccessibilityText)
                     .accessibilityHint("지금 노출과 대비와 채도 값을 알려 줍니다")
-                ShareLink(item: model.settingsSummaryText) {
+                ShareLink(item: model.shareText) {
                     Label("설정 공유", systemImage: "square.and.arrow.up")
                 }
                 .accessibilityLabel(model.shareAccessibilityText)
@@ -2554,9 +2609,13 @@ public struct PhotoEditorCanvas: View {
                 Button("크롭 해제") { model.clearCrop() }
                     .disabled(model.cropRect == nil)
             }
-            TextField("내보낼 파일 이름", text: Binding(get: { model.exportBaseName }, set: { model.setExportBaseName($0) }))
-                .accessibilityLabel(model.exportBaseNameAccessibilityText)
-                .accessibilityHint("내보낸 사진 파일 이름에 쓸 이름을 알려 줍니다")
+            HStack {
+                TextField("내보낼 파일 이름", text: Binding(get: { model.exportBaseName }, set: { model.setExportBaseName($0) }))
+                    .accessibilityLabel(model.exportBaseNameAccessibilityText)
+                    .accessibilityHint("내보낸 사진 파일 이름에 쓸 이름을 알려 줍니다")
+                Button("필터 이름으로") { model.useSuggestedExportBaseName() }
+                    .accessibilityHint("내보낼 파일 이름을 지금 필터 이름으로 바꿉니다")
+            }
             HStack {
                 Text("JPEG 품질")
                 Slider(value: Binding(get: { model.jpegQuality }, set: { model.setJPEGQuality($0) }), in: 0.1...1)

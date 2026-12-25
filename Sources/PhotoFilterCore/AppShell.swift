@@ -347,12 +347,12 @@ public struct PhotoFilterAppShell: View {
                             Text("최근 사용")
                                 .accessibilityLabel("최근 사용한 필터")
                             ForEach(recentPresets.recent, id: \.self) { preset in
-                                Button(recentPresets.buttonTitle(for: preset, isCurrent: editor.currentPreset == preset)) {
+                                Button(recentPresets.buttonTitle(for: preset, isCurrent: editor.isPresetSelected(preset))) {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                     recentPresets.record(preset)
                                 }
-                                .accessibilityLabel(recentPresets.accessibilityText(for: preset, isCurrent: editor.currentPreset == preset))
-                                .accessibilityAddTraits(editor.currentPreset == preset ? .isSelected : [])
+                                .accessibilityLabel(recentPresets.accessibilityText(for: preset, isCurrent: editor.isPresetSelected(preset)))
+                                .accessibilityAddTraits(editor.isPresetSelected(preset) ? .isSelected : [])
                                 .accessibilityHint("최근에 사용한 필터를 다시 적용합니다")
                             }
                             ForEach(RecentPresetModel.limitChoices, id: \.self) { value in
@@ -378,12 +378,12 @@ public struct PhotoFilterAppShell: View {
                     HStack {
                         Button("무작위 필터") {
                             var generator = SystemRandomNumberGenerator()
-                            if let preset = favoritePresets.randomPreset(excluding: editor.currentPreset, using: &generator) {
+                            if let preset = favoritePresets.randomPreset(excluding: editor.selectedPreset, using: &generator) {
                                 editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                 recentPresets.record(preset)
                             }
                         }
-                        .accessibilityLabel(favoritePresets.randomAccessibilityText(excluding: editor.currentPreset))
+                        .accessibilityLabel(favoritePresets.randomAccessibilityText(excluding: editor.selectedPreset))
                         .accessibilityHint("지금 보이는 필터 중에서 하나를 골라 적용합니다")
                         Button(favoritePresets.favoritesOnlyButtonTitle) { favoritePresets.toggleFavoritesOnly() }
                             .accessibilityAddTraits(favoritePresets.showsFavoritesOnly ? [.isSelected] : [])
@@ -419,12 +419,12 @@ public struct PhotoFilterAppShell: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(favoritePresets.visiblePresets, id: \.self) { preset in
-                                Button("\(editor.currentPreset == preset ? "✓ " : "")\(favoritePresets.isFavorite(preset) ? "★ " : "")\(preset.displayName)") {
+                                Button("\(editor.isPresetSelected(preset) ? "✓ " : "")\(favoritePresets.isFavorite(preset) ? "★ " : "")\(preset.displayName)") {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                     recentPresets.record(preset)
                                 }
-                                .accessibilityLabel(favoritePresets.accessibilityText(for: preset, isCurrent: editor.currentPreset == preset))
-                                .accessibilityAddTraits(editor.currentPreset == preset ? .isSelected : [])
+                                .accessibilityLabel(favoritePresets.accessibilityText(for: preset, isCurrent: editor.isPresetSelected(preset)))
+                                .accessibilityAddTraits(editor.isPresetSelected(preset) ? .isSelected : [])
                                 .accessibilityHint("필터를 사진에 적용합니다")
                                 Button(favoritePresets.favoriteToggleTitle(for: preset)) {
                                     favoritePresets.toggle(preset)

@@ -9,17 +9,23 @@ public struct EditState: Codable, Equatable, Sendable {
     public var quarterTurns: Int {
         didSet { quarterTurns = Self.normalized(quarterTurns) }
     }
+    public var presetRawValue: String?
+    public var presetIntensity: Double
 
     private enum CodingKeys: String, CodingKey {
         case settings
         case cropRect
         case quarterTurns
+        case presetRawValue
+        case presetIntensity
     }
 
-    public init(settings: FilterSettings = .identity, cropRect: CGRect? = nil, quarterTurns: Int = 0) {
+    public init(settings: FilterSettings = .identity, cropRect: CGRect? = nil, quarterTurns: Int = 0, presetRawValue: String? = nil, presetIntensity: Double = 1) {
         self.settings = settings
         self.cropRect = Self.sanitized(cropRect)
         self.quarterTurns = Self.normalized(quarterTurns)
+        self.presetRawValue = presetRawValue
+        self.presetIntensity = presetIntensity.isNaN ? 0 : min(max(presetIntensity, 0), 1)
     }
 
     public init(from decoder: Decoder) throws {
@@ -27,7 +33,9 @@ public struct EditState: Codable, Equatable, Sendable {
         self.init(
             settings: try container.decodeIfPresent(FilterSettings.self, forKey: .settings) ?? .identity,
             cropRect: try container.decodeIfPresent(CGRect.self, forKey: .cropRect),
-            quarterTurns: try container.decodeIfPresent(Int.self, forKey: .quarterTurns) ?? 0
+            quarterTurns: try container.decodeIfPresent(Int.self, forKey: .quarterTurns) ?? 0,
+            presetRawValue: try container.decodeIfPresent(String.self, forKey: .presetRawValue),
+            presetIntensity: try container.decodeIfPresent(Double.self, forKey: .presetIntensity) ?? 1
         )
     }
 
