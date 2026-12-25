@@ -1534,6 +1534,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "가로세로 차 \(Int(abs(extent.width - extent.height).rounded()))"
     }
 
+    public var sideDifferenceAccessibilityText: String {
+        "사진 가로세로 차, \(sideDifferenceText)"
+    }
+
     public var sideSumText: String {
         let extent = edited.extent
         return "가로세로 합 \(Int((extent.width + extent.height).rounded()))"
@@ -1937,6 +1941,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.sideSumAccessibilityText)
                 .accessibilityHint("현재 사진의 가로세로 합을 알려 줍니다")
+            Text(model.sideDifferenceText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.sideDifferenceAccessibilityText)
+                .accessibilityHint("현재 사진의 가로세로 차를 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
