@@ -2043,6 +2043,7 @@ public final class PhotoEditorModel: ObservableObject {
         lastExportFormatName == formatName ? "✓ \(formatName) 내보내기" : "\(formatName) 내보내기"
     }
 
+    public var suggestedCustomPresetButtonTitle: String { "이름 제안 \(suggestedCustomPresetName)" }
     public var suggestedCustomPresetName: String {
         if let preset = selectedPreset, preset != .original {
             return lastAppliedIntensity < 1 ? "\(preset.displayName) \(Int((lastAppliedIntensity * 100).rounded()))%" : preset.displayName
