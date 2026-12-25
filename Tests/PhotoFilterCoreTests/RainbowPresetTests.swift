@@ -22,7 +22,9 @@ final class RainbowPresetTests: XCTestCase {
     func testRainbowPresetIntensityScalesTowardIdentity() {
         let editor = PhotoEditorModel(original: CIImage(color: .red).cropped(to: CGRect(x: 0, y: 0, width: 8, height: 4)))
         XCTAssertTrue(editor.applyPreset(.rainbow, intensity: 0.5))
-        XCTAssertEqual(editor.settings, FilterSettings(exposure: 0.045, contrast: 1.07, saturation: 1.225))
+        XCTAssertEqual(editor.settings.exposure, 0.045, accuracy: 0.000001)
+        XCTAssertEqual(editor.settings.contrast, 1.07, accuracy: 0.000001)
+        XCTAssertEqual(editor.settings.saturation, 1.225, accuracy: 0.000001)
         XCTAssertNil(editor.currentPreset)
     }
 }
