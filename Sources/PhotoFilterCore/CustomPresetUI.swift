@@ -14,6 +14,7 @@ public final class CustomPresetModel: ObservableObject {
         editor.settings == preset.settings ? "✓ \(preset.name)" : preset.name
     }
     public func deleteButtonTitle(for preset: CustomPreset) -> String { "삭제 \(preset.name)" }
+    public var presetFullSummaryText: String { "\(presetSummaryText) \(presetLimitText)" }
     public var presetSummaryText: String { "\(presetCountText) \(remainingPresetText)" }
     public var presetErrorText: String { errorMessage ?? "프리셋 오류 없음" }
     public var presetLimitText: String { "최대 프리셋 \(maxPresetCount)개" }
@@ -187,6 +188,7 @@ public struct CustomPresetView: View {
             Text(model.presetLimitText)
             Text(model.presetErrorText)
             Text(model.presetSummaryText)
+            Text(model.presetFullSummaryText)
             ForEach(model.presets) { preset in
                 HStack {
                     Button(model.applyButtonTitle(for: preset, editor: editor)) {
