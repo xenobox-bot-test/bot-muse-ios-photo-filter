@@ -132,6 +132,10 @@ public final class PhotoEditorModel: ObservableObject {
         AccessibilityText.bounded("편집 설정, \(settingsSummaryText)")
     }
 
+    public var squareCropButtonTitle: String {
+        let side = Int(min(original.extent.width, original.extent.height).rounded())
+        return "정사각 크롭 \(side)×\(side)"
+    }
     public var clearCropButtonTitle: String {
         guard let cropRect else { return "크롭 해제" }
         return "크롭 해제 \(Int(cropRect.width.rounded()))×\(Int(cropRect.height.rounded()))"
@@ -2612,7 +2616,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityHint("설정과 비교와 회전과 크롭을 기본 상태로 되돌립니다")
             }
             HStack {
-                Button("정사각 크롭") { model.cropToCenterSquare() }
+                Button(model.squareCropButtonTitle) { model.cropToCenterSquare() }
                 Button("4:3 크롭") { model.cropToAspectRatio(width: 4, height: 3) }
                     .accessibilityLabel("4 대 3 크롭, 지금 \(model.cropAccessibilityText)")
                     .accessibilityHint("사진을 가로 4 세로 3 비율로 자릅니다")
