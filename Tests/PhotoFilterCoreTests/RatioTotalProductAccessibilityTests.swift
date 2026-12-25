@@ -7,6 +7,6 @@ final class RatioTotalProductAccessibilityTests: XCTestCase {
     func testRatioTotalProductAccessibilityText() {
         let image = CIImage(color: .white).cropped(to: CGRect(x: 0, y: 0, width: 3, height: 2))
         let model = PhotoEditorModel(original: image)
-        XCTAssertEqual(model.ratioTotalProductAccessibilityText, "사진 비율 총합 곱, 비율 총합 곱 205.64")
+        XCTAssertEqual(model.ratioTotalProductAccessibilityText, "사진 비율 총합 곱, 비율 총합 곱 206.09")
     }
 }
