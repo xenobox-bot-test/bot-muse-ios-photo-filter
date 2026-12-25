@@ -1815,9 +1815,14 @@ public struct PhotoEditorCanvas: View {
                 Button("비교 전환") { model.toggleComparison() }
                 Button("반반 비교") { model.showComparisonCenter() }
             }
-            Text(model.settingsSummaryText)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            HStack {
+                Text(model.settingsSummaryText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                ShareLink(item: model.settingsSummaryText) {
+                    Label("설정 공유", systemImage: "square.and.arrow.up")
+                }
+            }
             sliderRow("노출", value: Binding(get: { model.settings.exposure }, set: { value in model.updateSettings { $0.exposure = value } }), range: -2...2)
             sliderRow("대비", value: Binding(get: { model.settings.contrast }, set: { value in model.updateSettings { $0.contrast = value } }), range: 0.5...1.5)
             sliderRow("채도", value: Binding(get: { model.settings.saturation }, set: { value in model.updateSettings { $0.saturation = value } }), range: 0...2)
