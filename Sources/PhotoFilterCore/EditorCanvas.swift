@@ -2026,6 +2026,12 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
+    public func stepContrast(by amount: Double) -> Double {
+        guard amount.isFinite else { return settings.contrast }
+        return updateSettings { $0.contrast += amount }.contrast
+    }
+
+    @discardableResult
     public func resetSettings() -> Bool {
         applySettings(.identity)
     }
@@ -2407,6 +2413,12 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityHint("노출을 0.1 높입니다")
             }
             sliderRow("대비", value: Binding(get: { model.settings.contrast }, set: { value in model.updateSettings { $0.contrast = value } }), range: 0.5...1.5)
+            HStack {
+                Button("대비 낮추기") { model.stepContrast(by: -0.05) }
+                    .accessibilityHint("대비를 0.05 낮춥니다")
+                Button("대비 높이기") { model.stepContrast(by: 0.05) }
+                    .accessibilityHint("대비를 0.05 높입니다")
+            }
             sliderRow("채도", value: Binding(get: { model.settings.saturation }, set: { value in model.updateSettings { $0.saturation = value } }), range: 0...2)
             Text(model.historyStatusText)
                 .font(.caption)
