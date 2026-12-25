@@ -2057,7 +2057,8 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public func exportButtonTitle(for formatName: String) -> String {
-        lastExportFormatName == formatName ? "✓ \(formatName) 내보내기 \(exportBaseName)" : "\(formatName) 내보내기 \(exportBaseName)"
+        let quality = formatName == "JPEG" ? " \(Int((jpegQuality * 100).rounded()))%" : ""
+        return lastExportFormatName == formatName ? "✓ \(formatName) 내보내기 \(exportBaseName)\(quality)" : "\(formatName) 내보내기 \(exportBaseName)\(quality)"
     }
 
     public var suggestedCustomPresetButtonTitle: String { "이름 제안 \(suggestedCustomPresetName)" }
