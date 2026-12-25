@@ -70,6 +70,10 @@ public final class PhotoEditorModel: ObservableObject {
         }
     }
 
+    public var historyAccessibilityText: String {
+        "편집 기록, \(historyStatusText)"
+    }
+
     public var exportedShareAccessibilityText: String { AccessibilityText.bounded(exportedPhoto.map { "내보낸 사진 공유, \($0.formatName), \($0.byteCount) bytes" } ?? "내보낸 사진 공유") }
     public var shareAccessibilityText: String { AccessibilityText.bounded("설정 공유, \(settingsSummaryText)") }
     public var settingsSummaryText: String {
@@ -1865,6 +1869,8 @@ public struct PhotoEditorCanvas: View {
             Text(model.historyStatusText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .accessibilityLabel(model.historyAccessibilityText)
+                .accessibilityHint("되돌리기와 다시 실행 가능 여부를 알려 줍니다")
             HStack {
                 Button("되돌리기") { model.undo() }
                     .disabled(!model.canUndo)
