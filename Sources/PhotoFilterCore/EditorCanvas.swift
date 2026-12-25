@@ -1560,6 +1560,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "긴 변 \(Int(max(extent.width, extent.height)))"
     }
 
+    public var longestSideAccessibilityText: String {
+        "사진 긴 변, \(longestSideText)"
+    }
+
     public var pixelCountText: String {
         let extent = edited.extent
         return "\(Int(extent.width * extent.height)) 픽셀"
@@ -1892,6 +1896,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.aspectRatioAccessibilityText)
                 .accessibilityHint("현재 사진의 가로세로 비율을 알려 줍니다")
+            Text(model.longestSideText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.longestSideAccessibilityText)
+                .accessibilityHint("현재 사진의 긴 변을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
