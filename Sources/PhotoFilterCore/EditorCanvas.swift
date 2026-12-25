@@ -1584,6 +1584,10 @@ public final class PhotoEditorModel: ObservableObject {
         FilterPreset.allCases.first { $0.settings == settings }
     }
 
+    public var currentPresetText: String {
+        "현재 필터: \(currentPreset?.displayName ?? "직접 조정")"
+    }
+
     public var hasEdits: Bool {
         !settings.isIdentity || quarterTurns != 0 || cropRect != nil
     }
