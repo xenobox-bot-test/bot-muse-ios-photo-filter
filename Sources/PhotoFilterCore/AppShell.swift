@@ -323,7 +323,11 @@ public struct PhotoFilterAppShell: View {
                         }
                     }
                     if !favoritePresets.emptyFavoritesMessage.isEmpty {
-                        Text(favoritePresets.emptyFavoritesMessage)
+                        HStack {
+                            Text(favoritePresets.emptyFavoritesMessage)
+                            Button("전체 필터 보기") { favoritePresets.toggleFavoritesOnly() }
+                                .accessibilityHint("즐겨찾기만 보기를 끄고 전체 필터를 보여 줍니다")
+                        }
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
