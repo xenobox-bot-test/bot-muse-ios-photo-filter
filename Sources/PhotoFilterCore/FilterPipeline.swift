@@ -87,6 +87,15 @@ public enum FilterPreset: String, CaseIterable, Sendable {
     case glacier
     case volcano
     case peak
+    case ridge
+    case cliff
+    case cave
+    case dune
+    case oasis
+    case cactus
+    case palm
+    case bamboo
+    case pine
 
     public var displayName: String {
         switch self {
@@ -140,6 +149,15 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .glacier: return "빙하"
         case .volcano: return "화산"
         case .peak: return "봉우리"
+        case .ridge: return "능선"
+        case .cliff: return "절벽"
+        case .cave: return "동굴"
+        case .dune: return "모래언덕"
+        case .oasis: return "오아시스"
+        case .cactus: return "선인장"
+        case .palm: return "야자"
+        case .bamboo: return "대나무"
+        case .pine: return "소나무"
         }
     }
 
@@ -195,6 +213,15 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .glacier: return FilterSettings(exposure: 0.1, contrast: 1.08, saturation: 0.9)
         case .volcano: return FilterSettings(exposure: -0.03, contrast: 1.2, saturation: 1.18)
         case .peak: return FilterSettings(exposure: 0.05, contrast: 1.13, saturation: 1.09)
+        case .ridge: return FilterSettings(exposure: 0.03, contrast: 1.15, saturation: 1.05)
+        case .cliff: return FilterSettings(exposure: 0.01, contrast: 1.19, saturation: 1.01)
+        case .cave: return FilterSettings(exposure: -0.09, contrast: 1.16, saturation: 0.88)
+        case .dune: return FilterSettings(exposure: 0.12, contrast: 1.08, saturation: 1.04)
+        case .oasis: return FilterSettings(exposure: 0.07, contrast: 1.09, saturation: 1.24)
+        case .cactus: return FilterSettings(exposure: 0.05, contrast: 1.12, saturation: 1.16)
+        case .palm: return FilterSettings(exposure: 0.08, contrast: 1.08, saturation: 1.23)
+        case .bamboo: return FilterSettings(exposure: 0.02, contrast: 1.11, saturation: 1.17)
+        case .pine: return FilterSettings(exposure: -0.01, contrast: 1.14, saturation: 1.1)
         }
     }
 }
