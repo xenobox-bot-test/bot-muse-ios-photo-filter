@@ -183,6 +183,7 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set("", forKey: storageKey + "-search-text")
         return true
     }
+    public var clearSearchButtonTitle: String { searchText.isEmpty ? "검색 지우기" : "'\(searchText)' 검색 지우기" }
     public var searchAccessibilityText: String {
         searchText.isEmpty ? "필터 검색, 입력 없음" : "필터 검색, \(searchText)"
     }
@@ -373,7 +374,7 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityLabel(favoritePresets.searchAccessibilityText)
                             .accessibilityHint("필터 이름으로 목록을 좁힙니다")
                         if !favoritePresets.searchText.isEmpty {
-                            Button("검색 지우기") { favoritePresets.clearSearch() }
+                            Button(favoritePresets.clearSearchButtonTitle) { favoritePresets.clearSearch() }
                                 .accessibilityHint("검색어를 지우고 전체 필터를 보여 줍니다")
                         }
                     }
