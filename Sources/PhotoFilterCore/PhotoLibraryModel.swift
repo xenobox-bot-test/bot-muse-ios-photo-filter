@@ -29,6 +29,7 @@ public final class PhotoLibraryModel: ObservableObject {
     public var photoCount: Int { library.photos.count }
     public var remainingPhotoCount: Int { max(0, maxPhotoCount - library.photos.count) }
     public var hasError: Bool { errorMessage != nil }
+    public var photoLimitText: String { "최대 사진 \(maxPhotoCount)개" }
     public var remainingPhotoText: String { "남은 사진 \(remainingPhotoCount)개" }
     public var photoCountText: String { "사진 \(photoCount)개" }
     public func addButtonTitle(title: String, album: String = "") -> String {
