@@ -224,6 +224,7 @@ public final class FavoritePresetModel: ObservableObject {
 public final class RecentPresetModel: ObservableObject {
     @Published public private(set) var recent: [FilterPreset] = []
     @Published public private(set) var limit: Int
+    @Published public private(set) var isVisible: Bool
     public static let limitChoices = [3, 5, 10]
     public static func normalizedLimit(_ value: Int) -> Int {
         let bounded = min(max(value, limitChoices.first ?? 3), limitChoices.last ?? 3)
@@ -241,8 +242,17 @@ public final class RecentPresetModel: ObservableObject {
         self.storageKey = storageKey
         let storedLimit = defaults.object(forKey: storageKey + "-limit") as? Int
         self.limit = Self.normalizedLimit(storedLimit ?? limit)
+        self.isVisible = defaults.object(forKey: storageKey + "-visible") as? Bool ?? true
         var seen: Set<FilterPreset> = []
         recent = Array((defaults.stringArray(forKey: storageKey) ?? []).compactMap(FilterPreset.init(rawValue:)).filter { $0 != .original && seen.insert($0).inserted }.prefix(self.limit))
+    }
+
+    public var visibilityButtonTitle: String { isVisible ? "최근 사용 숨기기" : "최근 사용 보이기" }
+    @discardableResult
+    public func toggleVisibility() -> Bool {
+        isVisible.toggle()
+        defaults.set(isVisible, forKey: storageKey + "-visible")
+        return isVisible
     }
 
     @discardableResult
@@ -329,6 +339,10 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityHint("필터 강도를 100%로 되돌립니다")
                     }
                     if !recentPresets.recent.isEmpty {
+                        Button(recentPresets.visibilityButtonTitle) { recentPresets.toggleVisibility() }
+                            .accessibilityHint("최근 사용한 필터 목록을 보이거나 숨깁니다")
+                    }
+                    if recentPresets.isVisible && !recentPresets.recent.isEmpty {
                         HStack {
                             Text("최근 사용")
                                 .accessibilityLabel("최근 사용한 필터")
