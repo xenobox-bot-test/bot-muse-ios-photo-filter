@@ -52,6 +52,7 @@ public final class PresetIntensityModel: ObservableObject {
         return intensity
     }
 
+    public var resetAccessibilityText: String { intensity == 1 ? "강도 초기화, 이미 100%예요" : "강도 초기화, 지금은 \(percentText)예요" }
     @discardableResult
     public func reset() -> Bool {
         guard intensity != 1 else { return false }
@@ -241,6 +242,8 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityValue(presetIntensity.percentText)
                         Text(presetIntensity.percentText)
                         Button("강도 초기화") { presetIntensity.reset() }
+                            .accessibilityLabel(presetIntensity.resetAccessibilityText)
+                            .accessibilityHint("필터 강도를 100%로 되돌립니다")
                     }
                     if !recentPresets.recent.isEmpty {
                         HStack {
