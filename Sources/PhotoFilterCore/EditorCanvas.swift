@@ -2031,6 +2031,18 @@ public final class PhotoEditorModel: ObservableObject {
         lastExportFormatName == formatName ? "✓ \(formatName) 내보내기" : "\(formatName) 내보내기"
     }
 
+    public var suggestedExportBaseName: String {
+        if let preset = selectedPreset, preset != .original {
+            return "photo-\(preset.rawValue)"
+        }
+        return "photo-filter"
+    }
+
+    @discardableResult
+    public func useSuggestedExportBaseName() -> String {
+        setExportBaseName(suggestedExportBaseName)
+    }
+
     public var exportBaseNameAccessibilityText: String {
         "내보낼 파일 이름, \(exportBaseName)"
     }
@@ -2587,9 +2599,13 @@ public struct PhotoEditorCanvas: View {
                 Button("크롭 해제") { model.clearCrop() }
                     .disabled(model.cropRect == nil)
             }
-            TextField("내보낼 파일 이름", text: Binding(get: { model.exportBaseName }, set: { model.setExportBaseName($0) }))
-                .accessibilityLabel(model.exportBaseNameAccessibilityText)
-                .accessibilityHint("내보낸 사진 파일 이름에 쓸 이름을 알려 줍니다")
+            HStack {
+                TextField("내보낼 파일 이름", text: Binding(get: { model.exportBaseName }, set: { model.setExportBaseName($0) }))
+                    .accessibilityLabel(model.exportBaseNameAccessibilityText)
+                    .accessibilityHint("내보낸 사진 파일 이름에 쓸 이름을 알려 줍니다")
+                Button("필터 이름으로") { model.useSuggestedExportBaseName() }
+                    .accessibilityHint("내보낼 파일 이름을 지금 필터 이름으로 바꿉니다")
+            }
             HStack {
                 Text("JPEG 품질")
                 Slider(value: Binding(get: { model.jpegQuality }, set: { model.setJPEGQuality($0) }), in: 0.1...1)
