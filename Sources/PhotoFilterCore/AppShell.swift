@@ -219,7 +219,7 @@ public final class FavoritePresetModel: ObservableObject {
         let base = showsFavoritesOnly ? categoryBase.filter { favorites.contains($0) } : categoryBase
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return base }
-        return base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) }
+        return base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) || $0.category.displayName.localizedCaseInsensitiveContains(query) || $0.category.rawValue.localizedCaseInsensitiveContains(query) }
     }
 
     public func randomPreset<G: RandomNumberGenerator>(excluding current: FilterPreset?, using generator: inout G) -> FilterPreset? {
