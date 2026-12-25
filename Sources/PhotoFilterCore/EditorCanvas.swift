@@ -76,6 +76,10 @@ public final class PhotoEditorModel: ObservableObject {
         String(format: "노출 %.1f · 대비 %.1f · 채도 %.1f", settings.exposure, settings.contrast, settings.saturation)
     }
 
+    public var settingsSummaryAccessibilityText: String {
+        AccessibilityText.bounded("편집 설정, \(settingsSummaryText)")
+    }
+
     public var cropStatusText: String {
         cropRect == nil ? "크롭 없음" : "크롭 적용"
     }
@@ -1842,6 +1846,8 @@ public struct PhotoEditorCanvas: View {
                 Text(model.settingsSummaryText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .accessibilityLabel(model.settingsSummaryAccessibilityText)
+                    .accessibilityHint("지금 노출과 대비와 채도 값을 알려 줍니다")
                 ShareLink(item: model.settingsSummaryText) {
                     Label("설정 공유", systemImage: "square.and.arrow.up")
                 }
