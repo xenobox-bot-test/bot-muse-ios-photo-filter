@@ -10,6 +10,10 @@ public final class CustomPresetModel: ObservableObject {
     public var presetCount: Int { presets.count }
     public var remainingPresetCount: Int { max(0, maxPresetCount - presets.count) }
     public var hasError: Bool { errorMessage != nil }
+    public func saveButtonTitle(name: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "저장" : "저장 \(trimmed)"
+    }
 
     public init(store: PresetStore, maxPresetCount: Int = 100) {
         self.store = store
@@ -160,7 +164,7 @@ public struct CustomPresetView: View {
                 TextField("프리셋 이름", text: $name)
                 Button(editor.suggestedCustomPresetButtonTitle) { name = editor.suggestedCustomPresetName }
                     .accessibilityHint("지금 필터 이름으로 프리셋 이름을 채웁니다")
-                Button("저장") {
+                Button(model.saveButtonTitle(name: name)) {
                     if model.save(name: name, settings: editor.settings) {
                         name = ""
                     }
