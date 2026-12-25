@@ -2537,6 +2537,7 @@ public struct PhotoEditorCanvas: View {
                 Text("\(exportedPhoto.formatName) · \(exportedPhoto.byteCount) bytes")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .accessibilityLabel("내보낸 사진, \(exportedPhoto.formatName), \(exportedPhoto.byteCount) bytes")
             }
             if let exportErrorMessage = model.exportErrorMessage {
                 ErrorMessageView(message: exportErrorMessage)
