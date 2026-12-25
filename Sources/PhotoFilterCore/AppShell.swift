@@ -135,6 +135,9 @@ public final class FavoritePresetModel: ObservableObject {
         searchText = ""
         return true
     }
+    public var searchAccessibilityText: String {
+        searchText.isEmpty ? "필터 검색, 입력 없음" : "필터 검색, \(searchText)"
+    }
 
     public var emptySearchMessage: String {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && visiblePresets.isEmpty ? "검색 결과가 없어요" : ""
@@ -249,8 +252,11 @@ public struct PhotoFilterAppShell: View {
                     }
                     HStack {
                         TextField("필터 검색", text: Binding(get: { favoritePresets.searchText }, set: { favoritePresets.setSearchText($0) }))
+                            .accessibilityLabel(favoritePresets.searchAccessibilityText)
+                            .accessibilityHint("필터 이름으로 목록을 좁힙니다")
                         if !favoritePresets.searchText.isEmpty {
                             Button("검색 지우기") { favoritePresets.clearSearch() }
+                                .accessibilityHint("검색어를 지우고 전체 필터를 보여 줍니다")
                         }
                     }
                     HStack {
