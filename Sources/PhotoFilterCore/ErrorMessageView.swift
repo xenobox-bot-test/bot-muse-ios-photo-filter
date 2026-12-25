@@ -15,6 +15,10 @@ public enum ErrorAccessibilityText {
     public static func label(for message: String) -> String {
         "오류, \(normalized(message))"
     }
+
+    public static func hint(for message: String) -> String {
+        normalized(message) == "알 수 없는 오류가 생겼어요" ? "다시 시도해 보세요" : "안내를 확인하고 다시 시도해 보세요"
+    }
 }
 
 public struct ErrorMessageView: View {
@@ -28,5 +32,6 @@ public struct ErrorMessageView: View {
         Text(message)
             .foregroundStyle(.red)
             .accessibilityLabel(ErrorAccessibilityText.label(for: message))
+            .accessibilityHint(ErrorAccessibilityText.hint(for: message))
     }
 }
