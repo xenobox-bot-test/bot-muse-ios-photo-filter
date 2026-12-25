@@ -12,6 +12,10 @@ public final class PhotoSelectionModel: ObservableObject {
     public var hasEditor: Bool { editor != nil }
     public var hasError: Bool { errorMessage != nil }
     public var hasEdits: Bool { editor?.hasEdits ?? false }
+    public var clearButtonTitle: String {
+        guard let editor, editor.hasEdits else { return "사진 지우기" }
+        return "사진 지우기 \(editor.currentPresetText)"
+    }
     public var clearAccessibilityText: String { hasEdits ? "사진 지우기, 편집 내용이 함께 사라집니다" : "사진 지우기" }
     public var pickerAccessibilityText: String { hasEditor ? "사진 선택, 지금 사진이 선택돼 있어요" : "사진 선택, 아직 사진이 없어요" }
 
@@ -320,7 +324,7 @@ public struct PhotoFilterAppShell: View {
                     ErrorMessageView(message: errorMessage)
                 }
                 if let editor = selection.editor {
-                    Button("사진 지우기") { selection.clear() }
+                    Button(selection.clearButtonTitle) { selection.clear() }
                         .accessibilityLabel(selection.clearAccessibilityText)
                         .accessibilityHint("선택한 사진과 현재 편집 화면을 지웁니다")
                     PhotoEditorCanvas(model: editor)
