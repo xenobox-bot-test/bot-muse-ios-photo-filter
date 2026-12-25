@@ -2465,7 +2465,11 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel("왼쪽 회전, 지금 \(model.rotationAccessibilityText)")
                     .accessibilityHint("사진을 반시계 방향으로 90도 돌립니다")
                 Button("실행 취소") { model.undo() }
+                    .accessibilityLabel("실행 취소, \(model.historyAccessibilityText)")
+                    .accessibilityHint("바로 앞 편집을 되돌립니다")
                 Button("다시 실행") { model.redo() }
+                    .accessibilityLabel("다시 실행, \(model.historyAccessibilityText)")
+                    .accessibilityHint("되돌린 편집을 다시 적용합니다")
                 Button("슬라이더 초기화") { model.resetSettings() }
                     .accessibilityLabel(model.settingsResetAccessibilityText)
                     .accessibilityHint("노출과 대비와 채도를 기본값으로 되돌립니다")
