@@ -448,6 +448,12 @@ public struct PhotoFilterAppShell: View {
                             }
                         }
                     }
+                    if favoritePresets.selectedCategory != nil || !favoritePresets.searchText.isEmpty || favoritePresets.showsFavoritesOnly {
+                        Button(favoritePresets.clearFiltersButtonTitle) { favoritePresets.clearFilters() }
+                    }
+                    if !favoritePresets.emptyCategoryMessage.isEmpty {
+                        Text(favoritePresets.emptyCategoryMessage)
+                    }
                     Text(favoritePresets.resultCountText)
                         .font(.caption)
                         .accessibilityLabel("보이는 \(favoritePresets.resultCountText)")
