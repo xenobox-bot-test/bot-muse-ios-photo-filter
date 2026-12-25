@@ -428,6 +428,15 @@ public struct PhotoFilterAppShell: View {
                                 .accessibilityHint("즐겨찾기한 필터를 모두 지웁니다")
                         }
                     }
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            Button(favoritePresets.categoryButtonTitle(for: nil)) { favoritePresets.setCategory(nil) }
+                            ForEach(FilterCategory.allCases, id: \.self) { category in
+                                Button(favoritePresets.categoryButtonTitle(for: category)) { favoritePresets.setCategory(category) }
+                                    .accessibilityAddTraits(favoritePresets.selectedCategory == category ? [.isSelected] : [])
+                            }
+                        }
+                    }
                     Text(favoritePresets.resultCountText)
                         .font(.caption)
                         .accessibilityLabel("보이는 \(favoritePresets.resultCountText)")
