@@ -97,6 +97,18 @@ public enum FilterPreset: String, CaseIterable, Sendable {
     case bamboo
     case pine
     case oak
+    case maple
+    case birch
+    case cedar
+    case willow
+    case cherry
+    case apricot
+    case plum
+    case peach
+    case pear
+    case apple
+    case fig
+    case olive
 
     public var displayName: String {
         switch self {
@@ -160,6 +172,18 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .bamboo: return "대나무"
         case .pine: return "소나무"
         case .oak: return "참나무"
+        case .maple: return "단풍나무"
+        case .birch: return "자작나무"
+        case .cedar: return "삼나무"
+        case .willow: return "버드나무"
+        case .cherry: return "벚나무"
+        case .apricot: return "살구나무"
+        case .plum: return "자두나무"
+        case .peach: return "복숭아나무"
+        case .pear: return "배나무"
+        case .apple: return "사과나무"
+        case .fig: return "무화과나무"
+        case .olive: return "올리브나무"
         }
     }
 
@@ -225,6 +249,18 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .bamboo: return FilterSettings(exposure: 0.02, contrast: 1.11, saturation: 1.17)
         case .pine: return FilterSettings(exposure: -0.01, contrast: 1.14, saturation: 1.1)
         case .oak: return FilterSettings(exposure: 0.02, contrast: 1.12, saturation: 1.08)
+        case .maple: return FilterSettings(exposure: 0.06, contrast: 1.11, saturation: 1.21)
+        case .birch: return FilterSettings(exposure: 0.09, contrast: 1.05, saturation: 1.02)
+        case .cedar: return FilterSettings(exposure: -0.02, contrast: 1.15, saturation: 1.07)
+        case .willow: return FilterSettings(exposure: 0.07, contrast: 1.06, saturation: 1.13)
+        case .cherry: return FilterSettings(exposure: 0.1, contrast: 1.04, saturation: 1.18)
+        case .apricot: return FilterSettings(exposure: 0.09, contrast: 1.07, saturation: 1.15)
+        case .plum: return FilterSettings(exposure: 0.04, contrast: 1.12, saturation: 1.19)
+        case .peach: return FilterSettings(exposure: 0.11, contrast: 1.05, saturation: 1.17)
+        case .pear: return FilterSettings(exposure: 0.08, contrast: 1.07, saturation: 1.12)
+        case .apple: return FilterSettings(exposure: 0.06, contrast: 1.1, saturation: 1.2)
+        case .fig: return FilterSettings(exposure: 0.03, contrast: 1.13, saturation: 1.1)
+        case .olive: return FilterSettings(exposure: 0.04, contrast: 1.09, saturation: 0.96)
         }
     }
 }
