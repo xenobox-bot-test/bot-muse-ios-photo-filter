@@ -411,6 +411,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "비율 합 총합 \(String(format: "%.2f", total))"
     }
 
+    public var ratioSumTotalAccessibilityText: String {
+        "사진 비율 합 총합, \(ratioSumTotalText)"
+    }
+
     public var ratioAverageTotalText: String {
         let extent = edited.extent
         let area = extent.width * extent.height
@@ -2180,6 +2184,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.areaRatioSumAccessibilityText)
                 .accessibilityHint("현재 사진의 넓이 비율 합을 알려 줍니다")
+            Text(model.ratioSumTotalText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.ratioSumTotalAccessibilityText)
+                .accessibilityHint("현재 사진의 비율 합 총합을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
