@@ -230,7 +230,7 @@ public struct PhotoFilterAppShell: View {
                     Label("사진 선택", systemImage: "photo")
                 }
                 .accessibilityLabel(selection.pickerAccessibilityText)
-                .accessibilityHint("편집할 사진을 고릅니다")
+                .accessibilityHint("사진 보관함에서 편집할 사진을 고릅니다")
                 if let errorMessage = selection.errorMessage {
                     ErrorMessageView(message: errorMessage)
                 }
