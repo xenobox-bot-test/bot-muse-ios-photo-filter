@@ -16,6 +16,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
     @Published public private(set) var jpegQuality: Double = 0.9
     @Published public private(set) var exportBaseName = "photo-filter"
+    @Published public private(set) var lastExportFormatName: String?
     @Published public private(set) var exportedPhoto: ExportedPhoto?
     public var hasExportedPhoto: Bool { exportedPhoto != nil }
     public var hasExportError: Bool { exportErrorMessage != nil }
@@ -44,6 +45,9 @@ public final class PhotoEditorModel: ObservableObject {
         if let storedName = defaults?.string(forKey: "export-base-name") {
             let trimmed = storedName.trimmingCharacters(in: .whitespacesAndNewlines)
             exportBaseName = trimmed.isEmpty ? "photo-filter" : String(trimmed.prefix(40))
+        }
+        if let storedFormat = defaults?.string(forKey: "export-last-format"), storedFormat == "PNG" || storedFormat == "JPEG" {
+            lastExportFormatName = storedFormat
         }
     }
 
@@ -1979,6 +1983,10 @@ public final class PhotoEditorModel: ObservableObject {
         return exportBaseName
     }
 
+    public func exportButtonTitle(for formatName: String) -> String {
+        lastExportFormatName == formatName ? "✓ \(formatName) 내보내기" : "\(formatName) 내보내기"
+    }
+
     public var exportBaseNameAccessibilityText: String {
         "내보낼 파일 이름, \(exportBaseName)"
     }
@@ -2005,6 +2013,8 @@ public final class PhotoEditorModel: ObservableObject {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try data.write(to: url, options: .atomic)
             exportedPhoto = ExportedPhoto(url: url, formatName: format.displayName, byteCount: data.count)
+            lastExportFormatName = format.displayName
+            defaults?.set(format.displayName, forKey: "export-last-format")
             exportErrorMessage = nil
             return true
         } catch {
@@ -2490,10 +2500,10 @@ public struct PhotoEditorCanvas: View {
                 Button("슬라이더 초기화") { model.resetSettings() }
                     .accessibilityLabel(model.settingsResetAccessibilityText)
                     .accessibilityHint("노출과 대비와 채도를 기본값으로 되돌립니다")
-                Button("PNG 내보내기") { model.exportToFile(format: .png) }
+                Button(model.exportButtonTitle(for: "PNG")) { model.exportToFile(format: .png) }
                     .accessibilityLabel("PNG 내보내기, 파일 이름 \(model.exportBaseName)")
                     .accessibilityHint("편집한 사진을 PNG 파일로 저장합니다")
-                Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
+                Button(model.exportButtonTitle(for: "JPEG")) { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
                     .accessibilityLabel("JPEG 내보내기, \(model.jpegQualityAccessibilityText), 파일 이름 \(model.exportBaseName)")
                     .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
@@ -2535,10 +2545,10 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityHint("JPEG 품질을 10% 높입니다")
             }
             HStack {
-                Button("PNG 내보내기") { model.exportToFile(format: .png) }
+                Button(model.exportButtonTitle(for: "PNG")) { model.exportToFile(format: .png) }
                     .accessibilityLabel("PNG 내보내기, 파일 이름 \(model.exportBaseName)")
                     .accessibilityHint("편집한 사진을 PNG 파일로 저장합니다")
-                Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
+                Button(model.exportButtonTitle(for: "JPEG")) { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
                     .accessibilityLabel("JPEG 내보내기, \(model.jpegQualityAccessibilityText), 파일 이름 \(model.exportBaseName)")
                     .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
