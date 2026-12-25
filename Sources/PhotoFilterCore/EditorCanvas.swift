@@ -1576,6 +1576,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "정사각 사진"
     }
 
+    public var orientationAccessibilityText: String {
+        "사진 방향, \(orientationText)"
+    }
+
     public var megapixelText: String {
         let extent = edited.extent
         return String(format: "%.2fMP", extent.width * extent.height / 1_000_000)
@@ -1856,6 +1860,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.rotationAccessibilityText)
                 .accessibilityHint("현재 회전 각도를 알려 줍니다")
+            Text(model.orientationText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.orientationAccessibilityText)
+                .accessibilityHint("현재 사진 방향을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
