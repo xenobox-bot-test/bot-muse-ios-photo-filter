@@ -17,6 +17,10 @@ public final class PhotoSelectionModel: ObservableObject {
         return "사진 지우기 \(editor.currentPresetText)"
     }
     public var clearAccessibilityText: String { hasEdits ? "사진 지우기, 편집 내용이 함께 사라집니다" : "사진 지우기" }
+    public var pickerButtonTitle: String {
+        guard let editor, editor.hasEdits else { return "사진 선택" }
+        return "사진 선택 \(editor.currentPresetText)"
+    }
     public var pickerAccessibilityText: String { hasEditor ? "사진 선택, 지금 사진이 선택돼 있어요" : "사진 선택, 아직 사진이 없어요" }
 
     public init(maxDataBytes: Int = 50_000_000) {
@@ -316,7 +320,7 @@ public struct PhotoFilterAppShell: View {
         NavigationStack {
             VStack {
                 PhotosPicker(selection: $pickerItem, matching: .images) {
-                    Label("사진 선택", systemImage: "photo")
+                    Label(selection.pickerButtonTitle, systemImage: "photo")
                 }
                 .accessibilityLabel(selection.pickerAccessibilityText)
                 .accessibilityHint("사진 보관함에서 편집할 사진을 고릅니다")
