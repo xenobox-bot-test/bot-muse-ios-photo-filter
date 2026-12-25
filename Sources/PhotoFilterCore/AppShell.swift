@@ -238,8 +238,6 @@ public struct PhotoFilterAppShell: View {
                     Button("사진 지우기") { selection.clear() }
                         .accessibilityLabel(selection.clearAccessibilityText)
                         .accessibilityHint("선택한 사진과 현재 편집 화면을 지웁니다")
-                        .accessibilityLabel(selection.clearAccessibilityText)
-                        .accessibilityHint("선택한 사진을 편집 화면에서 지웁니다")
                     PhotoEditorCanvas(model: editor)
                     Text(editor.currentPresetText)
                         .font(.subheadline)
