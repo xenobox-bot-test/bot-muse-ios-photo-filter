@@ -1599,6 +1599,10 @@ public final class PhotoEditorModel: ObservableObject {
         return String(format: "비율 %.2f:1", extent.width / extent.height)
     }
 
+    public var aspectRatioAccessibilityText: String {
+        "사진 비율, \(aspectRatioText)"
+    }
+
     public var editedDimensionText: String {
         let extent = edited.extent
         return "\(Int(extent.width.rounded())) x \(Int(extent.height.rounded()))"
@@ -1883,6 +1887,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.megapixelAccessibilityText)
                 .accessibilityHint("현재 사진의 메가픽셀을 알려 줍니다")
+            Text(model.aspectRatioText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.aspectRatioAccessibilityText)
+                .accessibilityHint("현재 사진의 가로세로 비율을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
