@@ -211,7 +211,7 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(sortsFavoritesFirst, forKey: sortStorageKey)
         return sortsFavoritesFirst
     }
-    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? "즐겨찾기 먼저" : "기본 순서" }
+    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? "✓ 즐겨찾기 먼저" : "기본 순서" }
     public var sortFavoritesFirstAccessibilityText: String { sortsFavoritesFirst ? "필터 정렬, 지금은 즐겨찾기가 먼저예요" : "필터 정렬, 지금은 기본 순서예요" }
     public var orderedPresets: [FilterPreset] {
         guard sortsFavoritesFirst else { return FilterPreset.allCases }
@@ -374,6 +374,7 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityLabel(favoritePresets.favoritesOnlyAccessibilityText)
                             .accessibilityHint("필터 목록 범위를 바꿉니다")
                         Button(favoritePresets.sortFavoritesFirstTitle) { favoritePresets.toggleSortsFavoritesFirst() }
+                            .accessibilityAddTraits(favoritePresets.sortsFavoritesFirst ? [.isSelected] : [])
                             .accessibilityLabel(favoritePresets.sortFavoritesFirstAccessibilityText)
                             .accessibilityHint("즐겨찾기 필터를 앞에 둘지 바꿉니다")
                         if !favoritePresets.favorites.isEmpty {
