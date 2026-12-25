@@ -182,6 +182,7 @@ public struct CustomPresetView: View {
             if let errorMessage = model.errorMessage {
                 ErrorMessageView(message: errorMessage)
             }
+            Text(model.remainingPresetText)
             Text(model.presetLimitText)
             Text(model.presetErrorText)
             Text(model.presetSummaryText)
