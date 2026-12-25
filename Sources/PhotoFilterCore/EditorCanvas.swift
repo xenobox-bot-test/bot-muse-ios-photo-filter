@@ -1589,6 +1589,10 @@ public final class PhotoEditorModel: ObservableObject {
         return String(format: "%.2fMP", extent.width * extent.height / 1_000_000)
     }
 
+    public var megapixelAccessibilityText: String {
+        "메가픽셀, \(megapixelText)"
+    }
+
     public var aspectRatioText: String {
         let extent = edited.extent
         guard extent.height > 0 else { return "비율 없음" }
@@ -1874,6 +1878,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.pixelCountAccessibilityText)
                 .accessibilityHint("현재 사진의 픽셀 수를 알려 줍니다")
+            Text(model.megapixelText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.megapixelAccessibilityText)
+                .accessibilityHint("현재 사진의 메가픽셀을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
