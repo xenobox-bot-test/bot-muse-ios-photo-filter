@@ -152,6 +152,7 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(FilterPreset.allCases.filter { favorites.contains($0) }.map(\.rawValue), forKey: storageKey)
     }
 
+    public var favoritesOnlyButtonTitle: String { showsFavoritesOnly ? "✓ 즐겨찾기만 보기" : "즐겨찾기만 보기" }
     public var favoritesOnlyAccessibilityText: String {
         if showsFavoritesOnly && favorites.isEmpty { return "전체 필터 보기, 지금은 즐겨찾기가 없어요" }
         return showsFavoritesOnly ? "전체 필터 보기, 지금은 즐겨찾기만 보여요" : "즐겨찾기만 보기, 지금은 전체 필터를 보여요"
@@ -370,7 +371,8 @@ public struct PhotoFilterAppShell: View {
                         }
                         .accessibilityLabel(favoritePresets.randomAccessibilityText(excluding: editor.currentPreset))
                         .accessibilityHint("지금 보이는 필터 중에서 하나를 골라 적용합니다")
-                        Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
+                        Button(favoritePresets.favoritesOnlyButtonTitle) { favoritePresets.toggleFavoritesOnly() }
+                            .accessibilityAddTraits(favoritePresets.showsFavoritesOnly ? [.isSelected] : [])
                             .accessibilityLabel(favoritePresets.favoritesOnlyAccessibilityText)
                             .accessibilityHint("필터 목록 범위를 바꿉니다")
                         Button(favoritePresets.sortFavoritesFirstTitle) { favoritePresets.toggleSortsFavoritesFirst() }
