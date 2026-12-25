@@ -2032,6 +2032,12 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
+    public func stepSaturation(by amount: Double) -> Double {
+        guard amount.isFinite else { return settings.saturation }
+        return updateSettings { $0.saturation += amount }.saturation
+    }
+
+    @discardableResult
     public func resetSettings() -> Bool {
         applySettings(.identity)
     }
@@ -2420,6 +2426,12 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityHint("대비를 0.05 높입니다")
             }
             sliderRow("채도", value: Binding(get: { model.settings.saturation }, set: { value in model.updateSettings { $0.saturation = value } }), range: 0...2)
+            HStack {
+                Button("채도 낮추기") { model.stepSaturation(by: -0.1) }
+                    .accessibilityHint("채도를 0.1 낮춥니다")
+                Button("채도 높이기") { model.stepSaturation(by: 0.1) }
+                    .accessibilityHint("채도를 0.1 높입니다")
+            }
             Text(model.historyStatusText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
