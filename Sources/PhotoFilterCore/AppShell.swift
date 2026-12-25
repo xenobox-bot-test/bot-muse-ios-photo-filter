@@ -316,7 +316,11 @@ public struct PhotoFilterAppShell: View {
                         .font(.caption)
                         .accessibilityLabel("보이는 \(favoritePresets.resultCountText)")
                     if !favoritePresets.emptySearchMessage.isEmpty {
-                        Text(favoritePresets.emptySearchMessage)
+                        HStack {
+                            Text(favoritePresets.emptySearchMessage)
+                            Button("검색어 지우고 전체 보기") { favoritePresets.clearSearch() }
+                                .accessibilityHint("검색어를 지우고 전체 필터를 보여 줍니다")
+                        }
                     }
                     if !favoritePresets.emptyFavoritesMessage.isEmpty {
                         Text(favoritePresets.emptyFavoritesMessage)
