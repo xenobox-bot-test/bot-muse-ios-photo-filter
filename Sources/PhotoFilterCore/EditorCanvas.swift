@@ -2089,9 +2089,9 @@ public final class PhotoEditorModel: ObservableObject {
         return setComparisonFraction(comparisonFraction + amount)
     }
 
-    @discardableResult
     public var originalButtonTitle: String { comparisonFraction == 1 ? "✓ 원본 보기" : "원본 보기" }
     public var editedButtonTitle: String { comparisonFraction == 0 ? "✓ 편집본 보기" : "편집본 보기" }
+    @discardableResult
     public func showOriginal() -> Double { setComparisonFraction(1) }
 
     @discardableResult
