@@ -106,6 +106,7 @@ public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var sortsFavoritesFirst: Bool
     @Published public private(set) var showsFavoritesOnly: Bool
     @Published public private(set) var searchText: String
+    @Published public private(set) var selectedCategory: FilterCategory?
     private let defaults: UserDefaults
     private let storageKey: String
     private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
@@ -119,6 +120,7 @@ public final class FavoritePresetModel: ObservableObject {
         sortsFavoritesFirst = defaults.object(forKey: storageKey + "-sorts-favorites-first") as? Bool ?? true
         showsFavoritesOnly = defaults.object(forKey: storageKey + "-shows-favorites-only") as? Bool ?? false
         searchText = String((defaults.string(forKey: storageKey + "-search-text") ?? "").prefix(40))
+        selectedCategory = defaults.string(forKey: storageKey + "-category").flatMap(FilterCategory.init(rawValue:))
     }
 
     @discardableResult
@@ -179,6 +181,13 @@ public final class FavoritePresetModel: ObservableObject {
     }
 
     @discardableResult
+    public func setCategory(_ category: FilterCategory?) -> FilterCategory? {
+        selectedCategory = category
+        if let category { defaults.set(category.rawValue, forKey: storageKey + "-category") } else { defaults.removeObject(forKey: storageKey + "-category") }
+        return selectedCategory
+    }
+    public func categoryButtonTitle(for category: FilterCategory?) -> String { selectedCategory == category ? "✓ \(category?.displayName ?? "전체")" : (category?.displayName ?? "전체") }
+    @discardableResult
     public func setSearchText(_ value: String) -> String {
         searchText = String(value.prefix(40))
         defaults.set(searchText, forKey: storageKey + "-search-text")
@@ -206,7 +215,8 @@ public final class FavoritePresetModel: ObservableObject {
     }
 
     public var visiblePresets: [FilterPreset] {
-        let base = showsFavoritesOnly ? orderedPresets.filter { favorites.contains($0) } : orderedPresets
+        let categoryBase = selectedCategory.map { category in orderedPresets.filter { $0.category == category } } ?? orderedPresets
+        let base = showsFavoritesOnly ? categoryBase.filter { favorites.contains($0) } : categoryBase
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return base }
         return base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) }
