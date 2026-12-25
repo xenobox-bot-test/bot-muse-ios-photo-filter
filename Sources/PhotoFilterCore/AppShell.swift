@@ -219,7 +219,7 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(sortsFavoritesFirst, forKey: sortStorageKey)
         return sortsFavoritesFirst
     }
-    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? "✓ 즐겨찾기 먼저" : "기본 순서" }
+    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? (favorites.isEmpty ? "✓ 즐겨찾기 먼저" : "✓ 즐겨찾기 \(favorites.count)개 먼저") : "기본 순서" }
     public var sortFavoritesFirstAccessibilityText: String { sortsFavoritesFirst ? "필터 정렬, 지금은 즐겨찾기가 먼저예요" : "필터 정렬, 지금은 기본 순서예요" }
     public var orderedPresets: [FilterPreset] {
         guard sortsFavoritesFirst else { return FilterPreset.allCases }
