@@ -176,6 +176,9 @@ public final class FavoritePresetModel: ObservableObject {
         return showsFavoritesOnly
     }
 
+    public var emptyCategoryMessage: String {
+        selectedCategory != nil && visiblePresets.isEmpty && emptyFavoritesMessage.isEmpty && emptySearchMessage.isEmpty ? "이 카테고리에 보이는 필터가 없어요" : ""
+    }
     public var emptyFavoritesMessage: String {
         showsFavoritesOnly && favorites.isEmpty ? "즐겨찾기한 필터가 없어요" : ""
     }
