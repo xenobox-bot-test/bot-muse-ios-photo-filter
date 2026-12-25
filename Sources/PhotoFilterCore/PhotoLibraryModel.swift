@@ -29,9 +29,17 @@ public final class PhotoLibraryModel: ObservableObject {
     public var photoCount: Int { library.photos.count }
     public var remainingPhotoCount: Int { max(0, maxPhotoCount - library.photos.count) }
     public var hasError: Bool { errorMessage != nil }
-    public func addButtonTitle(title: String) -> String {
+    public var photoFullSummaryText: String { "\(photoSummaryText) \(photoLimitText)" }
+    public var photoSummaryText: String { "\(photoCountText) \(remainingPhotoText)" }
+    public var photoErrorText: String { errorMessage ?? "사진 오류 없음" }
+    public var photoLimitText: String { "최대 사진 \(maxPhotoCount)개" }
+    public var remainingPhotoText: String { "남은 사진 \(remainingPhotoCount)개" }
+    public var photoCountText: String { "사진 \(photoCount)개" }
+    public func addButtonTitle(title: String, album: String = "") -> String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "사진 정보 추가" : "사진 정보 추가 \(trimmed)"
+        let cleanAlbum = album.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return "사진 정보 추가" }
+        return cleanAlbum.isEmpty ? "사진 정보 추가 \(trimmed)" : "사진 정보 추가 \(trimmed) \(cleanAlbum)"
     }
 
     public init(store: PhotoLibraryStore, maxPhotoCount: Int = 1000) {
@@ -175,7 +183,7 @@ public struct PhotoLibraryManagerView: View {
             TextField("사진 제목", text: $title)
             TextField("앨범", text: $album)
             TextField("태그, 쉼표로 구분", text: $tags)
-            Button(model.addButtonTitle(title: title)) {
+            Button(model.addButtonTitle(title: title, album: album)) {
                 if model.add(title: title, album: album, tagsText: tags) {
                     title = ""
                     tags = ""
