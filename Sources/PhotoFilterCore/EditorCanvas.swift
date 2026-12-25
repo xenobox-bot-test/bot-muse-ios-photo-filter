@@ -1974,6 +1974,8 @@ public final class PhotoEditorModel: ObservableObject {
         defaults?.set(comparisonFraction, forKey: "comparison-fraction")
         exportedPhoto = nil
         exportErrorMessage = nil
+        lastAppliedPreset = nil
+        lastAppliedIntensity = 1
         history.apply(currentState)
         return changed
     }
@@ -2097,7 +2099,10 @@ public final class PhotoEditorModel: ObservableObject {
 
     @discardableResult
     public func resetSettings() -> Bool {
-        applySettings(.identity)
+        let changed = applySettings(.identity)
+        lastAppliedPreset = nil
+        lastAppliedIntensity = 1
+        return changed
     }
 
     @discardableResult
