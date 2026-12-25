@@ -292,6 +292,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "짧은 변 비율 합 \(String(format: "%.2f", sum))"
     }
 
+    public var shorterSideRatioSumAccessibilityText: String {
+        "사진 짧은 변 비율 합, \(shorterSideRatioSumText)"
+    }
+
     public var shorterSideRatioAverageText: String {
         let extent = edited.extent
         let longSide = max(extent.width, extent.height)
@@ -2144,6 +2148,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.longSideRatioSumAccessibilityText)
                 .accessibilityHint("현재 사진의 긴 변 비율 합을 알려 줍니다")
+            Text(model.shorterSideRatioSumText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.shorterSideRatioSumAccessibilityText)
+                .accessibilityHint("현재 사진의 짧은 변 비율 합을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
