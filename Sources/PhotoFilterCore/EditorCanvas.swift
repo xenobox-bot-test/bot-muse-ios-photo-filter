@@ -1544,6 +1544,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "둘레 \(Int(((extent.width + extent.height) * 2).rounded()))"
     }
 
+    public var perimeterAccessibilityText: String {
+        "사진 둘레, \(perimeterText)"
+    }
+
     public var diagonalText: String {
         let extent = edited.extent
         let diagonal = (extent.width * extent.width + extent.height * extent.height).squareRoot()
@@ -1919,6 +1923,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.diagonalAccessibilityText)
                 .accessibilityHint("현재 사진의 대각선을 알려 줍니다")
+            Text(model.perimeterText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.perimeterAccessibilityText)
+                .accessibilityHint("현재 사진의 둘레를 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
