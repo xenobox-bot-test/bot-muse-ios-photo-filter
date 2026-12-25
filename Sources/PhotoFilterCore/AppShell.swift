@@ -94,6 +94,7 @@ public final class FavoritePresetModel: ObservableObject {
     }
 
     public func isFavorite(_ preset: FilterPreset) -> Bool { favorites.contains(preset) }
+    public func accessibilityText(for preset: FilterPreset) -> String { isFavorite(preset) ? "즐겨찾기 필터 \(preset.displayName)" : "필터 \(preset.displayName)" }
 
     @discardableResult
     public func clearAll() -> Int {
@@ -274,6 +275,8 @@ public struct PhotoFilterAppShell: View {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                     recentPresets.record(preset)
                                 }
+                                .accessibilityLabel(favoritePresets.accessibilityText(for: preset))
+                                .accessibilityHint("필터를 사진에 적용합니다")
                                 Button(favoritePresets.isFavorite(preset) ? "즐겨찾기 해제" : "즐겨찾기") {
                                     favoritePresets.toggle(preset)
                                 }
