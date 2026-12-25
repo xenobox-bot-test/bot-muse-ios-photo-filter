@@ -197,6 +197,7 @@ public final class FavoritePresetModel: ObservableObject {
         return had
     }
     public var clearFiltersButtonTitle: String { "필터 조건 모두 지우기" }
+    public func favoriteCount(in category: FilterCategory) -> Int { favorites.filter { $0.category == category }.count }
     public func categoryButtonTitle(for category: FilterCategory?) -> String { selectedCategory == category ? "✓ \(category?.displayName ?? "전체")" : (category?.displayName ?? "전체") }
     @discardableResult
     public func setSearchText(_ value: String) -> String {
