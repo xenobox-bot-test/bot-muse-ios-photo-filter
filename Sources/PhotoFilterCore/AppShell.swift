@@ -156,7 +156,7 @@ public final class FavoritePresetModel: ObservableObject {
 
     public var resultCountText: String { "필터 \(visiblePresets.count)개" }
     public var emptySearchMessage: String {
-        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && visiblePresets.isEmpty ? "검색 결과가 없어요" : ""
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && visiblePresets.isEmpty && emptyFavoritesMessage.isEmpty ? "검색 결과가 없어요" : ""
     }
 
     public var visiblePresets: [FilterPreset] {
