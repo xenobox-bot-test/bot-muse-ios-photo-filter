@@ -23,5 +23,3 @@ jobs:
     timeout-minutes: 10
     steps:
       - run: echo intentional-failure && exit 1
-x
-y
