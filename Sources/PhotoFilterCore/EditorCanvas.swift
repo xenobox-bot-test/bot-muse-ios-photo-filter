@@ -1839,7 +1839,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     private var currentState: EditState {
-        EditState(settings: settings, cropRect: cropRect, quarterTurns: quarterTurns)
+        EditState(settings: settings, cropRect: cropRect, quarterTurns: quarterTurns, presetRawValue: lastAppliedPreset?.rawValue, presetIntensity: lastAppliedIntensity)
     }
 
     @Published public private(set) var lastAppliedPreset: FilterPreset?
@@ -2106,6 +2106,8 @@ public final class PhotoEditorModel: ObservableObject {
         settings = state.settings
         quarterTurns = state.quarterTurns
         cropRect = state.cropRect
+        lastAppliedPreset = state.presetRawValue.flatMap(FilterPreset.init(rawValue:))
+        lastAppliedIntensity = state.presetIntensity
         if let preset = lastAppliedPreset, settings != preset.settings.scaled(by: lastAppliedIntensity) {
             clearLastAppliedPreset()
         }
