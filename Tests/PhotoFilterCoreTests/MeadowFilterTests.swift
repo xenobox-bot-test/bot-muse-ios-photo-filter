@@ -1,3 +1,3 @@
 import XCTest
 @testable import PhotoFilterCore
-final class MeadowFilterTests: XCTestCase { func testMeadow(){XCTAssertEqual(FilterPreset.meadow.displayName,"초원")} }
+final class MeadowFilterTests: XCTestCase { func testMeadow(){XCTAssertFalse(FilterPreset.meadow.settings.isIdentity)} }
