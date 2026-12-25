@@ -76,6 +76,7 @@ public final class PhotoEditorModel: ObservableObject {
         "\(Int((comparisonFraction * 100).rounded()))%"
     }
 
+    public var settingsResetButtonTitle: String { settings.isIdentity ? "슬라이더 초기화" : "슬라이더 초기화 \(settingsSummaryText)" }
     public var comparisonToggleButtonTitle: String { "비교 전환 \(comparisonPercentText)" }
     public var comparisonAccessibilityText: String {
         "원본 비교, \(comparisonPercentText)"
@@ -2587,7 +2588,7 @@ public struct PhotoEditorCanvas: View {
                 Button(model.redoButtonTitle) { model.redo() }
                     .accessibilityLabel("다시 실행, \(model.historyAccessibilityText)")
                     .accessibilityHint("되돌린 편집을 다시 적용합니다")
-                Button("슬라이더 초기화") { model.resetSettings() }
+                Button(model.settingsResetButtonTitle) { model.resetSettings() }
                     .accessibilityLabel(model.settingsResetAccessibilityText)
                     .accessibilityHint("노출과 대비와 채도를 기본값으로 되돌립니다")
                 Button(model.exportButtonTitle(for: "PNG")) { model.exportToFile(format: .png) }
