@@ -1484,6 +1484,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "짧은 변 비중 \(String(format: "%.1f", shorter))%"
     }
 
+    public var shorterShareAccessibilityText: String {
+        "사진 짧은 변 비중, \(shorterShareText)"
+    }
+
     public var dominantShareText: String {
         let extent = edited.extent
         let total = extent.width + extent.height
@@ -2009,6 +2013,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.dominantShareAccessibilityText)
                 .accessibilityHint("현재 사진의 긴 변 비중을 알려 줍니다")
+            Text(model.shorterShareText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.shorterShareAccessibilityText)
+                .accessibilityHint("현재 사진의 짧은 변 비중을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
