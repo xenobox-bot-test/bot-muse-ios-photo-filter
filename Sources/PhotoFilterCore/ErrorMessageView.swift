@@ -29,7 +29,7 @@ public struct ErrorMessageView: View {
     }
 
     public var body: some View {
-        Text(message)
+        Label(message, systemImage: "exclamationmark.triangle")
             .foregroundStyle(.red)
             .accessibilityLabel(ErrorAccessibilityText.label(for: message))
             .accessibilityHint(ErrorAccessibilityText.hint(for: message))
