@@ -1910,6 +1910,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.shortestSideAccessibilityText)
                 .accessibilityHint("현재 사진의 짧은 변을 알려 줍니다")
+            Text(model.diagonalText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.diagonalAccessibilityText)
+                .accessibilityHint("현재 사진의 대각선을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
