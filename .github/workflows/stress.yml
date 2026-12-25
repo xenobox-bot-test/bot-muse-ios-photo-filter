@@ -1,28 +1,46 @@
 name: Stress
+
 on: pull_request
+
 jobs:
-  build:
+  build-and-test:
     runs-on: xenobox-macos-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: swift build
-  cache:
+      - name: Hold for concurrency window
+        run: sleep 45
+      - name: Build and test
+        run: |
+          swift build
+          swift test
+  cache-save-restore:
     runs-on: xenobox-macos-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        id: cache
+      - name: Restore stress cache
+        id: stress-cache
+        uses: actions/cache@v4
         with:
-          path: .build
-          key: stress-${{ runner.os }}-${{ hashFiles('Package.swift') }}
-      - run: echo "cache-hit=${{ steps.cache.outputs.cache-hit }}"
-  fail:
+          path: .stress-cache
+          key: stress-cache-v1-${{ hashFiles('Package.swift') }}
+      - name: Populate stress cache
+        run: |
+          mkdir -p .stress-cache
+          date -u +%FT%TZ > .stress-cache/marker.txt
+          cat .stress-cache/marker.txt
+          echo "cache-hit=${{ steps.stress-cache.outputs.cache-hit }}"
+      - name: Hold for concurrency window
+        run: sleep 45
+  intentional-failure:
     runs-on: xenobox-macos-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          echo "intentional stress failure"
-          exit 1
+      - name: Hold for concurrency window
+        run: sleep 45
+      - name: Intentionally failing test
+        run: |
+          echo "intentional failure for rerun check"
+          test 1 -eq 2
