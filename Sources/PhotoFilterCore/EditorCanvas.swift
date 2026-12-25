@@ -1843,6 +1843,9 @@ public struct PhotoEditorCanvas: View {
                 Button("슬라이더 초기화") { model.resetSettings() }
                 Button("PNG 내보내기") { model.exportToFile(format: .png) }
                 Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
+                if model.hasExportError {
+                    Button("내보내기 오류 지우기") { model.clearExportError() }
+                }
                 Button("초기화") { model.reset() }
             }
             HStack {
@@ -1865,6 +1868,9 @@ public struct PhotoEditorCanvas: View {
             HStack {
                 Button("PNG 내보내기") { model.exportToFile(format: .png) }
                 Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
+                if model.hasExportError {
+                    Button("내보내기 오류 지우기") { model.clearExportError() }
+                }
                 if let exportedPhoto = model.exportedPhoto {
                     ShareLink(item: exportedPhoto.url) {
                         Label("공유", systemImage: "square.and.arrow.up")
