@@ -2171,6 +2171,7 @@ public final class PhotoEditorModel: ObservableObject {
         comparisonFraction < 0.5 ? showOriginal() : showEdited()
     }
 
+    public var comparisonCenterButtonTitle: String { comparisonFraction == 0.5 ? "✓ 반반 비교" : "반반 비교" }
     @discardableResult
     public func showComparisonCenter() -> Double { setComparisonFraction(0.5) }
 
@@ -2504,7 +2505,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel("편집본 보기, 지금 \(model.comparisonAccessibilityText)")
                     .accessibilityHint("편집한 사진을 보여 줍니다")
                 Button("비교 전환") { model.toggleComparison() }
-                Button("반반 비교") { model.showComparisonCenter() }
+                Button(model.comparisonCenterButtonTitle) { model.showComparisonCenter() }
                 Button("비교 낮추기") { model.stepComparisonFraction(by: -0.1) }
                     .accessibilityHint("원본 비교 비율을 10% 낮춥니다")
                 Button("비교 높이기") { model.stepComparisonFraction(by: 0.1) }
