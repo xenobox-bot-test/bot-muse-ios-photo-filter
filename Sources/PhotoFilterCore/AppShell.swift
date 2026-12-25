@@ -186,6 +186,14 @@ public final class FavoritePresetModel: ObservableObject {
         if let category { defaults.set(category.rawValue, forKey: storageKey + "-category") } else { defaults.removeObject(forKey: storageKey + "-category") }
         return selectedCategory
     }
+    @discardableResult
+    public func clearFilters() -> Bool {
+        let had = selectedCategory != nil || !searchText.isEmpty || showsFavoritesOnly
+        setCategory(nil); clearSearch()
+        if showsFavoritesOnly { toggleFavoritesOnly() }
+        return had
+    }
+    public var clearFiltersButtonTitle: String { "필터 조건 모두 지우기" }
     public func categoryButtonTitle(for category: FilterCategory?) -> String { selectedCategory == category ? "✓ \(category?.displayName ?? "전체")" : (category?.displayName ?? "전체") }
     @discardableResult
     public func setSearchText(_ value: String) -> String {
