@@ -25,7 +25,7 @@ public final class PhotoSelectionModel: ObservableObject {
             errorMessage = "이미지를 읽을 수 없어요"
             return false
         }
-        editor = PhotoEditorModel(original: ImageMemoryPolicy().previewImage(image))
+        editor = PhotoEditorModel(original: ImageMemoryPolicy().previewImage(image), defaults: .standard)
         errorMessage = nil
         return true
     }
@@ -95,9 +95,12 @@ public final class PresetIntensityModel: ObservableObject {
 public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var favorites: Set<FilterPreset> = []
     @Published public private(set) var sortsFavoritesFirst: Bool
+    @Published public private(set) var showsFavoritesOnly: Bool
+    @Published public private(set) var searchText: String
     private let defaults: UserDefaults
     private let storageKey: String
     private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
+    private var favoritesOnlyStorageKey: String { storageKey + "-shows-favorites-only" }
 
     public init(defaults: UserDefaults = .standard, storageKey: String = "favorite-presets") {
         self.defaults = defaults
@@ -105,6 +108,8 @@ public final class FavoritePresetModel: ObservableObject {
         let rawValues = defaults.stringArray(forKey: storageKey) ?? []
         favorites = Set(rawValues.compactMap(FilterPreset.init(rawValue:)))
         sortsFavoritesFirst = defaults.object(forKey: storageKey + "-sorts-favorites-first") as? Bool ?? true
+        showsFavoritesOnly = defaults.object(forKey: storageKey + "-shows-favorites-only") as? Bool ?? false
+        searchText = String((defaults.string(forKey: storageKey + "-search-text") ?? "").prefix(40))
     }
 
     @discardableResult
@@ -112,6 +117,10 @@ public final class FavoritePresetModel: ObservableObject {
         if favorites.contains(preset) {
             favorites.remove(preset)
             save()
+            if favorites.isEmpty && showsFavoritesOnly {
+                showsFavoritesOnly = false
+                defaults.set(false, forKey: favoritesOnlyStorageKey)
+            }
             return false
         }
         favorites.insert(preset)
@@ -132,6 +141,10 @@ public final class FavoritePresetModel: ObservableObject {
         guard count > 0 else { return 0 }
         favorites = []
         defaults.removeObject(forKey: storageKey)
+        if showsFavoritesOnly {
+            showsFavoritesOnly = false
+            defaults.set(false, forKey: favoritesOnlyStorageKey)
+        }
         return count
     }
 
@@ -139,8 +152,7 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(FilterPreset.allCases.filter { favorites.contains($0) }.map(\.rawValue), forKey: storageKey)
     }
 
-    @Published public private(set) var showsFavoritesOnly = false
-
+    public var favoritesOnlyButtonTitle: String { showsFavoritesOnly ? "✓ 즐겨찾기만 보기" : "즐겨찾기만 보기" }
     public var favoritesOnlyAccessibilityText: String {
         if showsFavoritesOnly && favorites.isEmpty { return "전체 필터 보기, 지금은 즐겨찾기가 없어요" }
         return showsFavoritesOnly ? "전체 필터 보기, 지금은 즐겨찾기만 보여요" : "즐겨찾기만 보기, 지금은 전체 필터를 보여요"
@@ -148,6 +160,7 @@ public final class FavoritePresetModel: ObservableObject {
     @discardableResult
     public func toggleFavoritesOnly() -> Bool {
         showsFavoritesOnly.toggle()
+        defaults.set(showsFavoritesOnly, forKey: favoritesOnlyStorageKey)
         return showsFavoritesOnly
     }
 
@@ -155,11 +168,10 @@ public final class FavoritePresetModel: ObservableObject {
         showsFavoritesOnly && favorites.isEmpty ? "즐겨찾기한 필터가 없어요" : ""
     }
 
-    @Published public private(set) var searchText = ""
-
     @discardableResult
     public func setSearchText(_ value: String) -> String {
         searchText = String(value.prefix(40))
+        defaults.set(searchText, forKey: storageKey + "-search-text")
         return searchText
     }
 
@@ -167,6 +179,7 @@ public final class FavoritePresetModel: ObservableObject {
     public func clearSearch() -> Bool {
         guard !searchText.isEmpty else { return false }
         searchText = ""
+        defaults.set("", forKey: storageKey + "-search-text")
         return true
     }
     public var searchAccessibilityText: String {
@@ -199,7 +212,7 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(sortsFavoritesFirst, forKey: sortStorageKey)
         return sortsFavoritesFirst
     }
-    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? "즐겨찾기 먼저" : "기본 순서" }
+    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? "✓ 즐겨찾기 먼저" : "기본 순서" }
     public var sortFavoritesFirstAccessibilityText: String { sortsFavoritesFirst ? "필터 정렬, 지금은 즐겨찾기가 먼저예요" : "필터 정렬, 지금은 기본 순서예요" }
     public var orderedPresets: [FilterPreset] {
         guard sortsFavoritesFirst else { return FilterPreset.allCases }
@@ -211,6 +224,7 @@ public final class FavoritePresetModel: ObservableObject {
 public final class RecentPresetModel: ObservableObject {
     @Published public private(set) var recent: [FilterPreset] = []
     @Published public private(set) var limit: Int
+    @Published public private(set) var isVisible: Bool
     public static let limitChoices = [3, 5, 10]
     public static func normalizedLimit(_ value: Int) -> Int {
         let bounded = min(max(value, limitChoices.first ?? 3), limitChoices.last ?? 3)
@@ -228,8 +242,17 @@ public final class RecentPresetModel: ObservableObject {
         self.storageKey = storageKey
         let storedLimit = defaults.object(forKey: storageKey + "-limit") as? Int
         self.limit = Self.normalizedLimit(storedLimit ?? limit)
+        self.isVisible = defaults.object(forKey: storageKey + "-visible") as? Bool ?? true
         var seen: Set<FilterPreset> = []
         recent = Array((defaults.stringArray(forKey: storageKey) ?? []).compactMap(FilterPreset.init(rawValue:)).filter { $0 != .original && seen.insert($0).inserted }.prefix(self.limit))
+    }
+
+    public var visibilityButtonTitle: String { isVisible ? "최근 사용 숨기기" : "최근 사용 보이기" }
+    @discardableResult
+    public func toggleVisibility() -> Bool {
+        isVisible.toggle()
+        defaults.set(isVisible, forKey: storageKey + "-visible")
+        return isVisible
     }
 
     @discardableResult
@@ -316,6 +339,10 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityHint("필터 강도를 100%로 되돌립니다")
                     }
                     if !recentPresets.recent.isEmpty {
+                        Button(recentPresets.visibilityButtonTitle) { recentPresets.toggleVisibility() }
+                            .accessibilityHint("최근 사용한 필터 목록을 보이거나 숨깁니다")
+                    }
+                    if recentPresets.isVisible && !recentPresets.recent.isEmpty {
                         HStack {
                             Text("최근 사용")
                                 .accessibilityLabel("최근 사용한 필터")
@@ -358,10 +385,12 @@ public struct PhotoFilterAppShell: View {
                         }
                         .accessibilityLabel(favoritePresets.randomAccessibilityText(excluding: editor.currentPreset))
                         .accessibilityHint("지금 보이는 필터 중에서 하나를 골라 적용합니다")
-                        Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
+                        Button(favoritePresets.favoritesOnlyButtonTitle) { favoritePresets.toggleFavoritesOnly() }
+                            .accessibilityAddTraits(favoritePresets.showsFavoritesOnly ? [.isSelected] : [])
                             .accessibilityLabel(favoritePresets.favoritesOnlyAccessibilityText)
                             .accessibilityHint("필터 목록 범위를 바꿉니다")
                         Button(favoritePresets.sortFavoritesFirstTitle) { favoritePresets.toggleSortsFavoritesFirst() }
+                            .accessibilityAddTraits(favoritePresets.sortsFavoritesFirst ? [.isSelected] : [])
                             .accessibilityLabel(favoritePresets.sortFavoritesFirstAccessibilityText)
                             .accessibilityHint("즐겨찾기 필터를 앞에 둘지 바꿉니다")
                         if !favoritePresets.favorites.isEmpty {
