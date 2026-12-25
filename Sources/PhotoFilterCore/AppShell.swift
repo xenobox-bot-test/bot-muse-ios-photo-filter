@@ -191,11 +191,12 @@ public final class RecentPresetModel: ObservableObject {
         self.storageKey = storageKey
         self.limit = min(max(limit, 1), FilterPreset.allCases.count)
         var seen: Set<FilterPreset> = []
-        recent = Array((defaults.stringArray(forKey: storageKey) ?? []).compactMap(FilterPreset.init(rawValue:)).filter { seen.insert($0).inserted }.prefix(self.limit))
+        recent = Array((defaults.stringArray(forKey: storageKey) ?? []).compactMap(FilterPreset.init(rawValue:)).filter { $0 != .original && seen.insert($0).inserted }.prefix(self.limit))
     }
 
     @discardableResult
     public func record(_ preset: FilterPreset) -> [FilterPreset] {
+        guard preset != .original else { return recent }
         recent = Array(([preset] + recent.filter { $0 != preset }).prefix(limit))
         defaults.set(recent.map(\.rawValue), forKey: storageKey)
         return recent
