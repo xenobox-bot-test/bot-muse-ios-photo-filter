@@ -16,6 +16,6 @@ final class IntensityQuickPresetSelectedMarkTests: XCTestCase {
 
     func testNoQuickPresetMarkedBetweenValues() {
         let model = PresetIntensityModel(intensity: 0.6)
-        XCTAssertEqual(PresetIntensityModel.quickPresetValues.map { model.quickPresetButtonTitle(for: $0) }, ["25%", "50%", "75%", "100%"])
+        XCTAssertEqual(PresetIntensityModel.quickPresetValues.map { model.quickPresetButtonTitle(for: $0) }, ["0%", "25%", "50%", "75%", "100%"])
     }
 }

@@ -57,6 +57,8 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var canUndo: Bool { history.canUndo }
+    public var undoButtonTitle: String { undoCount == 0 ? "실행 취소" : "실행 취소 \(undoCount)개" }
+    public var redoButtonTitle: String { redoCount == 0 ? "다시 실행" : "다시 실행 \(redoCount)개" }
     public var undoCount: Int { history.undoCount }
     public var redoCount: Int { history.redoCount }
     public var canRedo: Bool { history.canRedo }
@@ -82,6 +84,8 @@ public final class PhotoEditorModel: ObservableObject {
         "\(quarterTurns * 90)°"
     }
 
+    public var rotateRightButtonTitle: String { quarterTurns == 0 ? "오른쪽 회전" : "오른쪽 회전 \(rotationDegreeText)" }
+    public var rotateLeftButtonTitle: String { quarterTurns == 0 ? "왼쪽 회전" : "왼쪽 회전 \(rotationDegreeText)" }
     public var rotationAccessibilityText: String {
         "회전, \(rotationDegreeText)"
     }
@@ -123,6 +127,10 @@ public final class PhotoEditorModel: ObservableObject {
         AccessibilityText.bounded("편집 설정, \(settingsSummaryText)")
     }
 
+    public var clearCropButtonTitle: String {
+        guard let cropRect else { return "크롭 해제" }
+        return "크롭 해제 \(Int(cropRect.width.rounded()))×\(Int(cropRect.height.rounded()))"
+    }
     public var cropStatusText: String {
         cropRect == nil ? "크롭 없음" : "크롭 적용"
     }
@@ -2564,18 +2572,18 @@ public struct PhotoEditorCanvas: View {
             HStack {
                 Button("되돌리기") { model.undo() }
                     .disabled(!model.canUndo)
-                Button("다시 실행") { model.redo() }
+                Button(model.redoButtonTitle) { model.redo() }
                     .disabled(!model.canRedo)
-                Button("오른쪽 회전") { model.rotate() }
+                Button(model.rotateRightButtonTitle) { model.rotate() }
                     .accessibilityLabel("오른쪽 회전, 지금 \(model.rotationAccessibilityText)")
                     .accessibilityHint("사진을 시계 방향으로 90도 돌립니다")
-                Button("왼쪽 회전") { model.rotate(by: -1) }
+                Button(model.rotateLeftButtonTitle) { model.rotate(by: -1) }
                     .accessibilityLabel("왼쪽 회전, 지금 \(model.rotationAccessibilityText)")
                     .accessibilityHint("사진을 반시계 방향으로 90도 돌립니다")
-                Button("실행 취소") { model.undo() }
+                Button(model.undoButtonTitle) { model.undo() }
                     .accessibilityLabel("실행 취소, \(model.historyAccessibilityText)")
                     .accessibilityHint("바로 앞 편집을 되돌립니다")
-                Button("다시 실행") { model.redo() }
+                Button(model.redoButtonTitle) { model.redo() }
                     .accessibilityLabel("다시 실행, \(model.historyAccessibilityText)")
                     .accessibilityHint("되돌린 편집을 다시 적용합니다")
                 Button("슬라이더 초기화") { model.resetSettings() }
@@ -2604,9 +2612,9 @@ public struct PhotoEditorCanvas: View {
                 Button("16:9 크롭") { model.cropToAspectRatio(width: 16, height: 9) }
                     .accessibilityLabel("16 대 9 크롭, 지금 \(model.cropAccessibilityText)")
                     .accessibilityHint("사진을 가로 16 세로 9 비율로 자릅니다")
-                Button("크롭 해제") { model.clearCrop() }
+                Button(model.clearCropButtonTitle) { model.clearCrop() }
                 Button("여백 크롭") { model.cropInset(fraction: 0.1) }
-                Button("크롭 해제") { model.clearCrop() }
+                Button(model.clearCropButtonTitle) { model.clearCrop() }
                     .disabled(model.cropRect == nil)
             }
             HStack {

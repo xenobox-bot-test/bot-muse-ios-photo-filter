@@ -41,7 +41,7 @@ public final class PhotoSelectionModel: ObservableObject {
 
 @MainActor
 public final class PresetIntensityModel: ObservableObject {
-    public static let quickPresetValues: [Double] = [0.25, 0.5, 0.75, 1]
+    public static let quickPresetValues: [Double] = [0, 0.25, 0.5, 0.75, 1]
     @Published public private(set) var intensity: Double
     private let defaults: UserDefaults?
     private let storageKey: String
@@ -70,6 +70,7 @@ public final class PresetIntensityModel: ObservableObject {
         return setIntensity(intensity + amount)
     }
 
+    public var resetButtonTitle: String { intensity == 1 ? "강도 초기화" : "강도 \(percentText) 초기화" }
     public var resetAccessibilityText: String { intensity == 1 ? "강도 초기화, 이미 100%예요" : "강도 초기화, 지금은 \(percentText)예요" }
     @discardableResult
     public func reset() -> Bool {
@@ -134,6 +135,7 @@ public final class FavoritePresetModel: ObservableObject {
     public func favoriteToggleAccessibilityText(for preset: FilterPreset) -> String { isFavorite(preset) ? "\(preset.displayName) 즐겨찾기 해제" : "\(preset.displayName) 즐겨찾기 추가" }
     public func favoriteToggleTitle(for preset: FilterPreset) -> String { isFavorite(preset) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기" }
 
+    public var clearAllButtonTitle: String { favorites.isEmpty ? "즐겨찾기 모두 지우기" : "즐겨찾기 \(favorites.count)개 모두 지우기" }
     public var clearAllAccessibilityText: String { favorites.isEmpty ? "즐겨찾기 모두 지우기, 지울 항목이 없어요" : "즐겨찾기 모두 지우기, \(favorites.count)개" }
     @discardableResult
     public func clearAll() -> Int {
@@ -152,7 +154,7 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(FilterPreset.allCases.filter { favorites.contains($0) }.map(\.rawValue), forKey: storageKey)
     }
 
-    public var favoritesOnlyButtonTitle: String { showsFavoritesOnly ? "✓ 즐겨찾기만 보기" : "즐겨찾기만 보기" }
+    public var favoritesOnlyButtonTitle: String { favorites.isEmpty ? "즐겨찾기만 보기" : (showsFavoritesOnly ? "✓ 즐겨찾기만 보기 \(favorites.count)개" : "즐겨찾기만 보기 \(favorites.count)개") }
     public var favoritesOnlyAccessibilityText: String {
         if showsFavoritesOnly && favorites.isEmpty { return "전체 필터 보기, 지금은 즐겨찾기가 없어요" }
         return showsFavoritesOnly ? "전체 필터 보기, 지금은 즐겨찾기만 보여요" : "즐겨찾기만 보기, 지금은 전체 필터를 보여요"
@@ -182,6 +184,10 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set("", forKey: storageKey + "-search-text")
         return true
     }
+    public var clearSearchButtonTitle: String {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return query.isEmpty ? "검색 지우기" : "'\(query)' 검색 지우기"
+    }
     public var searchAccessibilityText: String {
         searchText.isEmpty ? "필터 검색, 입력 없음" : "필터 검색, \(searchText)"
     }
@@ -201,6 +207,10 @@ public final class FavoritePresetModel: ObservableObject {
     public func randomPreset<G: RandomNumberGenerator>(excluding current: FilterPreset?, using generator: inout G) -> FilterPreset? {
         visiblePresets.filter { $0 != current }.randomElement(using: &generator)
     }
+    public func randomButtonTitle(excluding current: FilterPreset?) -> String {
+        let count = visiblePresets.filter { $0 != current }.count
+        return count == 0 ? "무작위 필터" : "무작위 필터 \(count)개 중"
+    }
     public func randomAccessibilityText(excluding current: FilterPreset?) -> String {
         let count = visiblePresets.filter { $0 != current }.count
         return count == 0 ? "무작위 필터, 고를 필터가 없어요" : "무작위 필터, \(count)개 중에서 골라요"
@@ -212,7 +222,7 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(sortsFavoritesFirst, forKey: sortStorageKey)
         return sortsFavoritesFirst
     }
-    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? "✓ 즐겨찾기 먼저" : "기본 순서" }
+    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? (favorites.isEmpty ? "✓ 즐겨찾기 먼저" : "✓ 즐겨찾기 \(favorites.count)개 먼저") : "기본 순서" }
     public var sortFavoritesFirstAccessibilityText: String { sortsFavoritesFirst ? "필터 정렬, 지금은 즐겨찾기가 먼저예요" : "필터 정렬, 지금은 기본 순서예요" }
     public var orderedPresets: [FilterPreset] {
         guard sortsFavoritesFirst else { return FilterPreset.allCases }
@@ -247,7 +257,7 @@ public final class RecentPresetModel: ObservableObject {
         recent = Array((defaults.stringArray(forKey: storageKey) ?? []).compactMap(FilterPreset.init(rawValue:)).filter { $0 != .original && seen.insert($0).inserted }.prefix(self.limit))
     }
 
-    public var visibilityButtonTitle: String { isVisible ? "최근 사용 숨기기" : "최근 사용 보이기" }
+    public var visibilityButtonTitle: String { recent.isEmpty ? (isVisible ? "최근 사용 숨기기" : "최근 사용 보이기") : (isVisible ? "최근 사용 \(recent.count)개 숨기기" : "최근 사용 \(recent.count)개 보이기") }
     @discardableResult
     public func toggleVisibility() -> Bool {
         isVisible.toggle()
@@ -273,6 +283,7 @@ public final class RecentPresetModel: ObservableObject {
     }
     public func limitAccessibilityText(for value: Int) -> String { limit == value ? "최근 사용 \(value)개까지, 지금 선택돼 있어요" : "최근 사용 \(value)개까지로 설정" }
     public func limitButtonTitle(for value: Int) -> String { limit == value ? "✓ \(value)개" : "\(value)개" }
+    public var clearButtonTitle: String { recent.isEmpty ? "최근 기록 지우기" : "최근 기록 \(recent.count)개 지우기" }
     public var clearAccessibilityText: String { recent.isEmpty ? "최근 기록 지우기, 지울 항목이 없어요" : "최근 기록 지우기, \(recent.count)개" }
     @discardableResult
     public func clear() -> Bool {
@@ -334,7 +345,7 @@ public struct PhotoFilterAppShell: View {
                                 .accessibilityLabel(presetIntensity.quickPresetAccessibilityText(for: value))
                                 .accessibilityHint("필터 강도를 바로 설정합니다")
                         }
-                        Button("강도 초기화") { presetIntensity.reset(); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }
+                        Button(presetIntensity.resetButtonTitle) { presetIntensity.reset(); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }
                             .accessibilityLabel(presetIntensity.resetAccessibilityText)
                             .accessibilityHint("필터 강도를 100%로 되돌립니다")
                     }
@@ -361,7 +372,7 @@ public struct PhotoFilterAppShell: View {
                                     .accessibilityAddTraits(recentPresets.limit == value ? .isSelected : [])
                                     .accessibilityHint("최근 사용 필터를 몇 개까지 보여 줄지 바꿉니다")
                             }
-                            Button("최근 기록 지우기") { recentPresets.clear() }
+                            Button(recentPresets.clearButtonTitle) { recentPresets.clear() }
                                 .accessibilityLabel(recentPresets.clearAccessibilityText)
                                 .accessibilityHint("최근 사용한 필터 기록을 지웁니다")
                         }
@@ -371,12 +382,12 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityLabel(favoritePresets.searchAccessibilityText)
                             .accessibilityHint("필터 이름으로 목록을 좁힙니다")
                         if !favoritePresets.searchText.isEmpty {
-                            Button("검색 지우기") { favoritePresets.clearSearch() }
+                            Button(favoritePresets.clearSearchButtonTitle) { favoritePresets.clearSearch() }
                                 .accessibilityHint("검색어를 지우고 전체 필터를 보여 줍니다")
                         }
                     }
                     HStack {
-                        Button("무작위 필터") {
+                        Button(favoritePresets.randomButtonTitle(excluding: editor.selectedPreset)) {
                             var generator = SystemRandomNumberGenerator()
                             if let preset = favoritePresets.randomPreset(excluding: editor.selectedPreset, using: &generator) {
                                 editor.applyPreset(preset, intensity: presetIntensity.intensity)
@@ -394,7 +405,7 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityLabel(favoritePresets.sortFavoritesFirstAccessibilityText)
                             .accessibilityHint("즐겨찾기 필터를 앞에 둘지 바꿉니다")
                         if !favoritePresets.favorites.isEmpty {
-                            Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
+                            Button(favoritePresets.clearAllButtonTitle) { favoritePresets.clearAll() }
                                 .accessibilityLabel(favoritePresets.clearAllAccessibilityText)
                                 .accessibilityHint("즐겨찾기한 필터를 모두 지웁니다")
                         }
