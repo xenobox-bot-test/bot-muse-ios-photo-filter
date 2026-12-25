@@ -101,6 +101,10 @@ public final class PhotoEditorModel: ObservableObject {
         cropRect == nil ? "크롭 없음" : "크롭 적용"
     }
 
+    public var cropAccessibilityText: String {
+        "크롭 상태, \(cropStatusText)"
+    }
+
     public var sideRatioText: String {
         let extent = edited.extent
         let shorter = min(extent.width, extent.height)
