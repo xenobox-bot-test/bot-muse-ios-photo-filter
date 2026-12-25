@@ -248,6 +248,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "대각선 둘레 비율 평균 \(String(format: "%.2f", average))"
     }
 
+    public var diagonalPerimeterRatioAverageAccessibilityText: String {
+        "사진 대각선 둘레 비율 평균, \(diagonalPerimeterRatioAverageText)"
+    }
+
     public var longSideRatioSumText: String {
         let extent = edited.extent
         let longSide = max(extent.width, extent.height)
@@ -2126,6 +2130,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.diagonalPerimeterRatioSumAccessibilityText)
                 .accessibilityHint("현재 사진의 대각선 둘레 비율 합을 알려 줍니다")
+            Text(model.diagonalPerimeterRatioAverageText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.diagonalPerimeterRatioAverageAccessibilityText)
+                .accessibilityHint("현재 사진의 대각선 둘레 비율 평균을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
