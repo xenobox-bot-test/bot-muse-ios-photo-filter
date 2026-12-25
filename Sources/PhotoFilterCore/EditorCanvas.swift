@@ -1524,6 +1524,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "반둘레 \(Int((extent.width + extent.height).rounded()))"
     }
 
+    public var halfPerimeterAccessibilityText: String {
+        "사진 반둘레, \(halfPerimeterText)"
+    }
+
     public var averageSideText: String {
         let extent = edited.extent
         return "평균 변 \(String(format: "%.1f", (extent.width + extent.height) / 2))"
@@ -1955,6 +1959,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.averageSideAccessibilityText)
                 .accessibilityHint("현재 사진의 평균 변을 알려 줍니다")
+            Text(model.halfPerimeterText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.halfPerimeterAccessibilityText)
+                .accessibilityHint("현재 사진의 반둘레를 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
