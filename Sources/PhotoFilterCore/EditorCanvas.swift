@@ -15,6 +15,7 @@ public final class PhotoEditorModel: ObservableObject {
         didSet { clearExport() }
     }
     @Published public private(set) var jpegQuality: Double = 0.9
+    @Published public private(set) var exportBaseName = "photo-filter"
     @Published public private(set) var exportedPhoto: ExportedPhoto?
     public var hasExportedPhoto: Bool { exportedPhoto != nil }
     public var hasExportError: Bool { exportErrorMessage != nil }
@@ -1678,6 +1679,13 @@ public final class PhotoEditorModel: ObservableObject {
         return jpegQuality
     }
 
+    @discardableResult
+    public func setExportBaseName(_ value: String) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        exportBaseName = trimmed.isEmpty ? "photo-filter" : String(trimmed.prefix(40))
+        return exportBaseName
+    }
+
     public var jpegQualityPercentText: String { "\(Int((jpegQuality * 100).rounded()))%" }
 
     public func export(format: ExportFormat) -> Data? {
@@ -1685,13 +1693,13 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
-    public func exportToFile(format: ExportFormat, directory: URL = FileManager.default.temporaryDirectory, baseName: String = "photo-filter") -> Bool {
+    public func exportToFile(format: ExportFormat, directory: URL = FileManager.default.temporaryDirectory, baseName: String? = nil) -> Bool {
         guard directory.isFileURL, let data = export(format: format) else {
             exportedPhoto = nil
             exportErrorMessage = "사진을 내보낼 수 없어요"
             return false
         }
-        let url = directory.appendingPathComponent(ExportFileName.make(baseName: baseName, uniqueID: UUID().uuidString, format: format))
+        let url = directory.appendingPathComponent(ExportFileName.make(baseName: baseName ?? exportBaseName, uniqueID: UUID().uuidString, format: format))
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try data.write(to: url, options: .atomic)
@@ -1830,6 +1838,7 @@ public struct PhotoEditorCanvas: View {
                 Button("크롭 해제") { model.clearCrop() }
                     .disabled(model.cropRect == nil)
             }
+            TextField("내보낼 파일 이름", text: Binding(get: { model.exportBaseName }, set: { model.setExportBaseName($0) }))
             HStack {
                 Text("JPEG 품질")
                 Slider(value: Binding(get: { model.jpegQuality }, set: { model.setJPEGQuality($0) }), in: 0.1...1)
