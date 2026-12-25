@@ -241,7 +241,8 @@ public struct PhotoFilterAppShell: View {
                     PhotoEditorCanvas(model: editor)
                     Text(editor.currentPresetText)
                         .font(.subheadline)
-                        .accessibilityLabel(editor.currentPresetText)
+                        .accessibilityLabel(editor.currentPresetAccessibilityText)
+                        .accessibilityHint("지금 적용된 필터를 알려줍니다")
                     HStack {
                         Text("필터 강도")
                         Slider(value: Binding(get: { presetIntensity.intensity }, set: { presetIntensity.setIntensity($0) }), in: 0...1)
