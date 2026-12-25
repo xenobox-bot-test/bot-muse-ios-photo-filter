@@ -319,22 +319,22 @@ public struct PhotoFilterAppShell: View {
                         .accessibilityHint("지금 적용된 필터를 알려줍니다")
                     HStack {
                         Text("필터 강도")
-                        Slider(value: Binding(get: { presetIntensity.intensity }, set: { presetIntensity.setIntensity($0) }), in: 0...1)
+                        Slider(value: Binding(get: { presetIntensity.intensity }, set: { presetIntensity.setIntensity($0); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }), in: 0...1)
                             .accessibilityLabel("필터 강도")
                             .accessibilityValue(presetIntensity.accessibilityValueText)
                             .accessibilityHint("선택한 필터가 적용되는 정도를 조절합니다")
                         Text(presetIntensity.percentText)
-                        Button("강도 낮추기") { presetIntensity.stepIntensity(by: -0.1) }
+                        Button("강도 낮추기") { presetIntensity.stepIntensity(by: -0.1); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }
                             .accessibilityHint("필터 강도를 10% 낮춥니다")
-                        Button("강도 높이기") { presetIntensity.stepIntensity(by: 0.1) }
+                        Button("강도 높이기") { presetIntensity.stepIntensity(by: 0.1); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }
                             .accessibilityHint("필터 강도를 10% 높입니다")
                         ForEach(PresetIntensityModel.quickPresetValues, id: \.self) { value in
-                            Button(presetIntensity.quickPresetButtonTitle(for: value)) { presetIntensity.setIntensity(value) }
+                            Button(presetIntensity.quickPresetButtonTitle(for: value)) { presetIntensity.setIntensity(value); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }
                                 .accessibilityAddTraits(presetIntensity.isQuickPresetSelected(value) ? [.isSelected] : [])
                                 .accessibilityLabel(presetIntensity.quickPresetAccessibilityText(for: value))
                                 .accessibilityHint("필터 강도를 바로 설정합니다")
                         }
-                        Button("강도 초기화") { presetIntensity.reset() }
+                        Button("강도 초기화") { presetIntensity.reset(); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }
                             .accessibilityLabel(presetIntensity.resetAccessibilityText)
                             .accessibilityHint("필터 강도를 100%로 되돌립니다")
                     }
