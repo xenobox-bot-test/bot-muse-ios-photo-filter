@@ -57,6 +57,10 @@ public final class PhotoEditorModel: ObservableObject {
         "\(Int((comparisonFraction * 100).rounded()))%"
     }
 
+    public var comparisonAccessibilityText: String {
+        "원본 비교, \(comparisonPercentText)"
+    }
+
     public var rotationDegreeText: String {
         "\(quarterTurns * 90)°"
     }
@@ -1839,6 +1843,8 @@ public struct PhotoEditorCanvas: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(width: 44, alignment: .trailing)
+                    .accessibilityLabel(model.comparisonAccessibilityText)
+                    .accessibilityHint("원본이 보이는 비율을 알려 줍니다")
             }
             HStack {
                 Button("원본 보기") { model.showOriginal() }
