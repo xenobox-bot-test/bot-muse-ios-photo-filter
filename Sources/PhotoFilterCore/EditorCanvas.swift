@@ -2031,6 +2031,13 @@ public final class PhotoEditorModel: ObservableObject {
         lastExportFormatName == formatName ? "✓ \(formatName) 내보내기" : "\(formatName) 내보내기"
     }
 
+    public var suggestedCustomPresetName: String {
+        if let preset = selectedPreset, preset != .original {
+            return lastAppliedIntensity < 1 ? "\(preset.displayName) \(Int((lastAppliedIntensity * 100).rounded()))%" : preset.displayName
+        }
+        return "내 필터"
+    }
+
     public var suggestedExportBaseName: String {
         if let preset = selectedPreset, preset != .original {
             return "photo-\(preset.rawValue)"
