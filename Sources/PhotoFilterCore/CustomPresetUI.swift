@@ -14,6 +14,7 @@ public final class CustomPresetModel: ObservableObject {
         editor.settings == preset.settings ? "✓ \(preset.name)" : preset.name
     }
     public func deleteButtonTitle(for preset: CustomPreset) -> String { "삭제 \(preset.name)" }
+    public var presetLimitText: String { "최대 프리셋 \(maxPresetCount)개" }
     public var remainingPresetText: String { "남은 프리셋 \(remainingPresetCount)개" }
     public var presetCountText: String { "프리셋 \(presetCount)개" }
     public func saveButtonTitle(name: String) -> String {
