@@ -1723,6 +1723,10 @@ public final class PhotoEditorModel: ObservableObject {
 
     public var jpegQualityPercentText: String { "\(Int((jpegQuality * 100).rounded()))%" }
 
+    public var jpegQualityAccessibilityText: String {
+        "JPEG 품질, \(jpegQualityPercentText)"
+    }
+
     public func export(format: ExportFormat) -> Data? {
         exporter.export(original, state: currentState, format: format)
     }
@@ -1910,6 +1914,8 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel("JPEG 품질")
                     .accessibilityValue(model.jpegQualityPercentText)
                 Text(model.jpegQualityPercentText)
+                    .accessibilityLabel(model.jpegQualityAccessibilityText)
+                    .accessibilityHint("JPEG로 내보낼 때 쓰는 품질 비율을 알려 줍니다")
             }
             HStack {
                 Button("PNG 내보내기") { model.exportToFile(format: .png) }
