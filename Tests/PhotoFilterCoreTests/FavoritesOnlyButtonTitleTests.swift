@@ -11,9 +11,9 @@ final class FavoritesOnlyButtonTitleTests: XCTestCase {
         XCTAssertEqual(model.favoritesOnlyButtonTitle, "즐겨찾기만 보기")
         model.toggle(.vivid)
         XCTAssertTrue(model.toggleFavoritesOnly())
-        XCTAssertEqual(model.favoritesOnlyButtonTitle, "✓ 즐겨찾기만 보기")
+        XCTAssertEqual(model.favoritesOnlyButtonTitle, "✓ 즐겨찾기만 보기 1개")
         XCTAssertFalse(model.toggleFavoritesOnly())
-        XCTAssertEqual(model.favoritesOnlyButtonTitle, "즐겨찾기만 보기")
+        XCTAssertEqual(model.favoritesOnlyButtonTitle, "즐겨찾기만 보기 1개")
         defaults.removePersistentDomain(forName: suite)
     }
 }

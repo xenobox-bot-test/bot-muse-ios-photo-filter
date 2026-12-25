@@ -152,7 +152,7 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(FilterPreset.allCases.filter { favorites.contains($0) }.map(\.rawValue), forKey: storageKey)
     }
 
-    public var favoritesOnlyButtonTitle: String { showsFavoritesOnly ? "✓ 즐겨찾기만 보기" : "즐겨찾기만 보기" }
+    public var favoritesOnlyButtonTitle: String { favorites.isEmpty ? "즐겨찾기만 보기" : (showsFavoritesOnly ? "✓ 즐겨찾기만 보기 \(favorites.count)개" : "즐겨찾기만 보기 \(favorites.count)개") }
     public var favoritesOnlyAccessibilityText: String {
         if showsFavoritesOnly && favorites.isEmpty { return "전체 필터 보기, 지금은 즐겨찾기가 없어요" }
         return showsFavoritesOnly ? "전체 필터 보기, 지금은 즐겨찾기만 보여요" : "즐겨찾기만 보기, 지금은 전체 필터를 보여요"
