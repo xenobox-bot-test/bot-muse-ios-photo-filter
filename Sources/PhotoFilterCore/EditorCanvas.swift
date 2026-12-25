@@ -134,7 +134,8 @@ public final class PhotoEditorModel: ObservableObject {
 
     public var squareCropButtonTitle: String {
         let side = Int(min(original.extent.width, original.extent.height).rounded())
-        return "정사각 크롭 \(side)×\(side)"
+        let selected = cropRect.map { abs($0.width - $0.height) < 0.5 && Int($0.width.rounded()) == side } ?? false
+        return selected ? "✓ 정사각 크롭 \(side)×\(side)" : "정사각 크롭 \(side)×\(side)"
     }
     public var clearCropButtonTitle: String {
         guard let cropRect else { return "크롭 해제" }
