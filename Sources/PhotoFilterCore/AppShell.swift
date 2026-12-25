@@ -261,6 +261,7 @@ public struct PhotoFilterAppShell: View {
                     if !recentPresets.recent.isEmpty {
                         HStack {
                             Text("최근 사용")
+                                .accessibilityLabel("최근 사용한 필터")
                             ForEach(recentPresets.recent, id: \.self) { preset in
                                 Button(preset.displayName) {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
