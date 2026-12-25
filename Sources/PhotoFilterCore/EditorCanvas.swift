@@ -2530,7 +2530,6 @@ public struct PhotoEditorCanvas: View {
                         Label("공유", systemImage: "square.and.arrow.up")
                     }
                     .accessibilityLabel(model.exportedShareAccessibilityText)
-                    .accessibilityLabel(model.exportedShareAccessibilityText)
                     .accessibilityHint("내보낸 사진 파일을 공유합니다")
                 }
             }
@@ -2538,6 +2537,7 @@ public struct PhotoEditorCanvas: View {
                 Text("\(exportedPhoto.formatName) · \(exportedPhoto.byteCount) bytes")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .accessibilityLabel("내보낸 사진, \(exportedPhoto.formatName), \(exportedPhoto.byteCount) bytes")
             }
             if let exportErrorMessage = model.exportErrorMessage {
                 ErrorMessageView(message: exportErrorMessage)
