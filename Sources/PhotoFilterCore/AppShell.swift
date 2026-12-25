@@ -150,6 +150,10 @@ public final class FavoritePresetModel: ObservableObject {
     public func randomPreset<G: RandomNumberGenerator>(excluding current: FilterPreset?, using generator: inout G) -> FilterPreset? {
         visiblePresets.filter { $0 != current }.randomElement(using: &generator)
     }
+    public func randomAccessibilityText(excluding current: FilterPreset?) -> String {
+        let count = visiblePresets.filter { $0 != current }.count
+        return count == 0 ? "무작위 필터, 고를 필터가 없어요" : "무작위 필터, \(count)개 중에서 골라요"
+    }
 
     public var orderedPresets: [FilterPreset] {
         FilterPreset.allCases.filter { favorites.contains($0) } + FilterPreset.allCases.filter { !favorites.contains($0) }
@@ -257,6 +261,8 @@ public struct PhotoFilterAppShell: View {
                                 recentPresets.record(preset)
                             }
                         }
+                        .accessibilityLabel(favoritePresets.randomAccessibilityText(excluding: editor.currentPreset))
+                        .accessibilityHint("지금 보이는 필터 중에서 하나를 골라 적용합니다")
                         Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
                         if !favoritePresets.favorites.isEmpty {
                             Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
