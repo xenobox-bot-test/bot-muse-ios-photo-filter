@@ -192,6 +192,7 @@ public struct PhotoLibraryManagerView: View {
             if let errorMessage = model.errorMessage {
                 ErrorMessageView(message: errorMessage)
             }
+            Text(model.photoErrorText)
             Text(model.photoFullSummaryText)
             PhotoLibraryView(library: model.library)
         }
