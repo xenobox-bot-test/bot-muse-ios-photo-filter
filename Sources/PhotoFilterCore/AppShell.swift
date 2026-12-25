@@ -112,6 +112,7 @@ public final class FavoritePresetModel: ObservableObject {
 
     @Published public private(set) var showsFavoritesOnly = false
 
+    public var favoritesOnlyAccessibilityText: String { showsFavoritesOnly ? "전체 필터 보기, 지금은 즐겨찾기만 보여요" : "즐겨찾기만 보기, 지금은 전체 필터를 보여요" }
     @discardableResult
     public func toggleFavoritesOnly() -> Bool {
         showsFavoritesOnly.toggle()
@@ -274,6 +275,8 @@ public struct PhotoFilterAppShell: View {
                         .accessibilityLabel(favoritePresets.randomAccessibilityText(excluding: editor.currentPreset))
                         .accessibilityHint("지금 보이는 필터 중에서 하나를 골라 적용합니다")
                         Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
+                            .accessibilityLabel(favoritePresets.favoritesOnlyAccessibilityText)
+                            .accessibilityHint("필터 목록 범위를 바꿉니다")
                         if !favoritePresets.favorites.isEmpty {
                             Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
                                 .accessibilityLabel(favoritePresets.clearAllAccessibilityText)
