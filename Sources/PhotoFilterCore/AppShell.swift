@@ -154,6 +154,7 @@ public final class FavoritePresetModel: ObservableObject {
         searchText.isEmpty ? "필터 검색, 입력 없음" : "필터 검색, \(searchText)"
     }
 
+    public var resultCountText: String { "필터 \(visiblePresets.count)개" }
     public var emptySearchMessage: String {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && visiblePresets.isEmpty ? "검색 결과가 없어요" : ""
     }
@@ -311,6 +312,9 @@ public struct PhotoFilterAppShell: View {
                                 .accessibilityHint("즐겨찾기한 필터를 모두 지웁니다")
                         }
                     }
+                    Text(favoritePresets.resultCountText)
+                        .font(.caption)
+                        .accessibilityLabel("보이는 \(favoritePresets.resultCountText)")
                     if !favoritePresets.emptySearchMessage.isEmpty {
                         Text(favoritePresets.emptySearchMessage)
                     }
