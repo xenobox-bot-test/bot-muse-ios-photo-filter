@@ -41,6 +41,7 @@ public final class PhotoSelectionModel: ObservableObject {
 
 @MainActor
 public final class PresetIntensityModel: ObservableObject {
+    public static let quickPresetValues: [Double] = [0.25, 0.5, 0.75, 1]
     @Published public private(set) var intensity: Double
 
     public init(intensity: Double = 1) {
@@ -261,7 +262,7 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityHint("필터 강도를 10% 낮춥니다")
                         Button("강도 높이기") { presetIntensity.stepIntensity(by: 0.1) }
                             .accessibilityHint("필터 강도를 10% 높입니다")
-                        ForEach([0.25, 0.5, 0.75], id: \.self) { value in
+                        ForEach(PresetIntensityModel.quickPresetValues, id: \.self) { value in
                             Button("\(Int(value * 100))%") { presetIntensity.setIntensity(value) }
                                 .accessibilityLabel(presetIntensity.quickPresetAccessibilityText(for: value))
                                 .accessibilityHint("필터 강도를 바로 설정합니다")
