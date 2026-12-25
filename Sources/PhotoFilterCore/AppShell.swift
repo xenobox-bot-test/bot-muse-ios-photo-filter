@@ -41,6 +41,7 @@ public final class PhotoSelectionModel: ObservableObject {
 
 @MainActor
 public final class PresetIntensityModel: ObservableObject {
+    public static let quickPresetValues: [Double] = [0.25, 0.5, 0.75, 1]
     @Published public private(set) var intensity: Double
 
     public init(intensity: Double = 1) {
@@ -80,14 +81,17 @@ public final class PresetIntensityModel: ObservableObject {
 @MainActor
 public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var favorites: Set<FilterPreset> = []
+    @Published public private(set) var sortsFavoritesFirst: Bool
     private let defaults: UserDefaults
     private let storageKey: String
+    private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
 
     public init(defaults: UserDefaults = .standard, storageKey: String = "favorite-presets") {
         self.defaults = defaults
         self.storageKey = storageKey
         let rawValues = defaults.stringArray(forKey: storageKey) ?? []
         favorites = Set(rawValues.compactMap(FilterPreset.init(rawValue:)))
+        sortsFavoritesFirst = defaults.object(forKey: storageKey + "-sorts-favorites-first") as? Bool ?? true
     }
 
     @discardableResult
@@ -106,6 +110,7 @@ public final class FavoritePresetModel: ObservableObject {
     public func accessibilityText(for preset: FilterPreset) -> String { isFavorite(preset) ? "즐겨찾기 필터 \(preset.displayName)" : "필터 \(preset.displayName)" }
     public func accessibilityText(for preset: FilterPreset, isCurrent: Bool) -> String { isCurrent ? "\(accessibilityText(for: preset)), 지금 선택돼 있어요" : accessibilityText(for: preset) }
     public func favoriteToggleAccessibilityText(for preset: FilterPreset) -> String { isFavorite(preset) ? "\(preset.displayName) 즐겨찾기 해제" : "\(preset.displayName) 즐겨찾기 추가" }
+    public func favoriteToggleTitle(for preset: FilterPreset) -> String { isFavorite(preset) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기" }
 
     public var clearAllAccessibilityText: String { favorites.isEmpty ? "즐겨찾기 모두 지우기, 지울 항목이 없어요" : "즐겨찾기 모두 지우기, \(favorites.count)개" }
     @discardableResult
@@ -175,8 +180,17 @@ public final class FavoritePresetModel: ObservableObject {
         return count == 0 ? "무작위 필터, 고를 필터가 없어요" : "무작위 필터, \(count)개 중에서 골라요"
     }
 
+    @discardableResult
+    public func toggleSortsFavoritesFirst() -> Bool {
+        sortsFavoritesFirst.toggle()
+        defaults.set(sortsFavoritesFirst, forKey: sortStorageKey)
+        return sortsFavoritesFirst
+    }
+    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? "즐겨찾기 먼저" : "기본 순서" }
+    public var sortFavoritesFirstAccessibilityText: String { sortsFavoritesFirst ? "필터 정렬, 지금은 즐겨찾기가 먼저예요" : "필터 정렬, 지금은 기본 순서예요" }
     public var orderedPresets: [FilterPreset] {
-        FilterPreset.allCases.filter { favorites.contains($0) } + FilterPreset.allCases.filter { !favorites.contains($0) }
+        guard sortsFavoritesFirst else { return FilterPreset.allCases }
+        return FilterPreset.allCases.filter { favorites.contains($0) } + FilterPreset.allCases.filter { !favorites.contains($0) }
     }
 }
 
@@ -261,7 +275,7 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityHint("필터 강도를 10% 낮춥니다")
                         Button("강도 높이기") { presetIntensity.stepIntensity(by: 0.1) }
                             .accessibilityHint("필터 강도를 10% 높입니다")
-                        ForEach([0.25, 0.5, 0.75], id: \.self) { value in
+                        ForEach(PresetIntensityModel.quickPresetValues, id: \.self) { value in
                             Button("\(Int(value * 100))%") { presetIntensity.setIntensity(value) }
                                 .accessibilityLabel(presetIntensity.quickPresetAccessibilityText(for: value))
                                 .accessibilityHint("필터 강도를 바로 설정합니다")
@@ -310,6 +324,9 @@ public struct PhotoFilterAppShell: View {
                         Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
                             .accessibilityLabel(favoritePresets.favoritesOnlyAccessibilityText)
                             .accessibilityHint("필터 목록 범위를 바꿉니다")
+                        Button(favoritePresets.sortFavoritesFirstTitle) { favoritePresets.toggleSortsFavoritesFirst() }
+                            .accessibilityLabel(favoritePresets.sortFavoritesFirstAccessibilityText)
+                            .accessibilityHint("즐겨찾기 필터를 앞에 둘지 바꿉니다")
                         if !favoritePresets.favorites.isEmpty {
                             Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
                                 .accessibilityLabel(favoritePresets.clearAllAccessibilityText)
@@ -343,7 +360,7 @@ public struct PhotoFilterAppShell: View {
                                 .accessibilityLabel(favoritePresets.accessibilityText(for: preset, isCurrent: editor.currentPreset == preset))
                                 .accessibilityAddTraits(editor.currentPreset == preset ? .isSelected : [])
                                 .accessibilityHint("필터를 사진에 적용합니다")
-                                Button(favoritePresets.isFavorite(preset) ? "즐겨찾기 해제" : "즐겨찾기") {
+                                Button(favoritePresets.favoriteToggleTitle(for: preset)) {
                                     favoritePresets.toggle(preset)
                                 }
                                 .accessibilityLabel(favoritePresets.favoriteToggleAccessibilityText(for: preset))
