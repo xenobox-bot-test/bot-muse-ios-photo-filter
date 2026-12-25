@@ -59,6 +59,7 @@ public final class PresetIntensityModel: ObservableObject {
         return true
     }
 
+    public var accessibilityValueText: String { "강도 \(percentText)" }
     public var percentText: String { "\(Int((intensity * 100).rounded()))%" }
 
     private static func clamped(_ value: Double) -> Double {
@@ -220,6 +221,8 @@ public struct PhotoFilterAppShell: View {
                         Text("필터 강도")
                         Slider(value: Binding(get: { presetIntensity.intensity }, set: { presetIntensity.setIntensity($0) }), in: 0...1)
                             .accessibilityLabel("필터 강도")
+                            .accessibilityValue(presetIntensity.accessibilityValueText)
+                            .accessibilityHint("선택한 필터가 적용되는 정도를 조절합니다")
                             .accessibilityValue(presetIntensity.percentText)
                         Text(presetIntensity.percentText)
                         Button("강도 초기화") { presetIntensity.reset() }
