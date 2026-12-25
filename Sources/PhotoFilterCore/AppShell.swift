@@ -81,14 +81,17 @@ public final class PresetIntensityModel: ObservableObject {
 @MainActor
 public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var favorites: Set<FilterPreset> = []
+    @Published public private(set) var sortsFavoritesFirst: Bool
     private let defaults: UserDefaults
     private let storageKey: String
+    private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
 
     public init(defaults: UserDefaults = .standard, storageKey: String = "favorite-presets") {
         self.defaults = defaults
         self.storageKey = storageKey
         let rawValues = defaults.stringArray(forKey: storageKey) ?? []
         favorites = Set(rawValues.compactMap(FilterPreset.init(rawValue:)))
+        sortsFavoritesFirst = defaults.object(forKey: storageKey + "-sorts-favorites-first") as? Bool ?? true
     }
 
     @discardableResult
@@ -177,8 +180,17 @@ public final class FavoritePresetModel: ObservableObject {
         return count == 0 ? "무작위 필터, 고를 필터가 없어요" : "무작위 필터, \(count)개 중에서 골라요"
     }
 
+    @discardableResult
+    public func toggleSortsFavoritesFirst() -> Bool {
+        sortsFavoritesFirst.toggle()
+        defaults.set(sortsFavoritesFirst, forKey: sortStorageKey)
+        return sortsFavoritesFirst
+    }
+    public var sortFavoritesFirstTitle: String { sortsFavoritesFirst ? "즐겨찾기 먼저" : "기본 순서" }
+    public var sortFavoritesFirstAccessibilityText: String { sortsFavoritesFirst ? "필터 정렬, 지금은 즐겨찾기가 먼저예요" : "필터 정렬, 지금은 기본 순서예요" }
     public var orderedPresets: [FilterPreset] {
-        FilterPreset.allCases.filter { favorites.contains($0) } + FilterPreset.allCases.filter { !favorites.contains($0) }
+        guard sortsFavoritesFirst else { return FilterPreset.allCases }
+        return FilterPreset.allCases.filter { favorites.contains($0) } + FilterPreset.allCases.filter { !favorites.contains($0) }
     }
 }
 
@@ -312,6 +324,9 @@ public struct PhotoFilterAppShell: View {
                         Button(favoritePresets.showsFavoritesOnly ? "전체 필터 보기" : "즐겨찾기만 보기") { favoritePresets.toggleFavoritesOnly() }
                             .accessibilityLabel(favoritePresets.favoritesOnlyAccessibilityText)
                             .accessibilityHint("필터 목록 범위를 바꿉니다")
+                        Button(favoritePresets.sortFavoritesFirstTitle) { favoritePresets.toggleSortsFavoritesFirst() }
+                            .accessibilityLabel(favoritePresets.sortFavoritesFirstAccessibilityText)
+                            .accessibilityHint("즐겨찾기 필터를 앞에 둘지 바꿉니다")
                         if !favoritePresets.favorites.isEmpty {
                             Button("즐겨찾기 모두 지우기") { favoritePresets.clearAll() }
                                 .accessibilityLabel(favoritePresets.clearAllAccessibilityText)
