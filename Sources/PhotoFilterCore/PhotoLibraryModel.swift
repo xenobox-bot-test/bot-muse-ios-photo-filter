@@ -29,9 +29,11 @@ public final class PhotoLibraryModel: ObservableObject {
     public var photoCount: Int { library.photos.count }
     public var remainingPhotoCount: Int { max(0, maxPhotoCount - library.photos.count) }
     public var hasError: Bool { errorMessage != nil }
-    public func addButtonTitle(title: String) -> String {
+    public func addButtonTitle(title: String, album: String = "") -> String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "사진 정보 추가" : "사진 정보 추가 \(trimmed)"
+        let cleanAlbum = album.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return "사진 정보 추가" }
+        return cleanAlbum.isEmpty ? "사진 정보 추가 \(trimmed)" : "사진 정보 추가 \(trimmed) \(cleanAlbum)"
     }
 
     public init(store: PhotoLibraryStore, maxPhotoCount: Int = 1000) {
@@ -175,7 +177,7 @@ public struct PhotoLibraryManagerView: View {
             TextField("사진 제목", text: $title)
             TextField("앨범", text: $album)
             TextField("태그, 쉼표로 구분", text: $tags)
-            Button(model.addButtonTitle(title: title)) {
+            Button(model.addButtonTitle(title: title, album: album)) {
                 if model.add(title: title, album: album, tagsText: tags) {
                     title = ""
                     tags = ""
