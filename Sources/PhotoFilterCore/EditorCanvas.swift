@@ -2451,7 +2451,11 @@ public struct PhotoEditorCanvas: View {
                 Button("다시 실행") { model.redo() }
                     .disabled(!model.canRedo)
                 Button("오른쪽 회전") { model.rotate() }
+                    .accessibilityLabel("오른쪽 회전, 지금 \(model.rotationAccessibilityText)")
+                    .accessibilityHint("사진을 시계 방향으로 90도 돌립니다")
                 Button("왼쪽 회전") { model.rotate(by: -1) }
+                    .accessibilityLabel("왼쪽 회전, 지금 \(model.rotationAccessibilityText)")
+                    .accessibilityHint("사진을 반시계 방향으로 90도 돌립니다")
                 Button("실행 취소") { model.undo() }
                 Button("다시 실행") { model.redo() }
                 Button("슬라이더 초기화") { model.resetSettings() }
