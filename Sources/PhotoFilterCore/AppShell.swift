@@ -203,6 +203,10 @@ public final class FavoritePresetModel: ObservableObject {
     public func randomPreset<G: RandomNumberGenerator>(excluding current: FilterPreset?, using generator: inout G) -> FilterPreset? {
         visiblePresets.filter { $0 != current }.randomElement(using: &generator)
     }
+    public func randomButtonTitle(excluding current: FilterPreset?) -> String {
+        let count = visiblePresets.filter { $0 != current }.count
+        return count == 0 ? "무작위 필터" : "무작위 필터 \(count)개 중"
+    }
     public func randomAccessibilityText(excluding current: FilterPreset?) -> String {
         let count = visiblePresets.filter { $0 != current }.count
         return count == 0 ? "무작위 필터, 고를 필터가 없어요" : "무작위 필터, \(count)개 중에서 골라요"
@@ -379,7 +383,7 @@ public struct PhotoFilterAppShell: View {
                         }
                     }
                     HStack {
-                        Button("무작위 필터") {
+                        Button(favoritePresets.randomButtonTitle(excluding: editor.selectedPreset)) {
                             var generator = SystemRandomNumberGenerator()
                             if let preset = favoritePresets.randomPreset(excluding: editor.selectedPreset, using: &generator) {
                                 editor.applyPreset(preset, intensity: presetIntensity.intensity)
