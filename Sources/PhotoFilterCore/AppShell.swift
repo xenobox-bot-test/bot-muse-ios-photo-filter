@@ -43,14 +43,24 @@ public final class PhotoSelectionModel: ObservableObject {
 public final class PresetIntensityModel: ObservableObject {
     public static let quickPresetValues: [Double] = [0.25, 0.5, 0.75, 1]
     @Published public private(set) var intensity: Double
+    private let defaults: UserDefaults?
+    private let storageKey: String
 
-    public init(intensity: Double = 1) {
-        self.intensity = Self.clamped(intensity)
+    public init(intensity: Double? = nil, defaults: UserDefaults? = nil, storageKey: String = "preset-intensity") {
+        self.defaults = defaults
+        self.storageKey = storageKey
+        let stored = defaults?.object(forKey: storageKey) as? Double
+        self.intensity = Self.clamped(intensity ?? stored ?? 1)
+    }
+
+    private func save() {
+        defaults?.set(intensity, forKey: storageKey)
     }
 
     @discardableResult
     public func setIntensity(_ value: Double) -> Double {
         intensity = Self.clamped(value)
+        save()
         return intensity
     }
 
@@ -65,6 +75,7 @@ public final class PresetIntensityModel: ObservableObject {
     public func reset() -> Bool {
         guard intensity != 1 else { return false }
         intensity = 1
+        save()
         return true
     }
 
@@ -252,7 +263,7 @@ public struct PhotoFilterAppShell: View {
     @StateObject private var customPresets = CustomPresetModel.applicationSupport()
     @StateObject private var photoLibrary = PhotoLibraryModel.applicationSupport()
     @State private var pickerItem: PhotosPickerItem?
-    @StateObject private var presetIntensity = PresetIntensityModel()
+    @StateObject private var presetIntensity = PresetIntensityModel(defaults: .standard)
     @StateObject private var favoritePresets = FavoritePresetModel()
     @StateObject private var recentPresets = RecentPresetModel()
     public let library: PhotoLibrary
