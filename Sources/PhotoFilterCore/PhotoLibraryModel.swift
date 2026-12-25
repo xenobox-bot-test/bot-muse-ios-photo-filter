@@ -196,6 +196,7 @@ public struct PhotoLibraryManagerView: View {
             Text(model.remainingPhotoText)
             Text(model.photoLimitText)
             Text(model.photoErrorText)
+            Text(model.photoSummaryText)
             Text(model.photoFullSummaryText)
             PhotoLibraryView(library: model.library)
         }
