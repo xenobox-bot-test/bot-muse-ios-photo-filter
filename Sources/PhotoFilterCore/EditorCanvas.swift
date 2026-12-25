@@ -77,6 +77,7 @@ public final class PhotoEditorModel: ObservableObject {
         "\(Int((comparisonFraction * 100).rounded()))%"
     }
 
+    public var fullResetButtonTitle: String { hasEdits ? "초기화 \(currentPresetText)" : "초기화" }
     public var settingsResetButtonTitle: String { settings.isIdentity ? "슬라이더 초기화" : "슬라이더 초기화 \(settingsSummaryText)" }
     public var comparisonToggleButtonTitle: String { "비교 전환 \(comparisonPercentText)" }
     public var comparisonAccessibilityText: String {
@@ -2606,7 +2607,7 @@ public struct PhotoEditorCanvas: View {
                         .accessibilityLabel(model.exportErrorClearAccessibilityText)
                         .accessibilityHint("화면에 보이는 내보내기 오류 안내를 지웁니다")
                 }
-                Button("초기화") { model.reset() }
+                Button(model.fullResetButtonTitle) { model.reset() }
                     .accessibilityLabel(model.resetAccessibilityText)
                     .accessibilityHint("설정과 비교와 회전과 크롭을 기본 상태로 되돌립니다")
             }
