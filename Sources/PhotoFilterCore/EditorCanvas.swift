@@ -19,6 +19,9 @@ public final class PhotoEditorModel: ObservableObject {
     @Published public private(set) var exportedPhoto: ExportedPhoto?
     public var hasExportedPhoto: Bool { exportedPhoto != nil }
     public var hasExportError: Bool { exportErrorMessage != nil }
+    public var exportErrorClearAccessibilityText: String {
+        exportErrorMessage.map { "내보내기 오류 지우기, \($0)" } ?? "내보내기 오류 지우기, 오류 없음"
+    }
     @Published public private(set) var exportErrorMessage: String?
     public let original: CIImage
     private var history: EditHistory
@@ -2481,6 +2484,8 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
                     Button("내보내기 오류 지우기") { model.clearExportError() }
+                        .accessibilityLabel(model.exportErrorClearAccessibilityText)
+                        .accessibilityHint("화면에 보이는 내보내기 오류 안내를 지웁니다")
                 }
                 Button("초기화") { model.reset() }
                     .accessibilityLabel(model.resetAccessibilityText)
@@ -2524,6 +2529,8 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
                     Button("내보내기 오류 지우기") { model.clearExportError() }
+                        .accessibilityLabel(model.exportErrorClearAccessibilityText)
+                        .accessibilityHint("화면에 보이는 내보내기 오류 안내를 지웁니다")
                 }
                 if let exportedPhoto = model.exportedPhoto {
                     ShareLink(item: exportedPhoto.url) {
