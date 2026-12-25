@@ -93,6 +93,10 @@ public final class PhotoEditorModel: ObservableObject {
         return formatted == "-0.0" ? "0.0" : formatted
     }
 
+    public var settingsResetAccessibilityText: String {
+        settings.isIdentity ? "슬라이더 초기화, 이미 기본값이에요" : "슬라이더 초기화, 지금은 \(settingsSummaryText)"
+    }
+
     public var settingsSummaryAccessibilityText: String {
         AccessibilityText.bounded("편집 설정, \(settingsSummaryText)")
     }
@@ -2447,6 +2451,8 @@ public struct PhotoEditorCanvas: View {
                 Button("실행 취소") { model.undo() }
                 Button("다시 실행") { model.redo() }
                 Button("슬라이더 초기화") { model.resetSettings() }
+                    .accessibilityLabel(model.settingsResetAccessibilityText)
+                    .accessibilityHint("노출과 대비와 채도를 기본값으로 되돌립니다")
                 Button("PNG 내보내기") { model.exportToFile(format: .png) }
                 Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
                 if model.hasExportError {
