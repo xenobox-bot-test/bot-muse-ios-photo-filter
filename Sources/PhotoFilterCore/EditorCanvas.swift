@@ -2020,6 +2020,12 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
+    public func stepExposure(by amount: Double) -> Double {
+        guard amount.isFinite else { return settings.exposure }
+        return updateSettings { $0.exposure += amount }.exposure
+    }
+
+    @discardableResult
     public func resetSettings() -> Bool {
         applySettings(.identity)
     }
@@ -2394,6 +2400,12 @@ public struct PhotoEditorCanvas: View {
                 .accessibilityHint("현재 편집 설정 요약을 공유합니다")
             }
             sliderRow("노출", value: Binding(get: { model.settings.exposure }, set: { value in model.updateSettings { $0.exposure = value } }), range: -2...2)
+            HStack {
+                Button("노출 낮추기") { model.stepExposure(by: -0.1) }
+                    .accessibilityHint("노출을 0.1 낮춥니다")
+                Button("노출 높이기") { model.stepExposure(by: 0.1) }
+                    .accessibilityHint("노출을 0.1 높입니다")
+            }
             sliderRow("대비", value: Binding(get: { model.settings.contrast }, set: { value in model.updateSettings { $0.contrast = value } }), range: 0.5...1.5)
             sliderRow("채도", value: Binding(get: { model.settings.saturation }, set: { value in model.updateSettings { $0.saturation = value } }), range: 0...2)
             Text(model.historyStatusText)
