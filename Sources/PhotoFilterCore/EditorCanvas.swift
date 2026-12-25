@@ -2530,6 +2530,7 @@ public struct PhotoEditorCanvas: View {
                         Label("공유", systemImage: "square.and.arrow.up")
                     }
                     .accessibilityLabel(model.exportedShareAccessibilityText)
+                    .accessibilityLabel(model.exportedShareAccessibilityText)
                     .accessibilityHint("내보낸 사진 파일을 공유합니다")
                 }
             }
