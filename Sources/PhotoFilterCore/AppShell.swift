@@ -288,10 +288,6 @@ public final class RecentPresetModel: ObservableObject {
     public func limitAccessibilityText(for value: Int) -> String { limit == value ? "최근 사용 \(value)개까지, 지금 선택돼 있어요" : "최근 사용 \(value)개까지로 설정" }
     public func limitButtonTitle(for value: Int) -> String { limit == value ? "✓ \(value)개" : "\(value)개" }
     public var clearButtonTitle: String { recent.isEmpty ? "최근 기록 지우기" : "최근 기록 \(recent.count)개 지우기" }
-    public var clearButtonTitle: String {
-        guard let editor, editor.hasEdits else { return "사진 지우기" }
-        return "사진 지우기 \(editor.currentPresetText)"
-    }
     public var clearAccessibilityText: String { recent.isEmpty ? "최근 기록 지우기, 지울 항목이 없어요" : "최근 기록 지우기, \(recent.count)개" }
     @discardableResult
     public func clear() -> Bool {
