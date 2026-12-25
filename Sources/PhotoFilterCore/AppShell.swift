@@ -205,6 +205,7 @@ public final class FavoritePresetModel: ObservableObject {
         let index = all.firstIndex(of: selectedCategory) ?? 0
         return setCategory(all[(index + 1) % all.count])
     }
+    public var categorySummaryText: String { selectedCategory.map { "\($0.displayName) 필터 \(visiblePresets.count)개" } ?? "전체 필터 \(visiblePresets.count)개" }
     public func categoryButtonTitle(for category: FilterCategory?) -> String { selectedCategory == category ? "✓ \(category?.displayName ?? "전체")" : (category?.displayName ?? "전체") }
     @discardableResult
     public func setSearchText(_ value: String) -> String {
