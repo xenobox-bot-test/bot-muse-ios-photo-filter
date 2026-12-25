@@ -186,7 +186,8 @@ public final class RecentPresetModel: ObservableObject {
     private let defaults: UserDefaults
     private let storageKey: String
     public let limit: Int
-    public func accessibilityText(for preset: FilterPreset) -> String { "최근 사용 필터 \(preset.displayName)" }
+    public func accessibilityText(for preset: FilterPreset) -> String { accessibilityText(for: preset, isCurrent: false) }
+    public func accessibilityText(for preset: FilterPreset, isCurrent: Bool) -> String { isCurrent ? "최근 사용 필터 \(preset.displayName), 현재 선택됨" : "최근 사용 필터 \(preset.displayName)" }
 
     public init(defaults: UserDefaults = .standard, storageKey: String = "recent-presets", limit: Int = 3) {
         self.defaults = defaults
@@ -277,7 +278,8 @@ public struct PhotoFilterAppShell: View {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                     recentPresets.record(preset)
                                 }
-                                .accessibilityLabel(recentPresets.accessibilityText(for: preset))
+                                .accessibilityLabel(recentPresets.accessibilityText(for: preset, isCurrent: editor.currentPreset == preset))
+                                .accessibilityAddTraits(editor.currentPreset == preset ? .isSelected : [])
                                 .accessibilityHint("최근에 사용한 필터를 다시 적용합니다")
                             }
                             Button("최근 기록 지우기") { recentPresets.clear() }
