@@ -29,6 +29,7 @@ public final class PhotoLibraryModel: ObservableObject {
     public var photoCount: Int { library.photos.count }
     public var remainingPhotoCount: Int { max(0, maxPhotoCount - library.photos.count) }
     public var hasError: Bool { errorMessage != nil }
+    public var photoFullSummaryText: String { "\(photoSummaryText) \(photoLimitText)" }
     public var photoSummaryText: String { "\(photoCountText) \(remainingPhotoText)" }
     public var photoErrorText: String { errorMessage ?? "사진 오류 없음" }
     public var photoLimitText: String { "최대 사진 \(maxPhotoCount)개" }
