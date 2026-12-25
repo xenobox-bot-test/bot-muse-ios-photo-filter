@@ -61,6 +61,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
     case star
     case moon
     case sun
+    case aurora
 
     public var displayName: String {
         switch self {
@@ -88,6 +89,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .star: return "별"
         case .moon: return "달"
         case .sun: return "태양"
+        case .aurora: return "오로라"
         }
     }
 
@@ -117,6 +119,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .star: return FilterSettings(exposure: -0.12, contrast: 1.22, saturation: 1.12)
         case .moon: return FilterSettings(exposure: -0.08, contrast: 1.14, saturation: 0.92)
         case .sun: return FilterSettings(exposure: 0.18, contrast: 1.12, saturation: 1.28)
+        case .aurora: return FilterSettings(exposure: -0.06, contrast: 1.2, saturation: 1.38)
         }
     }
 }
