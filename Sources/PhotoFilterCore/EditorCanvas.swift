@@ -2025,6 +2025,12 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
+    public func stepComparisonFraction(by amount: Double) -> Double {
+        guard amount.isFinite else { return comparisonFraction }
+        return setComparisonFraction(comparisonFraction + amount)
+    }
+
+    @discardableResult
     public func showOriginal() -> Double { setComparisonFraction(1) }
 
     @discardableResult
@@ -2361,6 +2367,10 @@ public struct PhotoEditorCanvas: View {
                 Button("편집본 보기") { model.showEdited() }
                 Button("비교 전환") { model.toggleComparison() }
                 Button("반반 비교") { model.showComparisonCenter() }
+                Button("비교 낮추기") { model.stepComparisonFraction(by: -0.1) }
+                    .accessibilityHint("원본 비교 비율을 10% 낮춥니다")
+                Button("비교 높이기") { model.stepComparisonFraction(by: 0.1) }
+                    .accessibilityHint("원본 비교 비율을 10% 높입니다")
             }
             Text(model.currentPresetText)
                 .accessibilityLabel(model.currentPresetAccessibilityText)
