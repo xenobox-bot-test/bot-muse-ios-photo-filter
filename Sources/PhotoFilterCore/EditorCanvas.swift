@@ -1519,6 +1519,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "가로 비중 \(String(format: "%.1f", share))%"
     }
 
+    public var widthShareAccessibilityText: String {
+        "사진 가로 비중, \(widthShareText)"
+    }
+
     public var halfPerimeterText: String {
         let extent = edited.extent
         return "반둘레 \(Int((extent.width + extent.height).rounded()))"
@@ -1964,6 +1968,11 @@ public struct PhotoEditorCanvas: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(model.halfPerimeterAccessibilityText)
                 .accessibilityHint("현재 사진의 반둘레를 알려 줍니다")
+            Text(model.widthShareText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(model.widthShareAccessibilityText)
+                .accessibilityHint("현재 사진의 가로 비중을 알려 줍니다")
             HStack {
                 Text("비교")
                 Slider(value: Binding(get: { model.comparisonFraction }, set: { model.setComparisonFraction($0) }), in: 0...1)
