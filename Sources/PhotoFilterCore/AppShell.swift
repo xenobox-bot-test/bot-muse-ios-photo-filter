@@ -197,9 +197,11 @@ public final class FavoritePresetModel: ObservableObject {
 @MainActor
 public final class RecentPresetModel: ObservableObject {
     @Published public private(set) var recent: [FilterPreset] = []
+    @Published public private(set) var limit: Int
+    public static let limitChoices = [3, 5, 10]
     private let defaults: UserDefaults
     private let storageKey: String
-    public let limit: Int
+    private var limitStorageKey: String { storageKey + "-limit" }
     public func accessibilityText(for preset: FilterPreset) -> String { accessibilityText(for: preset, isCurrent: false) }
     public func accessibilityText(for preset: FilterPreset, isCurrent: Bool) -> String { isCurrent ? "최근 사용 필터 \(preset.displayName), 현재 선택됨" : "최근 사용 필터 \(preset.displayName)" }
     public func buttonTitle(for preset: FilterPreset, isCurrent: Bool) -> String { isCurrent ? "✓ \(preset.displayName)" : preset.displayName }
@@ -207,7 +209,8 @@ public final class RecentPresetModel: ObservableObject {
     public init(defaults: UserDefaults = .standard, storageKey: String = "recent-presets", limit: Int = 3) {
         self.defaults = defaults
         self.storageKey = storageKey
-        self.limit = min(max(limit, 1), FilterPreset.allCases.count)
+        let storedLimit = defaults.object(forKey: storageKey + "-limit") as? Int
+        self.limit = min(max(storedLimit ?? limit, 1), FilterPreset.allCases.count)
         var seen: Set<FilterPreset> = []
         recent = Array((defaults.stringArray(forKey: storageKey) ?? []).compactMap(FilterPreset.init(rawValue:)).filter { $0 != .original && seen.insert($0).inserted }.prefix(self.limit))
     }
@@ -220,6 +223,15 @@ public final class RecentPresetModel: ObservableObject {
         return recent
     }
 
+    @discardableResult
+    public func setLimit(_ value: Int) -> Int {
+        limit = min(max(value, 1), FilterPreset.allCases.count)
+        defaults.set(limit, forKey: limitStorageKey)
+        recent = Array(recent.prefix(limit))
+        defaults.set(recent.map(\.rawValue), forKey: storageKey)
+        return limit
+    }
+    public func limitAccessibilityText(for value: Int) -> String { limit == value ? "최근 사용 \(value)개까지, 지금 선택돼 있어요" : "최근 사용 \(value)개까지로 설정" }
     public var clearAccessibilityText: String { recent.isEmpty ? "최근 기록 지우기, 지울 항목이 없어요" : "최근 기록 지우기, \(recent.count)개" }
     @discardableResult
     public func clear() -> Bool {
@@ -296,6 +308,11 @@ public struct PhotoFilterAppShell: View {
                                 .accessibilityLabel(recentPresets.accessibilityText(for: preset, isCurrent: editor.currentPreset == preset))
                                 .accessibilityAddTraits(editor.currentPreset == preset ? .isSelected : [])
                                 .accessibilityHint("최근에 사용한 필터를 다시 적용합니다")
+                            }
+                            ForEach(RecentPresetModel.limitChoices, id: \.self) { value in
+                                Button("\(value)개") { recentPresets.setLimit(value) }
+                                    .accessibilityLabel(recentPresets.limitAccessibilityText(for: value))
+                                    .accessibilityHint("최근 사용 필터를 몇 개까지 보여 줄지 바꿉니다")
                             }
                             Button("최근 기록 지우기") { recentPresets.clear() }
                                 .accessibilityLabel(recentPresets.clearAccessibilityText)
