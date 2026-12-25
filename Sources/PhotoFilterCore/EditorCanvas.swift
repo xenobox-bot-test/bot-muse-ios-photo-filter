@@ -107,6 +107,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var exportedShareAccessibilityText: String { AccessibilityText.bounded(exportedPhoto.map { "내보낸 사진 공유, \($0.formatName), \($0.byteCount) bytes" } ?? "내보낸 사진 공유") }
+    public var shareButtonTitle: String { "설정 공유 \(currentPresetText)" }
     public var shareText: String { "\(currentPresetText), \(settingsSummaryText)" }
     public var shareAccessibilityText: String { AccessibilityText.bounded("설정 공유, \(shareText)") }
     public var settingsSummaryText: String {
@@ -2541,7 +2542,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel(model.settingsSummaryAccessibilityText)
                     .accessibilityHint("지금 노출과 대비와 채도 값을 알려 줍니다")
                 ShareLink(item: model.shareText) {
-                    Label("설정 공유", systemImage: "square.and.arrow.up")
+                    Label(model.shareButtonTitle, systemImage: "square.and.arrow.up")
                 }
                 .accessibilityLabel(model.shareAccessibilityText)
                 .accessibilityHint("현재 편집 설정 요약을 공유합니다")
