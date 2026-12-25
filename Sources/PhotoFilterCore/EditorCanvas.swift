@@ -2075,6 +2075,9 @@ public final class PhotoEditorModel: ObservableObject {
         settings = state.settings
         quarterTurns = state.quarterTurns
         cropRect = state.cropRect
+        if let preset = lastAppliedPreset, settings != preset.settings.scaled(by: lastAppliedIntensity) {
+            clearLastAppliedPreset()
+        }
     }
 
     @discardableResult
