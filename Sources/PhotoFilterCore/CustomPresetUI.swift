@@ -182,6 +182,9 @@ public struct CustomPresetView: View {
             if let errorMessage = model.errorMessage {
                 ErrorMessageView(message: errorMessage)
             }
+            Text(model.presetLimitText)
+            Text(model.presetErrorText)
+            Text(model.presetSummaryText)
             ForEach(model.presets) { preset in
                 HStack {
                     Button(model.applyButtonTitle(for: preset, editor: editor)) {
