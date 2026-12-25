@@ -2081,6 +2081,13 @@ public final class PhotoEditorModel: ObservableObject {
     public func updateSettings(_ update: (inout FilterSettings) -> Void) -> FilterSettings {
         var newSettings = settings
         update(&newSettings)
+        if newSettings != settings {
+            exportedPhoto = nil
+            exportErrorMessage = nil
+            if let preset = lastAppliedPreset, newSettings != preset.settings.scaled(by: lastAppliedIntensity) {
+                clearLastAppliedPreset()
+            }
+        }
         settings = newSettings
         return settings
     }
