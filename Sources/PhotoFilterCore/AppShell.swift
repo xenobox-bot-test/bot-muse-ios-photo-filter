@@ -115,6 +115,10 @@ public final class FavoritePresetModel: ObservableObject {
         if favorites.contains(preset) {
             favorites.remove(preset)
             save()
+            if favorites.isEmpty && showsFavoritesOnly {
+                showsFavoritesOnly = false
+                defaults.set(false, forKey: favoritesOnlyStorageKey)
+            }
             return false
         }
         favorites.insert(preset)
