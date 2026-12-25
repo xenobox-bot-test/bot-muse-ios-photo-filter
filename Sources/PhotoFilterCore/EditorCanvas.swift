@@ -73,7 +73,12 @@ public final class PhotoEditorModel: ObservableObject {
     public var exportedShareAccessibilityText: String { AccessibilityText.bounded(exportedPhoto.map { "내보낸 사진 공유, \($0.formatName), \($0.byteCount) bytes" } ?? "내보낸 사진 공유") }
     public var shareAccessibilityText: String { AccessibilityText.bounded("설정 공유, \(settingsSummaryText)") }
     public var settingsSummaryText: String {
-        String(format: "노출 %.1f · 대비 %.1f · 채도 %.1f", settings.exposure, settings.contrast, settings.saturation)
+        "노출 \(Self.settingsValueText(settings.exposure)) · 대비 \(Self.settingsValueText(settings.contrast)) · 채도 \(Self.settingsValueText(settings.saturation))"
+    }
+
+    private static func settingsValueText(_ value: Double) -> String {
+        let formatted = String(format: "%.1f", value)
+        return formatted == "-0.0" ? "0.0" : formatted
     }
 
     public var settingsSummaryAccessibilityText: String {
