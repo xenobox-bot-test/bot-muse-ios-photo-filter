@@ -1812,6 +1812,8 @@ public struct PhotoEditorCanvas: View {
             HStack {
                 Button("원본 보기") { model.showOriginal() }
                 Button("편집본 보기") { model.showEdited() }
+                Button("원본 보기") { model.showOriginal() }
+                Button("편집본 보기") { model.showEdited() }
                 Button("비교 전환") { model.toggleComparison() }
                 Button("반반 비교") { model.showComparisonCenter() }
             }
