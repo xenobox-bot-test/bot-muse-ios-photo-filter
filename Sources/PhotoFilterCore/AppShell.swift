@@ -249,7 +249,6 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityLabel("필터 강도")
                             .accessibilityValue(presetIntensity.accessibilityValueText)
                             .accessibilityHint("선택한 필터가 적용되는 정도를 조절합니다")
-                            .accessibilityValue(presetIntensity.percentText)
                         Text(presetIntensity.percentText)
                         Button("강도 낮추기") { presetIntensity.stepIntensity(by: -0.1) }
                             .accessibilityHint("필터 강도를 10% 낮춥니다")
