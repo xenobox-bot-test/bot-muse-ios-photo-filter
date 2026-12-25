@@ -1589,6 +1589,10 @@ public final class PhotoEditorModel: ObservableObject {
         "현재 필터: \(currentPreset?.displayName ?? "직접 조정")"
     }
 
+    public var currentPresetAccessibilityText: String {
+        currentPreset == nil ? "현재 필터, 직접 조정 중입니다" : "현재 필터, \(currentPreset!.displayName)입니다"
+    }
+
     public var hasEdits: Bool {
         !settings.isIdentity || quarterTurns != 0 || cropRect != nil
     }
@@ -1831,6 +1835,9 @@ public struct PhotoEditorCanvas: View {
                 Button("비교 전환") { model.toggleComparison() }
                 Button("반반 비교") { model.showComparisonCenter() }
             }
+            Text(model.currentPresetText)
+                .accessibilityLabel(model.currentPresetAccessibilityText)
+                .accessibilityHint("지금 적용된 필터를 알려 줍니다")
             HStack {
                 Text(model.settingsSummaryText)
                     .font(.caption)
