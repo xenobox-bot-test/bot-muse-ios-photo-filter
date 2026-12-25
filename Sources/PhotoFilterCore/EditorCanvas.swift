@@ -132,6 +132,11 @@ public final class PhotoEditorModel: ObservableObject {
         AccessibilityText.bounded("편집 설정, \(settingsSummaryText)")
     }
 
+    public func aspectCropButtonTitle(width: Int, height: Int) -> String {
+        let ratio = Double(width) / Double(height)
+        let selected = cropRect.map { abs($0.width / $0.height - ratio) < 0.01 } ?? false
+        return selected ? "✓ \(width):\(height) 크롭" : "\(width):\(height) 크롭"
+    }
     public var squareCropButtonTitle: String {
         let side = Int(min(original.extent.width, original.extent.height).rounded())
         let selected = cropRect.map { abs($0.width - $0.height) < 0.5 && Int($0.width.rounded()) == side } ?? false
@@ -2618,10 +2623,10 @@ public struct PhotoEditorCanvas: View {
             }
             HStack {
                 Button(model.squareCropButtonTitle) { model.cropToCenterSquare() }
-                Button("4:3 크롭") { model.cropToAspectRatio(width: 4, height: 3) }
+                Button(model.aspectCropButtonTitle(width: 4, height: 3)) { model.cropToAspectRatio(width: 4, height: 3) }
                     .accessibilityLabel("4 대 3 크롭, 지금 \(model.cropAccessibilityText)")
                     .accessibilityHint("사진을 가로 4 세로 3 비율로 자릅니다")
-                Button("16:9 크롭") { model.cropToAspectRatio(width: 16, height: 9) }
+                Button(model.aspectCropButtonTitle(width: 16, height: 9)) { model.cropToAspectRatio(width: 16, height: 9) }
                     .accessibilityLabel("16 대 9 크롭, 지금 \(model.cropAccessibilityText)")
                     .accessibilityHint("사진을 가로 16 세로 9 비율로 자릅니다")
                 Button(model.clearCropButtonTitle) { model.clearCrop() }
