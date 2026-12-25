@@ -41,7 +41,7 @@ public final class PhotoSelectionModel: ObservableObject {
 
 @MainActor
 public final class PresetIntensityModel: ObservableObject {
-    public static let quickPresetValues: [Double] = [0.25, 0.5, 0.75, 1]
+    public static let quickPresetValues: [Double] = [0, 0.25, 0.5, 0.75, 1]
     @Published public private(set) var intensity: Double
     private let defaults: UserDefaults?
     private let storageKey: String
