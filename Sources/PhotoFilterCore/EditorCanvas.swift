@@ -1866,6 +1866,7 @@ public final class PhotoEditorModel: ObservableObject {
         guard settings != newSettings else { return false }
         settings = newSettings
         exportedPhoto = nil
+        exportErrorMessage = nil
         return true
     }
 
