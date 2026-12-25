@@ -208,6 +208,7 @@ public struct PhotoFilterAppShell: View {
                     ErrorMessageView(message: errorMessage)
                 }
                 if let editor = selection.editor {
+                    Button("사진 지우기") { selection.clear() }
                     PhotoEditorCanvas(model: editor)
                     HStack {
                         Text("필터 강도")
