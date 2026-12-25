@@ -96,6 +96,7 @@ public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var favorites: Set<FilterPreset> = []
     @Published public private(set) var sortsFavoritesFirst: Bool
     @Published public private(set) var showsFavoritesOnly: Bool
+    @Published public private(set) var searchText: String
     private let defaults: UserDefaults
     private let storageKey: String
     private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
@@ -108,6 +109,7 @@ public final class FavoritePresetModel: ObservableObject {
         favorites = Set(rawValues.compactMap(FilterPreset.init(rawValue:)))
         sortsFavoritesFirst = defaults.object(forKey: storageKey + "-sorts-favorites-first") as? Bool ?? true
         showsFavoritesOnly = defaults.object(forKey: storageKey + "-shows-favorites-only") as? Bool ?? false
+        searchText = String((defaults.string(forKey: storageKey + "-search-text") ?? "").prefix(40))
     }
 
     @discardableResult
@@ -165,11 +167,10 @@ public final class FavoritePresetModel: ObservableObject {
         showsFavoritesOnly && favorites.isEmpty ? "즐겨찾기한 필터가 없어요" : ""
     }
 
-    @Published public private(set) var searchText = ""
-
     @discardableResult
     public func setSearchText(_ value: String) -> String {
         searchText = String(value.prefix(40))
+        defaults.set(searchText, forKey: storageKey + "-search-text")
         return searchText
     }
 
@@ -177,6 +178,7 @@ public final class FavoritePresetModel: ObservableObject {
     public func clearSearch() -> Bool {
         guard !searchText.isEmpty else { return false }
         searchText = ""
+        defaults.set("", forKey: storageKey + "-search-text")
         return true
     }
     public var searchAccessibilityText: String {
