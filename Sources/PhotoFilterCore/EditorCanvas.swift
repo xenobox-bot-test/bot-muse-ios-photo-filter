@@ -20,6 +20,7 @@ public final class PhotoEditorModel: ObservableObject {
     @Published public private(set) var exportedPhoto: ExportedPhoto?
     public var hasExportedPhoto: Bool { exportedPhoto != nil }
     public var hasExportError: Bool { exportErrorMessage != nil }
+    public var clearExportErrorButtonTitle: String { exportErrorMessage == nil ? "내보내기 오류 지우기" : "내보내기 오류 지우기 \(exportErrorMessage!)" }
     public var exportErrorClearAccessibilityText: String {
         exportErrorMessage.map { "내보내기 오류 지우기, \($0)" } ?? "내보내기 오류 지우기, 오류 없음"
     }
@@ -2598,7 +2599,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel("JPEG 내보내기, \(model.jpegQualityAccessibilityText), 파일 이름 \(model.exportBaseName)")
                     .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
-                    Button("내보내기 오류 지우기") { model.clearExportError() }
+                    Button(model.clearExportErrorButtonTitle) { model.clearExportError() }
                         .accessibilityLabel(model.exportErrorClearAccessibilityText)
                         .accessibilityHint("화면에 보이는 내보내기 오류 안내를 지웁니다")
                 }
@@ -2647,7 +2648,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel("JPEG 내보내기, \(model.jpegQualityAccessibilityText), 파일 이름 \(model.exportBaseName)")
                     .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
-                    Button("내보내기 오류 지우기") { model.clearExportError() }
+                    Button(model.clearExportErrorButtonTitle) { model.clearExportError() }
                         .accessibilityLabel(model.exportErrorClearAccessibilityText)
                         .accessibilityHint("화면에 보이는 내보내기 오류 안내를 지웁니다")
                 }
