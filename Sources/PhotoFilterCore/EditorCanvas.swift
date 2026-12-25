@@ -1681,14 +1681,22 @@ public final class PhotoEditorModel: ObservableObject {
 
     @discardableResult
     public func setJPEGQuality(_ value: Double) -> Double {
-        jpegQuality = Self.clamped(value, fallback: 0.9, range: 0.1...1)
+        let newQuality = Self.clamped(value, fallback: 0.9, range: 0.1...1)
+        if newQuality != jpegQuality {
+            jpegQuality = newQuality
+            clearExport()
+        }
         return jpegQuality
     }
 
     @discardableResult
     public func setExportBaseName(_ value: String) -> String {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        exportBaseName = trimmed.isEmpty ? "photo-filter" : String(trimmed.prefix(40))
+        let newBaseName = trimmed.isEmpty ? "photo-filter" : String(trimmed.prefix(40))
+        if newBaseName != exportBaseName {
+            exportBaseName = newBaseName
+            clearExport()
+        }
         return exportBaseName
     }
 
