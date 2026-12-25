@@ -97,6 +97,10 @@ public final class PhotoEditorModel: ObservableObject {
         settings.isIdentity ? "슬라이더 초기화, 이미 기본값이에요" : "슬라이더 초기화, 지금은 \(settingsSummaryText)"
     }
 
+    public var resetAccessibilityText: String {
+        hasEdits ? "초기화, 편집 내용이 있어요" : "초기화, 이미 기본 상태예요"
+    }
+
     public var settingsSummaryAccessibilityText: String {
         AccessibilityText.bounded("편집 설정, \(settingsSummaryText)")
     }
@@ -2459,6 +2463,8 @@ public struct PhotoEditorCanvas: View {
                     Button("내보내기 오류 지우기") { model.clearExportError() }
                 }
                 Button("초기화") { model.reset() }
+                    .accessibilityLabel(model.resetAccessibilityText)
+                    .accessibilityHint("설정과 비교와 회전과 크롭을 기본 상태로 되돌립니다")
             }
             HStack {
                 Button("정사각 크롭") { model.cropToCenterSquare() }
