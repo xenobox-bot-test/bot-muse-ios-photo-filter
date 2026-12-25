@@ -76,6 +76,7 @@ public final class PhotoEditorModel: ObservableObject {
         "\(Int((comparisonFraction * 100).rounded()))%"
     }
 
+    public var comparisonToggleButtonTitle: String { "비교 전환 \(comparisonPercentText)" }
     public var comparisonAccessibilityText: String {
         "원본 비교, \(comparisonPercentText)"
     }
@@ -2521,7 +2522,7 @@ public struct PhotoEditorCanvas: View {
                 Button(model.editedButtonTitle) { model.showEdited() }
                     .accessibilityLabel("편집본 보기, 지금 \(model.comparisonAccessibilityText)")
                     .accessibilityHint("편집한 사진을 보여 줍니다")
-                Button("비교 전환") { model.toggleComparison() }
+                Button(model.comparisonToggleButtonTitle) { model.toggleComparison() }
                 Button(model.comparisonCenterButtonTitle) { model.showComparisonCenter() }
                 Button("비교 낮추기") { model.stepComparisonFraction(by: -0.1) }
                     .accessibilityHint("원본 비교 비율을 10% 낮춥니다")
