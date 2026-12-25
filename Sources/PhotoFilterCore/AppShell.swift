@@ -135,6 +135,10 @@ public final class FavoritePresetModel: ObservableObject {
         guard count > 0 else { return 0 }
         favorites = []
         defaults.removeObject(forKey: storageKey)
+        if showsFavoritesOnly {
+            showsFavoritesOnly = false
+            defaults.set(false, forKey: favoritesOnlyStorageKey)
+        }
         return count
     }
 
