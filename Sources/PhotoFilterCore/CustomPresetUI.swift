@@ -121,6 +121,7 @@ public final class CustomPresetModel: ObservableObject {
     public func apply(_ preset: CustomPreset, to editor: PhotoEditorModel) -> Bool {
         guard presets.contains(where: { $0.id == preset.id }) else { return false }
         editor.applySettings(preset.settings)
+        editor.clearLastAppliedPreset()
         return true
     }
 

@@ -1857,6 +1857,11 @@ public final class PhotoEditorModel: ObservableObject {
         return applySettings(preset.settings.scaled(by: bounded))
     }
 
+    public func clearLastAppliedPreset() {
+        lastAppliedPreset = nil
+        lastAppliedIntensity = 1
+    }
+
     @discardableResult
     public func reapplyLastPreset(intensity: Double) -> Bool {
         guard let preset = lastAppliedPreset, settings == preset.settings.scaled(by: lastAppliedIntensity) else { return false }
