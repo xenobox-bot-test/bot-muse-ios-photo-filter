@@ -378,12 +378,12 @@ public struct PhotoFilterAppShell: View {
                     HStack {
                         Button("무작위 필터") {
                             var generator = SystemRandomNumberGenerator()
-                            if let preset = favoritePresets.randomPreset(excluding: editor.currentPreset, using: &generator) {
+                            if let preset = favoritePresets.randomPreset(excluding: editor.selectedPreset, using: &generator) {
                                 editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                 recentPresets.record(preset)
                             }
                         }
-                        .accessibilityLabel(favoritePresets.randomAccessibilityText(excluding: editor.currentPreset))
+                        .accessibilityLabel(favoritePresets.randomAccessibilityText(excluding: editor.selectedPreset))
                         .accessibilityHint("지금 보이는 필터 중에서 하나를 골라 적용합니다")
                         Button(favoritePresets.favoritesOnlyButtonTitle) { favoritePresets.toggleFavoritesOnly() }
                             .accessibilityAddTraits(favoritePresets.showsFavoritesOnly ? [.isSelected] : [])
