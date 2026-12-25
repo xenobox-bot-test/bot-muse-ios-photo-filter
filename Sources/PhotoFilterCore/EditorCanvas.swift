@@ -1550,6 +1550,10 @@ public final class PhotoEditorModel: ObservableObject {
         return String(format: "대각선 %.1f", diagonal)
     }
 
+    public var diagonalAccessibilityText: String {
+        "사진 대각선, \(diagonalText)"
+    }
+
     public var shortestSideText: String {
         let extent = edited.extent
         return "짧은 변 \(Int(min(extent.width, extent.height)))"
