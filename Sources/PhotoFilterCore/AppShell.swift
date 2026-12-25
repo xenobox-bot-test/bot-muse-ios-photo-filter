@@ -199,6 +199,10 @@ public final class RecentPresetModel: ObservableObject {
     @Published public private(set) var recent: [FilterPreset] = []
     @Published public private(set) var limit: Int
     public static let limitChoices = [3, 5, 10]
+    public static func normalizedLimit(_ value: Int) -> Int {
+        let bounded = min(max(value, limitChoices.first ?? 3), limitChoices.last ?? 3)
+        return limitChoices.min { (abs($0 - bounded), $0) < (abs($1 - bounded), $1) } ?? 3
+    }
     private let defaults: UserDefaults
     private let storageKey: String
     private var limitStorageKey: String { storageKey + "-limit" }
@@ -210,7 +214,7 @@ public final class RecentPresetModel: ObservableObject {
         self.defaults = defaults
         self.storageKey = storageKey
         let storedLimit = defaults.object(forKey: storageKey + "-limit") as? Int
-        self.limit = min(max(storedLimit ?? limit, 1), FilterPreset.allCases.count)
+        self.limit = Self.normalizedLimit(storedLimit ?? limit)
         var seen: Set<FilterPreset> = []
         recent = Array((defaults.stringArray(forKey: storageKey) ?? []).compactMap(FilterPreset.init(rawValue:)).filter { $0 != .original && seen.insert($0).inserted }.prefix(self.limit))
     }
@@ -225,7 +229,7 @@ public final class RecentPresetModel: ObservableObject {
 
     @discardableResult
     public func setLimit(_ value: Int) -> Int {
-        limit = min(max(value, 1), FilterPreset.allCases.count)
+        limit = Self.normalizedLimit(value)
         defaults.set(limit, forKey: limitStorageKey)
         recent = Array(recent.prefix(limit))
         defaults.set(recent.map(\.rawValue), forKey: storageKey)
