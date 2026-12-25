@@ -1841,6 +1841,8 @@ public struct PhotoEditorCanvas: View {
                 Button("실행 취소") { model.undo() }
                 Button("다시 실행") { model.redo() }
                 Button("슬라이더 초기화") { model.resetSettings() }
+                Button("PNG 내보내기") { model.exportToFile(format: .png) }
+                Button("JPEG 내보내기") { model.exportToFile(format: .jpeg) }
                 Button("초기화") { model.reset() }
             }
             HStack {
