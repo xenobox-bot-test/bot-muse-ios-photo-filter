@@ -135,7 +135,8 @@ public final class PhotoEditorModel: ObservableObject {
     public var insetCropButtonTitle: String {
         let width = Int((original.extent.width * 0.8).rounded())
         let height = Int((original.extent.height * 0.8).rounded())
-        return "여백 크롭 \(width)×\(height)"
+        let mark = cropRect == original.extent.insetBy(dx: original.extent.width * 0.1, dy: original.extent.height * 0.1) ? "✓ " : ""
+        return "\(mark)여백 크롭 \(width)×\(height)"
     }
     public func aspectCropButtonTitle(width: Int, height: Int) -> String {
         let ratio = Double(width) / Double(height)
