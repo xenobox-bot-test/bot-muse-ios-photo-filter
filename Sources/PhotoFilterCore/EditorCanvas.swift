@@ -1841,14 +1841,32 @@ public final class PhotoEditorModel: ObservableObject {
         EditState(settings: settings, cropRect: cropRect, quarterTurns: quarterTurns)
     }
 
+    @Published public private(set) var lastAppliedPreset: FilterPreset?
+    @Published public private(set) var lastAppliedIntensity: Double = 1
+
     @discardableResult
     public func applyPreset(_ preset: FilterPreset) -> Bool {
-        applySettings(preset.settings)
+        applyPreset(preset, intensity: 1)
     }
 
     @discardableResult
     public func applyPreset(_ preset: FilterPreset, intensity: Double) -> Bool {
-        applySettings(preset.settings.scaled(by: intensity))
+        let bounded = intensity.isNaN ? 0 : min(max(intensity, 0), 1)
+        lastAppliedPreset = preset
+        lastAppliedIntensity = bounded
+        return applySettings(preset.settings.scaled(by: bounded))
+    }
+
+    @discardableResult
+    public func reapplyLastPreset(intensity: Double) -> Bool {
+        guard let preset = lastAppliedPreset, settings == preset.settings.scaled(by: lastAppliedIntensity) else { return false }
+        let bounded = intensity.isNaN ? 0 : min(max(intensity, 0), 1)
+        lastAppliedIntensity = bounded
+        let newSettings = preset.settings.scaled(by: bounded)
+        guard settings != newSettings else { return false }
+        settings = newSettings
+        exportedPhoto = nil
+        return true
     }
 
     public var currentPreset: FilterPreset? {
