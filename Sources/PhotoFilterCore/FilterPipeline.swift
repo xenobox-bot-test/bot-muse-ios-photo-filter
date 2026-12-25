@@ -103,6 +103,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
     case willow
     case cherry
     case apricot
+    case plum
 
     public var displayName: String {
         switch self {
@@ -172,6 +173,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .willow: return "버드나무"
         case .cherry: return "벚나무"
         case .apricot: return "살구나무"
+        case .plum: return "자두나무"
         }
     }
 
@@ -243,6 +245,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .willow: return FilterSettings(exposure: 0.07, contrast: 1.06, saturation: 1.13)
         case .cherry: return FilterSettings(exposure: 0.1, contrast: 1.04, saturation: 1.18)
         case .apricot: return FilterSettings(exposure: 0.09, contrast: 1.07, saturation: 1.15)
+        case .plum: return FilterSettings(exposure: 0.04, contrast: 1.12, saturation: 1.19)
         }
     }
 }
