@@ -75,6 +75,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
     case harbor
     case garden
     case orchard
+    case bridge
 
     public var displayName: String {
         switch self {
@@ -116,6 +117,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .harbor: return "항구"
         case .garden: return "정원"
         case .orchard: return "과수원"
+        case .bridge: return "다리"
         }
     }
 
@@ -159,6 +161,7 @@ public enum FilterPreset: String, CaseIterable, Sendable {
         case .harbor: return FilterSettings(exposure: 0.06, contrast: 1.05, saturation: 1.2)
         case .garden: return FilterSettings(exposure: 0.08, contrast: 1.04, saturation: 1.22)
         case .orchard: return FilterSettings(exposure: 0.07, contrast: 1.06, saturation: 1.18)
+        case .bridge: return FilterSettings(exposure: 0.03, contrast: 1.13, saturation: 1.08)
         }
     }
 }
