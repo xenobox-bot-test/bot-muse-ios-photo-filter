@@ -2090,6 +2090,8 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
+    public var originalButtonTitle: String { comparisonFraction == 1 ? "✓ 원본 보기" : "원본 보기" }
+    public var editedButtonTitle: String { comparisonFraction == 0 ? "✓ 편집본 보기" : "편집본 보기" }
     public func showOriginal() -> Double { setComparisonFraction(1) }
 
     @discardableResult
@@ -2420,16 +2422,16 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityHint("원본이 보이는 비율을 알려 줍니다")
             }
             HStack {
-                Button("원본 보기") { model.showOriginal() }
+                Button(model.originalButtonTitle) { model.showOriginal() }
                     .accessibilityLabel("원본 보기, 지금 \(model.comparisonAccessibilityText)")
                     .accessibilityHint("편집 전 사진을 보여 줍니다")
-                Button("편집본 보기") { model.showEdited() }
+                Button(model.editedButtonTitle) { model.showEdited() }
                     .accessibilityLabel("편집본 보기, 지금 \(model.comparisonAccessibilityText)")
                     .accessibilityHint("편집한 사진을 보여 줍니다")
-                Button("원본 보기") { model.showOriginal() }
+                Button(model.originalButtonTitle) { model.showOriginal() }
                     .accessibilityLabel("원본 보기, 지금 \(model.comparisonAccessibilityText)")
                     .accessibilityHint("편집 전 사진을 보여 줍니다")
-                Button("편집본 보기") { model.showEdited() }
+                Button(model.editedButtonTitle) { model.showEdited() }
                     .accessibilityLabel("편집본 보기, 지금 \(model.comparisonAccessibilityText)")
                     .accessibilityHint("편집한 사진을 보여 줍니다")
                 Button("비교 전환") { model.toggleComparison() }
