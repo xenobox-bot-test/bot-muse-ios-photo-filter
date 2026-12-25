@@ -210,6 +210,9 @@ public struct PhotoFilterAppShell: View {
                 if let editor = selection.editor {
                     Button("사진 지우기") { selection.clear() }
                     PhotoEditorCanvas(model: editor)
+                    Text(editor.currentPresetText)
+                        .font(.subheadline)
+                        .accessibilityLabel(editor.currentPresetText)
                     HStack {
                         Text("필터 강도")
                         Slider(value: Binding(get: { presetIntensity.intensity }, set: { presetIntensity.setIntensity($0) }), in: 0...1)
