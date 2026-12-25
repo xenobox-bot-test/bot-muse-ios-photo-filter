@@ -1875,6 +1875,10 @@ public final class PhotoEditorModel: ObservableObject {
         return true
     }
 
+    public func isPresetSelected(_ preset: FilterPreset) -> Bool {
+        currentPreset == preset || (lastAppliedPreset == preset && settings == preset.settings.scaled(by: lastAppliedIntensity))
+    }
+
     public var currentPreset: FilterPreset? {
         FilterPreset.allCases.first { $0.settings == settings }
     }
