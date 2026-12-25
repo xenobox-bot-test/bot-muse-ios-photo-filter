@@ -5,6 +5,6 @@ import XCTest
 final class IntensitySliderAccessibilityTests: XCTestCase {
     func testIntensitySliderAccessibilityText() {
         let model = PresetIntensityModel()
-        XCTAssertEqual(model.accessibilityValueText, "100%")
+        XCTAssertEqual(model.accessibilityValueText, "강도 100%")
     }
 }
