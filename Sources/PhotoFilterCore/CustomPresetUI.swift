@@ -158,7 +158,7 @@ public struct CustomPresetView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 TextField("프리셋 이름", text: $name)
-                Button("이름 제안") { name = editor.suggestedCustomPresetName }
+                Button(editor.suggestedCustomPresetButtonTitle) { name = editor.suggestedCustomPresetName }
                     .accessibilityHint("지금 필터 이름으로 프리셋 이름을 채웁니다")
                 Button("저장") {
                     if model.save(name: name, settings: editor.settings) {

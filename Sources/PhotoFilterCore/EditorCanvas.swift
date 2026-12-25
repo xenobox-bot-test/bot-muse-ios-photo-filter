@@ -20,6 +20,7 @@ public final class PhotoEditorModel: ObservableObject {
     @Published public private(set) var exportedPhoto: ExportedPhoto?
     public var hasExportedPhoto: Bool { exportedPhoto != nil }
     public var hasExportError: Bool { exportErrorMessage != nil }
+    public var clearExportErrorButtonTitle: String { exportErrorMessage == nil ? "내보내기 오류 지우기" : "내보내기 오류 지우기 \(exportErrorMessage!)" }
     public var exportErrorClearAccessibilityText: String {
         exportErrorMessage.map { "내보내기 오류 지우기, \($0)" } ?? "내보내기 오류 지우기, 오류 없음"
     }
@@ -76,6 +77,8 @@ public final class PhotoEditorModel: ObservableObject {
         "\(Int((comparisonFraction * 100).rounded()))%"
     }
 
+    public var settingsResetButtonTitle: String { settings.isIdentity ? "슬라이더 초기화" : "슬라이더 초기화 \(settingsSummaryText)" }
+    public var comparisonToggleButtonTitle: String { "비교 전환 \(comparisonPercentText)" }
     public var comparisonAccessibilityText: String {
         "원본 비교, \(comparisonPercentText)"
     }
@@ -104,6 +107,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var exportedShareAccessibilityText: String { AccessibilityText.bounded(exportedPhoto.map { "내보낸 사진 공유, \($0.formatName), \($0.byteCount) bytes" } ?? "내보낸 사진 공유") }
+    public var shareButtonTitle: String { "설정 공유 \(currentPresetText)" }
     public var shareText: String { "\(currentPresetText), \(settingsSummaryText)" }
     public var shareAccessibilityText: String { AccessibilityText.bounded("설정 공유, \(shareText)") }
     public var settingsSummaryText: String {
@@ -2039,6 +2043,7 @@ public final class PhotoEditorModel: ObservableObject {
         lastExportFormatName == formatName ? "✓ \(formatName) 내보내기" : "\(formatName) 내보내기"
     }
 
+    public var suggestedCustomPresetButtonTitle: String { "이름 제안 \(suggestedCustomPresetName)" }
     public var suggestedCustomPresetName: String {
         if let preset = selectedPreset, preset != .original {
             return lastAppliedIntensity < 1 ? "\(preset.displayName) \(Int((lastAppliedIntensity * 100).rounded()))%" : preset.displayName
@@ -2046,6 +2051,7 @@ public final class PhotoEditorModel: ObservableObject {
         return "내 필터"
     }
 
+    public var suggestedExportNameButtonTitle: String { "필터 이름으로 \(suggestedExportBaseName)" }
     public var suggestedExportBaseName: String {
         if let preset = selectedPreset, preset != .original {
             return "photo-\(preset.rawValue)"
@@ -2521,7 +2527,7 @@ public struct PhotoEditorCanvas: View {
                 Button(model.editedButtonTitle) { model.showEdited() }
                     .accessibilityLabel("편집본 보기, 지금 \(model.comparisonAccessibilityText)")
                     .accessibilityHint("편집한 사진을 보여 줍니다")
-                Button("비교 전환") { model.toggleComparison() }
+                Button(model.comparisonToggleButtonTitle) { model.toggleComparison() }
                 Button(model.comparisonCenterButtonTitle) { model.showComparisonCenter() }
                 Button("비교 낮추기") { model.stepComparisonFraction(by: -0.1) }
                     .accessibilityHint("원본 비교 비율을 10% 낮춥니다")
@@ -2538,7 +2544,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel(model.settingsSummaryAccessibilityText)
                     .accessibilityHint("지금 노출과 대비와 채도 값을 알려 줍니다")
                 ShareLink(item: model.shareText) {
-                    Label("설정 공유", systemImage: "square.and.arrow.up")
+                    Label(model.shareButtonTitle, systemImage: "square.and.arrow.up")
                 }
                 .accessibilityLabel(model.shareAccessibilityText)
                 .accessibilityHint("현재 편집 설정 요약을 공유합니다")
@@ -2586,7 +2592,7 @@ public struct PhotoEditorCanvas: View {
                 Button(model.redoButtonTitle) { model.redo() }
                     .accessibilityLabel("다시 실행, \(model.historyAccessibilityText)")
                     .accessibilityHint("되돌린 편집을 다시 적용합니다")
-                Button("슬라이더 초기화") { model.resetSettings() }
+                Button(model.settingsResetButtonTitle) { model.resetSettings() }
                     .accessibilityLabel(model.settingsResetAccessibilityText)
                     .accessibilityHint("노출과 대비와 채도를 기본값으로 되돌립니다")
                 Button(model.exportButtonTitle(for: "PNG")) { model.exportToFile(format: .png) }
@@ -2596,7 +2602,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel("JPEG 내보내기, \(model.jpegQualityAccessibilityText), 파일 이름 \(model.exportBaseName)")
                     .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
-                    Button("내보내기 오류 지우기") { model.clearExportError() }
+                    Button(model.clearExportErrorButtonTitle) { model.clearExportError() }
                         .accessibilityLabel(model.exportErrorClearAccessibilityText)
                         .accessibilityHint("화면에 보이는 내보내기 오류 안내를 지웁니다")
                 }
@@ -2621,7 +2627,7 @@ public struct PhotoEditorCanvas: View {
                 TextField("내보낼 파일 이름", text: Binding(get: { model.exportBaseName }, set: { model.setExportBaseName($0) }))
                     .accessibilityLabel(model.exportBaseNameAccessibilityText)
                     .accessibilityHint("내보낸 사진 파일 이름에 쓸 이름을 알려 줍니다")
-                Button("필터 이름으로") { model.useSuggestedExportBaseName() }
+                Button(model.suggestedExportNameButtonTitle) { model.useSuggestedExportBaseName() }
                     .accessibilityHint("내보낼 파일 이름을 지금 필터 이름으로 바꿉니다")
             }
             HStack {
@@ -2645,7 +2651,7 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel("JPEG 내보내기, \(model.jpegQualityAccessibilityText), 파일 이름 \(model.exportBaseName)")
                     .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
-                    Button("내보내기 오류 지우기") { model.clearExportError() }
+                    Button(model.clearExportErrorButtonTitle) { model.clearExportError() }
                         .accessibilityLabel(model.exportErrorClearAccessibilityText)
                         .accessibilityHint("화면에 보이는 내보내기 오류 안내를 지웁니다")
                 }
