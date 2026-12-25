@@ -1592,6 +1592,10 @@ public final class PhotoEditorModel: ObservableObject {
         return "\(Int(extent.width.rounded())) x \(Int(extent.height.rounded()))"
     }
 
+    public var dimensionAccessibilityText: String {
+        "사진 치수, \(editedDimensionText)"
+    }
+
     private var currentState: EditState {
         EditState(settings: settings, cropRect: cropRect, quarterTurns: quarterTurns)
     }
