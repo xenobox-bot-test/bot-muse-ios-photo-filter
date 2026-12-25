@@ -2462,7 +2462,11 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityLabel(model.settingsResetAccessibilityText)
                     .accessibilityHint("노출과 대비와 채도를 기본값으로 되돌립니다")
                 Button("PNG 내보내기") { model.exportToFile(format: .png) }
+                    .accessibilityLabel("PNG 내보내기, 파일 이름 \(model.exportBaseName)")
+                    .accessibilityHint("편집한 사진을 PNG 파일로 저장합니다")
                 Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
+                    .accessibilityLabel("JPEG 내보내기, \(model.jpegQualityAccessibilityText), 파일 이름 \(model.exportBaseName)")
+                    .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
                     Button("내보내기 오류 지우기") { model.clearExportError() }
                 }
@@ -2501,7 +2505,11 @@ public struct PhotoEditorCanvas: View {
             }
             HStack {
                 Button("PNG 내보내기") { model.exportToFile(format: .png) }
+                    .accessibilityLabel("PNG 내보내기, 파일 이름 \(model.exportBaseName)")
+                    .accessibilityHint("편집한 사진을 PNG 파일로 저장합니다")
                 Button("JPEG 내보내기") { model.exportToFile(format: .jpeg(quality: model.jpegQuality)) }
+                    .accessibilityLabel("JPEG 내보내기, \(model.jpegQualityAccessibilityText), 파일 이름 \(model.exportBaseName)")
+                    .accessibilityHint("편집한 사진을 JPEG 파일로 저장합니다")
                 if model.hasExportError {
                     Button("내보내기 오류 지우기") { model.clearExportError() }
                 }
