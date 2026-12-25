@@ -1939,6 +1939,12 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     @discardableResult
+    public func stepJPEGQuality(by amount: Double) -> Double {
+        guard amount.isFinite else { return jpegQuality }
+        return setJPEGQuality(jpegQuality + amount)
+    }
+
+    @discardableResult
     public func setExportBaseName(_ value: String) -> String {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         let newBaseName = trimmed.isEmpty ? "photo-filter" : String(trimmed.prefix(40))
@@ -2432,6 +2438,10 @@ public struct PhotoEditorCanvas: View {
                 Text(model.jpegQualityPercentText)
                     .accessibilityLabel(model.jpegQualityAccessibilityText)
                     .accessibilityHint("JPEG로 내보낼 때 쓰는 품질 비율을 알려 줍니다")
+                Button("품질 낮추기") { model.stepJPEGQuality(by: -0.1) }
+                    .accessibilityHint("JPEG 품질을 10% 낮춥니다")
+                Button("품질 높이기") { model.stepJPEGQuality(by: 0.1) }
+                    .accessibilityHint("JPEG 품질을 10% 높입니다")
             }
             HStack {
                 Button("PNG 내보내기") { model.exportToFile(format: .png) }
