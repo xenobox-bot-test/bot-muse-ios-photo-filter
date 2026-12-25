@@ -2050,6 +2050,7 @@ public final class PhotoEditorModel: ObservableObject {
         return "내 필터"
     }
 
+    public var suggestedExportNameButtonTitle: String { "필터 이름으로 \(suggestedExportBaseName)" }
     public var suggestedExportBaseName: String {
         if let preset = selectedPreset, preset != .original {
             return "photo-\(preset.rawValue)"
@@ -2625,7 +2626,7 @@ public struct PhotoEditorCanvas: View {
                 TextField("내보낼 파일 이름", text: Binding(get: { model.exportBaseName }, set: { model.setExportBaseName($0) }))
                     .accessibilityLabel(model.exportBaseNameAccessibilityText)
                     .accessibilityHint("내보낸 사진 파일 이름에 쓸 이름을 알려 줍니다")
-                Button("필터 이름으로") { model.useSuggestedExportBaseName() }
+                Button(model.suggestedExportNameButtonTitle) { model.useSuggestedExportBaseName() }
                     .accessibilityHint("내보낼 파일 이름을 지금 필터 이름으로 바꿉니다")
             }
             HStack {
