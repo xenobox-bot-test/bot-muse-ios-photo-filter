@@ -10,6 +10,9 @@ public final class CustomPresetModel: ObservableObject {
     public var presetCount: Int { presets.count }
     public var remainingPresetCount: Int { max(0, maxPresetCount - presets.count) }
     public var hasError: Bool { errorMessage != nil }
+    public func applyButtonTitle(for preset: CustomPreset, editor: PhotoEditorModel) -> String {
+        editor.settings == preset.settings ? "✓ \(preset.name)" : preset.name
+    }
     public func deleteButtonTitle(for preset: CustomPreset) -> String { "삭제 \(preset.name)" }
     public func saveButtonTitle(name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -176,7 +179,7 @@ public struct CustomPresetView: View {
             }
             ForEach(model.presets) { preset in
                 HStack {
-                    Button(preset.name) {
+                    Button(model.applyButtonTitle(for: preset, editor: editor)) {
                         model.apply(preset, to: editor)
                     }
                     .accessibilityLabel("\(preset.accessibilitySummaryText) 적용")
