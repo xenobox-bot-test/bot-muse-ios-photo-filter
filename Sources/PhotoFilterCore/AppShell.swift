@@ -187,6 +187,7 @@ public final class RecentPresetModel: ObservableObject {
         return recent
     }
 
+    public var clearAccessibilityText: String { recent.isEmpty ? "최근 기록 지우기, 지울 항목이 없어요" : "최근 기록 지우기, \(recent.count)개" }
     @discardableResult
     public func clear() -> Bool {
         guard !recent.isEmpty else { return false }
@@ -249,6 +250,8 @@ public struct PhotoFilterAppShell: View {
                                 .accessibilityHint("최근에 사용한 필터를 다시 적용합니다")
                             }
                             Button("최근 기록 지우기") { recentPresets.clear() }
+                                .accessibilityLabel(recentPresets.clearAccessibilityText)
+                                .accessibilityHint("최근 사용한 필터 기록을 지웁니다")
                         }
                     }
                     HStack {
