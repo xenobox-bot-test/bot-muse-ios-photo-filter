@@ -1840,6 +1840,8 @@ public struct PhotoEditorCanvas: View {
             }
             HStack {
                 Button("정사각 크롭") { model.cropToCenterSquare() }
+                Button("4:3 크롭") { model.cropToAspectRatio(width: 4, height: 3) }
+                Button("16:9 크롭") { model.cropToAspectRatio(width: 16, height: 9) }
                 Button("여백 크롭") { model.cropInset(fraction: 0.1) }
                 Button("크롭 해제") { model.clearCrop() }
                     .disabled(model.cropRect == nil)
