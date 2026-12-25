@@ -95,9 +95,11 @@ public final class PresetIntensityModel: ObservableObject {
 public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var favorites: Set<FilterPreset> = []
     @Published public private(set) var sortsFavoritesFirst: Bool
+    @Published public private(set) var showsFavoritesOnly: Bool
     private let defaults: UserDefaults
     private let storageKey: String
     private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
+    private var favoritesOnlyStorageKey: String { storageKey + "-shows-favorites-only" }
 
     public init(defaults: UserDefaults = .standard, storageKey: String = "favorite-presets") {
         self.defaults = defaults
@@ -105,6 +107,7 @@ public final class FavoritePresetModel: ObservableObject {
         let rawValues = defaults.stringArray(forKey: storageKey) ?? []
         favorites = Set(rawValues.compactMap(FilterPreset.init(rawValue:)))
         sortsFavoritesFirst = defaults.object(forKey: storageKey + "-sorts-favorites-first") as? Bool ?? true
+        showsFavoritesOnly = defaults.object(forKey: storageKey + "-shows-favorites-only") as? Bool ?? false
     }
 
     @discardableResult
@@ -139,8 +142,6 @@ public final class FavoritePresetModel: ObservableObject {
         defaults.set(FilterPreset.allCases.filter { favorites.contains($0) }.map(\.rawValue), forKey: storageKey)
     }
 
-    @Published public private(set) var showsFavoritesOnly = false
-
     public var favoritesOnlyAccessibilityText: String {
         if showsFavoritesOnly && favorites.isEmpty { return "전체 필터 보기, 지금은 즐겨찾기가 없어요" }
         return showsFavoritesOnly ? "전체 필터 보기, 지금은 즐겨찾기만 보여요" : "즐겨찾기만 보기, 지금은 전체 필터를 보여요"
@@ -148,6 +149,7 @@ public final class FavoritePresetModel: ObservableObject {
     @discardableResult
     public func toggleFavoritesOnly() -> Bool {
         showsFavoritesOnly.toggle()
+        defaults.set(showsFavoritesOnly, forKey: favoritesOnlyStorageKey)
         return showsFavoritesOnly
     }
 
