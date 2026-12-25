@@ -2473,7 +2473,11 @@ public struct PhotoEditorCanvas: View {
             HStack {
                 Button("정사각 크롭") { model.cropToCenterSquare() }
                 Button("4:3 크롭") { model.cropToAspectRatio(width: 4, height: 3) }
+                    .accessibilityLabel("4 대 3 크롭, 지금 \(model.cropAccessibilityText)")
+                    .accessibilityHint("사진을 가로 4 세로 3 비율로 자릅니다")
                 Button("16:9 크롭") { model.cropToAspectRatio(width: 16, height: 9) }
+                    .accessibilityLabel("16 대 9 크롭, 지금 \(model.cropAccessibilityText)")
+                    .accessibilityHint("사진을 가로 16 세로 9 비율로 자릅니다")
                 Button("크롭 해제") { model.clearCrop() }
                 Button("여백 크롭") { model.cropInset(fraction: 0.1) }
                 Button("크롭 해제") { model.clearCrop() }
