@@ -77,8 +77,8 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     private static func settingsValueText(_ value: Double) -> String {
-        let rounded = (value * 10).rounded() / 10
-        return String(format: "%.1f", rounded == 0 ? 0 : rounded)
+        let formatted = String(format: "%.1f", value)
+        return formatted == "-0.0" ? "0.0" : formatted
     }
 
     public var settingsSummaryAccessibilityText: String {
