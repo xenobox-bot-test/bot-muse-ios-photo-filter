@@ -1722,7 +1722,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var exportBaseNameAccessibilityText: String {
-        "내보낼 파일 이름, \(sanitizedExportBaseName)"
+        "내보낼 파일 이름, \(exportBaseName)"
     }
 
     public var jpegQualityPercentText: String { "\(Int((jpegQuality * 100).rounded()))%" }
