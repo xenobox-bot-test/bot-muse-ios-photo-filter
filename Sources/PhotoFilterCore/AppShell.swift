@@ -505,7 +505,7 @@ public struct PhotoFilterAppShell: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(favoritePresets.visiblePresets, id: \.self) { preset in
-                                Button("\(editor.isPresetSelected(preset) ? "✓ " : "")\(favoritePresets.isFavorite(preset) ? "★ " : "")\(preset.displayName)") {
+                                Button("\(editor.isPresetSelected(preset) ? "✓ " : "")\(favoritePresets.isFavorite(preset) ? "★ " : "")\(preset.categoryBadgeText)") {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                     recentPresets.record(preset)
                                 }
