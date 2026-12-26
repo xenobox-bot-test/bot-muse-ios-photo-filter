@@ -156,6 +156,29 @@ public final class PhotoLibraryModel: ObservableObject {
         return rename(photo, to: newTitle)
     }
 
+    @discardableResult
+    public func move(_ photo: PhotoItem, toAlbum newAlbum: String) -> Bool {
+        let cleanAlbum = String(String(newAlbum.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        guard !cleanAlbum.isEmpty else {
+            errorMessage = "옮길 앨범을 입력해 주세요"
+            return false
+        }
+        guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else {
+            errorMessage = "옮길 사진을 찾을 수 없어요"
+            return false
+        }
+        guard library.photos[index].album.localizedCaseInsensitiveCompare(cleanAlbum) != .orderedSame else {
+            errorMessage = "이미 그 앨범에 있어요"
+            return false
+        }
+        guard !library.photos.contains(where: { $0.id != photo.id && $0.album.localizedCaseInsensitiveCompare(cleanAlbum) == .orderedSame && $0.title.localizedCaseInsensitiveCompare(library.photos[index].title) == .orderedSame }) else {
+            errorMessage = "옮길 앨범에 같은 제목의 사진이 이미 있어요"
+            return false
+        }
+        library.photos[index].album = cleanAlbum
+        return persist()
+    }
+
     private func persist() -> Bool {
         do {
             try store.save(library.photos)
