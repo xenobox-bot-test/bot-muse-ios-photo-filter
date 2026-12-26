@@ -448,6 +448,10 @@ public struct PhotoFilterAppShell: View {
                                 .accessibilityHint("즐겨찾기한 필터를 모두 지웁니다")
                         }
                     }
+                    HStack {
+                            Button("카테고리 바꾸기") { favoritePresets.cycleCategory() }
+                                .accessibilityLabel(favoritePresets.categoryPickerAccessibilityText)
+                        }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             Button(favoritePresets.categoryButtonTitle(for: nil)) { favoritePresets.setCategory(nil) }
