@@ -475,6 +475,10 @@ public struct PhotoFilterAppShell: View {
                     HStack {
                             Button("이전 필터") { editor.applyPreviousPresetInCategory() }
                             Button("다음 필터") { editor.applyNextPresetInCategory() }
+                            if let category = favoritePresets.selectedCategory, let first = category.firstPreset, let last = category.lastPreset {
+                                Button("처음 필터") { editor.applyPreset(first, intensity: presetIntensity.intensity); recentPresets.record(first) }
+                                Button("마지막 필터") { editor.applyPreset(last, intensity: presetIntensity.intensity); recentPresets.record(last) }
+                            }
                             Button("카테고리 바꾸기") { favoritePresets.cycleCategory() }
                                 .accessibilityLabel(favoritePresets.categoryPickerAccessibilityText)
                             if let category = favoritePresets.selectedCategory {
