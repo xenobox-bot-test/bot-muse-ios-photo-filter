@@ -463,9 +463,9 @@ public struct PhotoFilterAppShell: View {
                     if !favoritePresets.emptyCategoryMessage.isEmpty {
                         Text(favoritePresets.emptyCategoryMessage)
                     }
-                    Text(favoritePresets.resultCountText)
+                    Text(favoritePresets.categorySummaryText)
                         .font(.caption)
-                        .accessibilityLabel("보이는 \(favoritePresets.resultCountText)")
+                        .accessibilityLabel("보이는 \(favoritePresets.categorySummaryText)")
                     if !favoritePresets.emptySearchMessage.isEmpty {
                         HStack {
                             Text(favoritePresets.emptySearchMessage)
