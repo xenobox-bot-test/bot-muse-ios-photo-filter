@@ -222,7 +222,7 @@ public final class FavoritePresetModel: ObservableObject {
 
     @discardableResult
     public func clearSearch() -> Bool {
-        guard !searchText.isEmpty else { return false }
+        guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { searchText = ""; defaults.set("", forKey: storageKey + "-search-text"); return false }
         searchText = ""
         defaults.set("", forKey: storageKey + "-search-text")
         return true
