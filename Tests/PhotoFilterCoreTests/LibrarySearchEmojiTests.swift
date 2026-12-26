@@ -3,6 +3,6 @@ import XCTest
 final class LibrarySearchEmojiTests: XCTestCase {
     func testSearch() {
         let library = PhotoLibrary(photos: [PhotoItem(title: "Oak", album: "Trees", tags: ["nature"])])
-        XCTAssertEqual(library.search("oak trees").count, 1)
+        XCTAssertEqual(library.search("trees oak").count, 1)
     }
 }
