@@ -106,6 +106,7 @@ public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var sortsFavoritesFirst: Bool
     @Published public private(set) var showsFavoritesOnly: Bool
     @Published public private(set) var searchText: String
+    @Published public private(set) var selectedCategory: FilterCategory?
     private let defaults: UserDefaults
     private let storageKey: String
     private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
@@ -119,6 +120,7 @@ public final class FavoritePresetModel: ObservableObject {
         sortsFavoritesFirst = defaults.object(forKey: storageKey + "-sorts-favorites-first") as? Bool ?? true
         showsFavoritesOnly = defaults.object(forKey: storageKey + "-shows-favorites-only") as? Bool ?? false
         searchText = String((defaults.string(forKey: storageKey + "-search-text") ?? "").prefix(40))
+        selectedCategory = defaults.string(forKey: storageKey + "-category").flatMap(FilterCategory.init(rawValue:))
     }
 
     @discardableResult
@@ -174,10 +176,37 @@ public final class FavoritePresetModel: ObservableObject {
         return showsFavoritesOnly
     }
 
+    public var emptyCategoryMessage: String {
+        selectedCategory != nil && visiblePresets.isEmpty && emptyFavoritesMessage.isEmpty && emptySearchMessage.isEmpty ? "이 카테고리에 보이는 필터가 없어요" : ""
+    }
     public var emptyFavoritesMessage: String {
         showsFavoritesOnly && favorites.isEmpty ? "즐겨찾기한 필터가 없어요" : ""
     }
 
+    @discardableResult
+    public func setCategory(_ category: FilterCategory?) -> FilterCategory? {
+        selectedCategory = category
+        if let category { defaults.set(category.rawValue, forKey: storageKey + "-category") } else { defaults.removeObject(forKey: storageKey + "-category") }
+        return selectedCategory
+    }
+    @discardableResult
+    public func clearFilters() -> Bool {
+        let had = selectedCategory != nil || !searchText.isEmpty || showsFavoritesOnly
+        setCategory(nil); clearSearch()
+        if showsFavoritesOnly { toggleFavoritesOnly() }
+        return had
+    }
+    public var clearFiltersButtonTitle: String { "필터 조건 모두 지우기" }
+    public func favoriteCount(in category: FilterCategory) -> Int { favorites.filter { $0.category == category }.count }
+    public var categoryPickerAccessibilityText: String { selectedCategory.map { "필터 카테고리, \($0.displayName) 선택됨" } ?? "필터 카테고리, 전체 선택됨" }
+    @discardableResult
+    public func cycleCategory() -> FilterCategory? {
+        let all: [FilterCategory?] = [nil] + FilterCategory.allCases.map { Optional($0) }
+        let index = all.firstIndex(of: selectedCategory) ?? 0
+        return setCategory(all[(index + 1) % all.count])
+    }
+    public var categorySummaryText: String { selectedCategory.map { "\($0.displayName) 필터 \(visiblePresets.count)개" } ?? "전체 필터 \(visiblePresets.count)개" }
+    public func categoryButtonTitle(for category: FilterCategory?) -> String { selectedCategory == category ? "✓ \(category?.displayName ?? "전체")" : (category?.displayName ?? "전체") }
     @discardableResult
     public func setSearchText(_ value: String) -> String {
         searchText = String(value.prefix(40))
@@ -206,10 +235,11 @@ public final class FavoritePresetModel: ObservableObject {
     }
 
     public var visiblePresets: [FilterPreset] {
-        let base = showsFavoritesOnly ? orderedPresets.filter { favorites.contains($0) } : orderedPresets
+        let categoryBase = selectedCategory.map { category in orderedPresets.filter { $0.category == category } } ?? orderedPresets
+        let base = showsFavoritesOnly ? categoryBase.filter { favorites.contains($0) } : categoryBase
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return base }
-        return base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) }
+        return base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) || $0.category.displayName.localizedCaseInsensitiveContains(query) || $0.category.rawValue.localizedCaseInsensitiveContains(query) }
     }
 
     public func randomPreset<G: RandomNumberGenerator>(excluding current: FilterPreset?, using generator: inout G) -> FilterPreset? {
@@ -417,6 +447,21 @@ public struct PhotoFilterAppShell: View {
                                 .accessibilityLabel(favoritePresets.clearAllAccessibilityText)
                                 .accessibilityHint("즐겨찾기한 필터를 모두 지웁니다")
                         }
+                    }
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            Button(favoritePresets.categoryButtonTitle(for: nil)) { favoritePresets.setCategory(nil) }
+                            ForEach(FilterCategory.allCases, id: \.self) { category in
+                                Button(favoritePresets.categoryButtonTitle(for: category)) { favoritePresets.setCategory(category) }
+                                    .accessibilityAddTraits(favoritePresets.selectedCategory == category ? [.isSelected] : [])
+                            }
+                        }
+                    }
+                    if favoritePresets.selectedCategory != nil || !favoritePresets.searchText.isEmpty || favoritePresets.showsFavoritesOnly {
+                        Button(favoritePresets.clearFiltersButtonTitle) { favoritePresets.clearFilters() }
+                    }
+                    if !favoritePresets.emptyCategoryMessage.isEmpty {
+                        Text(favoritePresets.emptyCategoryMessage)
                     }
                     Text(favoritePresets.resultCountText)
                         .font(.caption)
