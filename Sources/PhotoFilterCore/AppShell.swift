@@ -468,6 +468,9 @@ public struct PhotoFilterAppShell: View {
                             if let category = favoritePresets.selectedCategory {
                                 Button(favoritePresets.toggleAllFavoritesTitle(in: category)) { favoritePresets.toggleAllFavorites(in: category) }
                                 Text(favoritePresets.favoriteProgressText(in: category))
+                                if !favoritePresets.favoriteNames(in: category).isEmpty {
+                                    Text(favoritePresets.favoriteNames(in: category))
+                                }
                             }
                         }
                     ScrollView(.horizontal, showsIndicators: false) {
