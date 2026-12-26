@@ -312,6 +312,15 @@ public final class FavoritePresetModel: ObservableObject {
     public var sortModeButtonTitle: String { "정렬 \(sortMode.displayName)" }
     public var sortModeAccessibilityText: String { "필터 정렬, 지금은 \(sortMode.displayName)예요. 누르면 \(sortMode.next.displayName)으로 바꿔요" }
 
+    @discardableResult
+    public func cycleListDensity() -> PresetListDensity {
+        listDensity = listDensity.next
+        defaults.set(listDensity.rawValue, forKey: storageKey + "-list-density")
+        return listDensity
+    }
+    public var listDensityButtonTitle: String { "목록 \(listDensity.displayName)" }
+    public var listDensityAccessibilityText: String { "필터 목록 밀도, 지금은 \(listDensity.displayName)예요. 누르면 \(listDensity.next.displayName)으로 바꿔요" }
+
     public func randomPreset<G: RandomNumberGenerator>(excluding current: FilterPreset?, using generator: inout G) -> FilterPreset? {
         visiblePresets.filter { $0 != current }.randomElement(using: &generator)
     }
@@ -569,6 +578,9 @@ public struct PhotoFilterAppShell: View {
                         Button(favoritePresets.sortModeButtonTitle) { favoritePresets.cycleSortMode() }
                             .accessibilityLabel(favoritePresets.sortModeAccessibilityText)
                             .accessibilityHint("추천 순서, 이름순, 이름 역순을 차례로 바꿉니다")
+                        Button(favoritePresets.listDensityButtonTitle) { favoritePresets.cycleListDensity() }
+                            .accessibilityLabel(favoritePresets.listDensityAccessibilityText)
+                            .accessibilityHint("필터 목록을 편하게 또는 촘촘하게 보여 줍니다")
                         if !favoritePresets.favorites.isEmpty {
                             Button(favoritePresets.clearAllButtonTitle) { favoritePresets.clearAll() }
                                 .accessibilityLabel(favoritePresets.clearAllAccessibilityText)
@@ -647,13 +659,14 @@ public struct PhotoFilterAppShell: View {
                         }
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack {
+                        HStack(spacing: favoritePresets.listDensity.spacing) {
                             ForEach(favoritePresets.visiblePresets, id: \.self) { preset in
                                 Button("\(editor.isPresetSelected(preset) ? "✓ " : "")\(favoritePresets.isFavorite(preset) ? "★ " : "")\(preset.categoryBadgeText)") {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                     recentPresets.record(preset)
                                     favoritePresets.recordCurrentSearchTerm()
                                 }
+                                .font(.system(size: favoritePresets.listDensity.fontSize))
                                 .accessibilityLabel(favoritePresets.accessibilityText(for: preset, isCurrent: editor.isPresetSelected(preset)))
                                 .accessibilityAddTraits(editor.isPresetSelected(preset) ? .isSelected : [])
                                 .accessibilityHint("필터를 사진에 적용합니다")
