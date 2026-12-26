@@ -417,7 +417,7 @@ public struct PhotoFilterAppShell: View {
                         }
                     }
                     HStack {
-                        TextField("필터 검색", text: Binding(get: { favoritePresets.searchText }, set: { favoritePresets.setSearchText($0) }))
+                        TextField(favoritePresets.categorySearchHintText, text: Binding(get: { favoritePresets.searchText }, set: { favoritePresets.setSearchText($0) }))
                             .accessibilityLabel(favoritePresets.searchAccessibilityText)
                             .accessibilityHint("필터 이름으로 목록을 좁힙니다")
                         if !favoritePresets.searchText.isEmpty {
