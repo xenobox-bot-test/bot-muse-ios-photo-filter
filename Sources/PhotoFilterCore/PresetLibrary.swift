@@ -165,7 +165,7 @@ public struct PhotoLibrary: Equatable, Sendable {
     public func search(_ query: String) -> [PhotoItem] {
         let normalized = String(query.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "#")).prefix(120))
         guard !normalized.isEmpty else { return photos }
-        let terms = normalized.split(whereSeparator: { $0.isWhitespace || $0 == "," || $0 == "~" || $0 == "@" || $0 == "-" || $0 == "_" || $0 == "." || $0 == ":" || $0 == "+" || $0 == "&" || $0 == "|" || $0 == "/" || $0 == ";" }).map { String($0.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) }.filter { !$0.isEmpty }
+        let terms = normalized.split(whereSeparator: { $0.isWhitespace || $0 == "," || $0 == "%" || $0 == "~" || $0 == "@" || $0 == "-" || $0 == "_" || $0 == "." || $0 == ":" || $0 == "+" || $0 == "&" || $0 == "|" || $0 == "/" || $0 == ";" }).map { String($0.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) }.filter { !$0.isEmpty }
         return photos.filter { photo in terms.allSatisfy { term in photo.title.localizedCaseInsensitiveContains(term) || photo.album.localizedCaseInsensitiveContains(term) || photo.tags.contains { $0.localizedCaseInsensitiveContains(term) } } }
     }
 
