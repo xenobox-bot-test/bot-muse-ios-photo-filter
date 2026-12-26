@@ -459,7 +459,7 @@ public struct PhotoFilterAppShell: View {
                         .accessibilityLabel(favoritePresets.randomAccessibilityText(excluding: editor.selectedPreset))
                         .accessibilityHint("지금 보이는 필터 중에서 하나를 골라 적용합니다")
                         if let category = favoritePresets.selectedCategory {
-                            Button("이 카테고리 무작위") {
+                            Button("이 카테고리 무작위 \(category.presets.count)개 중") {
                                 if let preset = category.randomPreset(excluding: editor.selectedPreset) {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                     recentPresets.record(preset)
