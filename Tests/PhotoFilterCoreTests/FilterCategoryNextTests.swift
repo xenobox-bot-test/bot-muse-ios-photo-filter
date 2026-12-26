@@ -3,6 +3,7 @@ import XCTest
 final class FilterCategoryNextTests: XCTestCase {
     func testNext() {
         XCTAssertEqual(FilterCategory.basic.nextCategory, .mood)
-        XCTAssertEqual(FilterCategory.tree.nextCategory, .basic)
+        XCTAssertNil(FilterCategory.tree.nextCategory)
+        XCTAssertEqual(FilterCategory.tree.nextCategoryName, "전체")
     }
 }
