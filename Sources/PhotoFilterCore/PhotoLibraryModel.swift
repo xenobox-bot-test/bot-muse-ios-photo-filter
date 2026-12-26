@@ -180,6 +180,37 @@ public final class PhotoLibraryModel: ObservableObject {
     }
 
     @discardableResult
+    public func duplicate(_ photo: PhotoItem) -> Bool {
+        guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else {
+            errorMessage = "복제할 사진을 찾을 수 없어요"
+            return false
+        }
+        guard library.photos.count < maxPhotoCount else {
+            errorMessage = "사진 정보는 최대 \(maxPhotoCount)개까지 저장할 수 있어요"
+            return false
+        }
+        let original = library.photos[index]
+        let taken = Set(library.photos.filter { $0.album.localizedCaseInsensitiveCompare(original.album) == .orderedSame }.map { $0.title.lowercased() })
+        var number = 1
+        var title = ""
+        while title.isEmpty {
+            let suffix = number == 1 ? " 복사본" : " 복사본 \(number)"
+            let candidate = String(original.title.prefix(max(1, 120 - suffix.count))) + suffix
+            if !taken.contains(candidate.lowercased()) {
+                title = candidate
+            } else {
+                number += 1
+            }
+        }
+        library.photos.insert(PhotoItem(title: title, album: original.album, tags: original.tags, rating: original.rating), at: index + 1)
+        return persist()
+    }
+
+    public func duplicateButtonTitle(for photo: PhotoItem) -> String {
+        "\(photo.title) 복제"
+    }
+
+    @discardableResult
     public func setRating(_ photo: PhotoItem, rating: Int) -> Bool {
         guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else { return false }
         let clean = PhotoItem.normalizedRating(rating)
@@ -231,7 +262,7 @@ public struct PhotoLibraryManagerView: View {
             Text(model.photoErrorText)
             Text(model.photoSummaryText)
             Text(model.photoFullSummaryText)
-            PhotoLibraryView(library: model.library) { photo, star in model.setRating(photo, rating: star) }
+            PhotoLibraryView(library: model.library, onRatingChange: { photo, star in model.setRating(photo, rating: star) }, onDuplicate: { photo in model.duplicate(photo) })
         }
     }
 }
