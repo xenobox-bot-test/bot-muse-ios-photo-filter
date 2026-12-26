@@ -388,6 +388,7 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityHint("필터 강도를 100%로 되돌립니다")
                     }
                     if !recentPresets.recent.isEmpty {
+                        Text(recentPresets.recentCategorySummaryText)
                         Button(recentPresets.visibilityButtonTitle) { recentPresets.toggleVisibility() }
                             .accessibilityHint("최근 사용한 필터 목록을 보이거나 숨깁니다")
                     }
