@@ -2660,6 +2660,8 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityHint("JPEG 품질을 10% 낮춥니다")
                 Button("품질 높이기") { model.stepJPEGQuality(by: 0.1) }
                     .accessibilityHint("JPEG 품질을 10% 높입니다")
+                Button("품질 기본값 90%") { model.setJPEGQuality(0.9) }
+                    .accessibilityHint("JPEG 품질을 기본값 90%로 되돌립니다")
             }
             HStack {
                 Button(model.exportButtonTitle(for: "PNG")) { model.exportToFile(format: .png) }
