@@ -397,6 +397,9 @@ public struct PhotoFilterAppShell: View {
                     }
                     if !recentPresets.recent.isEmpty {
                         Text(recentPresets.recentCategorySummaryText)
+                        if let category = favoritePresets.selectedCategory, recentPresets.recentCount(in: category) > 0 {
+                            Button("이 카테고리 최근 사용 지우기") { recentPresets.clearRecent(in: category) }
+                        }
                         if let category = recentPresets.mostUsedRecentCategory {
                             Text("자주 쓰는 카테고리 \(category.displayName)")
                         }
