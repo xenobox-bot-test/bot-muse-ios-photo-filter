@@ -510,7 +510,7 @@ public struct PhotoFilterAppShell: View {
                             Button("이전 카테고리 \(favoritePresets.selectedCategory?.previousCategoryName ?? FilterCategory.tree.displayName)") { favoritePresets.cycleCategoryBackward() }
                                 .accessibilityLabel("이전 카테고리 \(favoritePresets.selectedCategory?.previousCategoryName ?? FilterCategory.tree.displayName)")
                             if let category = favoritePresets.selectedCategory {
-                                Button("전체 카테고리 보기") { favoritePresets.setCategory(nil) }
+                                Button("전체 카테고리 보기 \(FilterPreset.allCases.count)개") { favoritePresets.setCategory(nil) }
                                     .accessibilityLabel("전체 카테고리 보기")
                                 Button(favoritePresets.toggleAllFavoritesTitle(in: category)) { favoritePresets.toggleAllFavorites(in: category) }
                                 Text(favoritePresets.favoriteProgressText(in: category))
