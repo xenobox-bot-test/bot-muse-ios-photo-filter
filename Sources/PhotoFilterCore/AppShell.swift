@@ -282,8 +282,8 @@ public final class RecentPresetModel: ObservableObject {
     private let storageKey: String
     private var limitStorageKey: String { storageKey + "-limit" }
     public func accessibilityText(for preset: FilterPreset) -> String { accessibilityText(for: preset, isCurrent: false) }
-    public func accessibilityText(for preset: FilterPreset, isCurrent: Bool) -> String { isCurrent ? "최근 사용 필터 \(preset.displayName), 현재 선택됨" : "최근 사용 필터 \(preset.displayName)" }
-    public func buttonTitle(for preset: FilterPreset, isCurrent: Bool) -> String { isCurrent ? "✓ \(preset.displayName)" : preset.displayName }
+    public func accessibilityText(for preset: FilterPreset, isCurrent: Bool) -> String { isCurrent ? "최근 사용 필터 \(preset.categoryBadgeText), 현재 선택됨" : "최근 사용 필터 \(preset.categoryBadgeText)" }
+    public func buttonTitle(for preset: FilterPreset, isCurrent: Bool) -> String { isCurrent ? "✓ \(preset.categoryBadgeText)" : preset.categoryBadgeText }
 
     public init(defaults: UserDefaults = .standard, storageKey: String = "recent-presets", limit: Int = 3) {
         self.defaults = defaults
@@ -397,6 +397,9 @@ public struct PhotoFilterAppShell: View {
                     }
                     if !recentPresets.recent.isEmpty {
                         Text(recentPresets.recentCategorySummaryText)
+                        if let category = favoritePresets.selectedCategory, recentPresets.recentCount(in: category) > 0 {
+                            Button("이 카테고리 최근 사용 지우기") { recentPresets.clearRecent(in: category) }
+                        }
                         if let category = recentPresets.mostUsedRecentCategory {
                             Text("자주 쓰는 카테고리 \(category.displayName)")
                         }
