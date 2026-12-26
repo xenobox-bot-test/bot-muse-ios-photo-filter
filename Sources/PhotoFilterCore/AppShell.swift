@@ -119,7 +119,7 @@ public final class FavoritePresetModel: ObservableObject {
         favorites = Set(rawValues.compactMap(FilterPreset.init(rawValue:)))
         sortsFavoritesFirst = defaults.object(forKey: storageKey + "-sorts-favorites-first") as? Bool ?? true
         showsFavoritesOnly = defaults.object(forKey: storageKey + "-shows-favorites-only") as? Bool ?? false
-        searchText = String((defaults.string(forKey: storageKey + "-search-text") ?? "").prefix(40))
+        searchText = String((defaults.string(forKey: storageKey + "-search-text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
         selectedCategory = defaults.string(forKey: storageKey + "-category").flatMap(FilterCategory.init(rawValue:))
     }
 
