@@ -110,6 +110,7 @@ public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var sortMode: PresetSortMode
     @Published public private(set) var recentSearchTerms: [String]
     @Published public private(set) var hidesOriginalPreset: Bool
+    @Published public private(set) var listDensity: PresetListDensity
     private let defaults: UserDefaults
     private let storageKey: String
     private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
@@ -131,6 +132,7 @@ public final class FavoritePresetModel: ObservableObject {
             .filter { !$0.isEmpty && seenTerms.insert($0.lowercased()).inserted }
             .prefix(5))
         hidesOriginalPreset = defaults.object(forKey: storageKey + "-hides-original-preset") as? Bool ?? false
+        listDensity = defaults.string(forKey: storageKey + "-list-density").flatMap(PresetListDensity.init(rawValue:)) ?? .comfortable
     }
 
     @discardableResult
