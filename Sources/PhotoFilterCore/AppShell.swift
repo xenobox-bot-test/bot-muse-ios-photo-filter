@@ -107,6 +107,7 @@ public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var showsFavoritesOnly: Bool
     @Published public private(set) var searchText: String
     @Published public private(set) var selectedCategory: FilterCategory?
+    @Published public private(set) var sortMode: PresetSortMode
     private let defaults: UserDefaults
     private let storageKey: String
     private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
@@ -121,6 +122,7 @@ public final class FavoritePresetModel: ObservableObject {
         showsFavoritesOnly = defaults.object(forKey: storageKey + "-shows-favorites-only") as? Bool ?? false
         searchText = String((defaults.string(forKey: storageKey + "-search-text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
         selectedCategory = defaults.string(forKey: storageKey + "-category").flatMap(FilterCategory.init(rawValue:))
+        sortMode = defaults.string(forKey: storageKey + "-sort-mode").flatMap(PresetSortMode.init(rawValue:)) ?? .recommended
     }
 
     @discardableResult
@@ -244,9 +246,30 @@ public final class FavoritePresetModel: ObservableObject {
         let categoryBase = selectedCategory.map { category in orderedPresets.filter { $0.category == category } } ?? orderedPresets
         let base = showsFavoritesOnly ? categoryBase.filter { favorites.contains($0) } : categoryBase
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return base }
-        return base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) || $0.category.displayName.localizedCaseInsensitiveContains(query) || $0.category.rawValue.localizedCaseInsensitiveContains(query) }
+        guard !query.isEmpty else { return sortedByName(base) }
+        return sortedByName(base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) || $0.category.displayName.localizedCaseInsensitiveContains(query) || $0.category.rawValue.localizedCaseInsensitiveContains(query) })
     }
+
+    private func sortedByName(_ presets: [FilterPreset]) -> [FilterPreset] {
+        guard sortMode != .recommended else { return presets }
+        let ascending = presets.sorted {
+            let order = $0.displayName.localizedCompare($1.displayName)
+            if order != .orderedSame { return order == .orderedAscending }
+            return $0.rawValue < $1.rawValue
+        }
+        let sorted = sortMode == .nameAscending ? ascending : Array(ascending.reversed())
+        guard sortsFavoritesFirst else { return sorted }
+        return sorted.filter { favorites.contains($0) } + sorted.filter { !favorites.contains($0) }
+    }
+
+    @discardableResult
+    public func cycleSortMode() -> PresetSortMode {
+        sortMode = sortMode.next
+        defaults.set(sortMode.rawValue, forKey: storageKey + "-sort-mode")
+        return sortMode
+    }
+    public var sortModeButtonTitle: String { "정렬 \(sortMode.displayName)" }
+    public var sortModeAccessibilityText: String { "필터 정렬, 지금은 \(sortMode.displayName)예요. 누르면 \(sortMode.next.displayName)으로 바꿔요" }
 
     public func randomPreset<G: RandomNumberGenerator>(excluding current: FilterPreset?, using generator: inout G) -> FilterPreset? {
         visiblePresets.filter { $0 != current }.randomElement(using: &generator)
@@ -484,6 +507,9 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityAddTraits(favoritePresets.sortsFavoritesFirst ? [.isSelected] : [])
                             .accessibilityLabel(favoritePresets.sortFavoritesFirstAccessibilityText)
                             .accessibilityHint("즐겨찾기 필터를 앞에 둘지 바꿉니다")
+                        Button(favoritePresets.sortModeButtonTitle) { favoritePresets.cycleSortMode() }
+                            .accessibilityLabel(favoritePresets.sortModeAccessibilityText)
+                            .accessibilityHint("추천 순서, 이름순, 이름 역순을 차례로 바꿉니다")
                         if !favoritePresets.favorites.isEmpty {
                             Button(favoritePresets.clearAllButtonTitle) { favoritePresets.clearAll() }
                                 .accessibilityLabel(favoritePresets.clearAllAccessibilityText)
