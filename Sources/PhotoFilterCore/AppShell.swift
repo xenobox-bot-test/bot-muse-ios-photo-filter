@@ -498,7 +498,7 @@ public struct PhotoFilterAppShell: View {
                         .font(.caption)
                         .accessibilityLabel("보이는 \(favoritePresets.categorySummaryText)")
                         if let category = favoritePresets.selectedCategory {
-                            Text(category.presetNamesText)
+                            Text(category.presetNamesShortText)
                                 .accessibilityLabel("\(category.displayName) 필터 목록")
                         }
                     if !favoritePresets.emptySearchMessage.isEmpty {
