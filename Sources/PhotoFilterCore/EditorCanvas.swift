@@ -2046,7 +2046,7 @@ public final class PhotoEditorModel: ObservableObject {
 
     @discardableResult
     public func setExportBaseName(_ value: String) -> String {
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: "\\", with: "-")
         let newBaseName = trimmed.isEmpty ? "photo-filter" : String(trimmed.prefix(40))
         if newBaseName != exportBaseName {
             exportBaseName = newBaseName
