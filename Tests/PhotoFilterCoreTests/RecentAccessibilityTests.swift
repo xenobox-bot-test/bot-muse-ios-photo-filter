@@ -7,6 +7,6 @@ final class RecentAccessibilityTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "recent-accessibility")!
         defaults.removePersistentDomain(forName: "recent-accessibility")
         let model = RecentPresetModel(defaults: defaults)
-        XCTAssertEqual(model.accessibilityText(for: .vivid), "최근 사용 필터 선명하게")
+        XCTAssertEqual(model.accessibilityText(for: .vivid), "최근 사용 필터 [기본] 선명하게")
     }
 }
