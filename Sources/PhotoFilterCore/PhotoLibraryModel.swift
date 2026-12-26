@@ -140,7 +140,7 @@ public final class PhotoLibraryModel: ObservableObject {
         }
         guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else { return false }
         guard library.photos[index].title != clean else { return false }
-        guard !library.photos.contains(where: { $0.id != photo.id && $0.title == clean && $0.album == library.photos[index].album }) else {
+        guard !library.photos.contains(where: { $0.id != photo.id && $0.title.localizedCaseInsensitiveCompare(clean) == .orderedSame && $0.album == library.photos[index].album }) else {
             errorMessage = "같은 제목의 사진이 이미 있어요"
             return false
         }
