@@ -215,7 +215,7 @@ public final class FavoritePresetModel: ObservableObject {
     public func categoryButtonTitle(for category: FilterCategory?) -> String { selectedCategory == category ? "✓ \(category?.displayName ?? "전체")" : (category?.displayName ?? "전체") }
     @discardableResult
     public func setSearchText(_ value: String) -> String {
-        searchText = String(value.prefix(40))
+        searchText = String(value.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
         defaults.set(searchText, forKey: storageKey + "-search-text")
         return searchText
     }
