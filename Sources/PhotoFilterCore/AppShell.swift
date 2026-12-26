@@ -499,7 +499,7 @@ public struct PhotoFilterAppShell: View {
                                     .font(.caption)
                                     .accessibilityLabel(preset.categoryAccessibilityText)
                             }
-                            Button("카테고리 바꾸기 \(favoritePresets.selectedCategory?.displayName ?? "전체")") { favoritePresets.cycleCategory() }
+                            Button("카테고리 바꾸기 \(favoritePresets.selectedCategory?.displayName ?? "전체")에서 \(favoritePresets.selectedCategory?.nextCategoryName ?? FilterCategory.basic.displayName)") { favoritePresets.cycleCategory() }
                                 .accessibilityLabel(favoritePresets.categoryPickerAccessibilityText)
                             if let category = favoritePresets.selectedCategory {
                                 Button(favoritePresets.toggleAllFavoritesTitle(in: category)) { favoritePresets.toggleAllFavorites(in: category) }
