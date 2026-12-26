@@ -465,7 +465,7 @@ public struct PhotoFilterAppShell: View {
                                     recentPresets.record(preset)
                                 }
                             }
-                            .accessibilityLabel("이 카테고리 무작위 필터")
+                            .accessibilityLabel("이 카테고리 무작위 필터 \(category.presets.count)개 중")
                         }
                         Button(favoritePresets.favoritesOnlyButtonTitle) { favoritePresets.toggleFavoritesOnly() }
                             .accessibilityAddTraits(favoritePresets.showsFavoritesOnly ? [.isSelected] : [])
