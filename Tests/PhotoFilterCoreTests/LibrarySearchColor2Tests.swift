@@ -1,3 +1,3 @@
 import XCTest
 @testable import PhotoFilterCore
-final class LibrarySearchColor2Tests: XCTestCase { func testSearch() { var library = PhotoLibrary(); library.add(title: "Oak", album: "Nature", tagsText: "trees"); XCTAssertEqual(library.search("nature").count, 1) } }
+final class LibrarySearchColor2Tests: XCTestCase { func testSearch() { let library = PhotoLibrary(photos: [PhotoItem(title: "Oak", album: "Nature", tags: ["trees"])]); XCTAssertEqual(library.search("nature").count, 1) } }
