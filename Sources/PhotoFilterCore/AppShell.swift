@@ -232,7 +232,7 @@ public final class FavoritePresetModel: ObservableObject {
         return query.isEmpty ? "검색 지우기" : "'\(query)' 검색 지우기"
     }
     public var searchAccessibilityText: String {
-        searchText.isEmpty ? "필터 검색, 입력 없음" : "필터 검색, \(searchText)"
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "필터 검색, 입력 없음" : "필터 검색, \(searchText.trimmingCharacters(in: .whitespacesAndNewlines))"
     }
 
     public var resultCountText: String { "필터 \(visiblePresets.count)개" }
