@@ -452,7 +452,7 @@ public struct PhotoFilterAppShell: View {
                         HStack {
                             Button(favoritePresets.categoryButtonTitle(for: nil)) { favoritePresets.setCategory(nil) }
                             ForEach(FilterCategory.allCases, id: \.self) { category in
-                                Button(favoritePresets.categoryButtonTitle(for: category)) { favoritePresets.setCategory(category) }
+                                Button(favoritePresets.favoriteCount(in: category) > 0 ? "\(favoritePresets.categoryButtonTitle(for: category)) ★\(favoritePresets.favoriteCount(in: category))" : favoritePresets.categoryButtonTitle(for: category)) { favoritePresets.setCategory(category) }
                                     .accessibilityAddTraits(favoritePresets.selectedCategory == category ? [.isSelected] : [])
                             }
                         }
