@@ -9,14 +9,14 @@ final class EditorAccessibilitySummaryTests: XCTestCase {
     }
 
     func testDefaultAccessibilitySummaryText() {
-        XCTAssertEqual(makeModel().accessibilitySummaryText, "편집 중인 사진, 40 x 20, 비교 50%, 노출 0.0 · 대비 1.0 · 채도 1.0, 크롭 없음")
+        XCTAssertEqual(makeModel().accessibilitySummaryText, "편집 중인 사진, 40 x 20, 비교 50%, 삼분할 격자 꺼짐, 노출 0.0 · 대비 1.0 · 채도 1.0, 크롭 없음")
     }
 
     func testAccessibilitySummaryTextAfterCropAndComparisonChange() {
         let model = makeModel()
         model.cropToCenterSquare()
         model.setComparisonFraction(0.25)
-        XCTAssertEqual(model.accessibilitySummaryText, "편집 중인 사진, 20 x 20, 비교 25%, 노출 0.0 · 대비 1.0 · 채도 1.0, 크롭 적용")
+        XCTAssertEqual(model.accessibilitySummaryText, "편집 중인 사진, 20 x 20, 비교 25%, 삼분할 격자 꺼짐, 노출 0.0 · 대비 1.0 · 채도 1.0, 크롭 적용")
     }
 
     func testAccessibilitySummaryTextAfterPreset() {

@@ -8,6 +8,7 @@ public final class PhotoEditorModel: ObservableObject {
         didSet { clearExport() }
     }
     @Published public private(set) var comparisonFraction: Double
+    @Published public private(set) var showsCompositionGrid: Bool
     @Published public private(set) var quarterTurns: Int {
         didSet { clearExport() }
     }
@@ -31,11 +32,12 @@ public final class PhotoEditorModel: ObservableObject {
     private let context = CIContext()
     private let defaults: UserDefaults?
 
-    public init(original: CIImage, settings: FilterSettings = .identity, comparisonFraction: Double? = nil, defaults: UserDefaults? = nil) {
+    public init(original: CIImage, settings: FilterSettings = .identity, comparisonFraction: Double? = nil, showsCompositionGrid: Bool? = nil, defaults: UserDefaults? = nil) {
         self.original = original
         self.settings = settings
         let storedComparison = defaults?.object(forKey: "comparison-fraction") as? Double
         self.comparisonFraction = Self.clamped(comparisonFraction ?? storedComparison ?? 0.5, fallback: 0.5, range: 0...1)
+        self.showsCompositionGrid = showsCompositionGrid ?? defaults?.bool(forKey: "composition-grid-visible") ?? false
         self.quarterTurns = 0
         self.cropRect = nil
         self.history = EditHistory(current: EditState(settings: settings))
@@ -69,7 +71,7 @@ public final class PhotoEditorModel: ObservableObject {
     }
 
     public var accessibilitySummaryText: String {
-        AccessibilityText.bounded("편집 중인 사진, \(editedDimensionText), 비교 \(comparisonPercentText), \(settingsSummaryText), \(cropStatusText)")
+        AccessibilityText.bounded("편집 중인 사진, \(editedDimensionText), 비교 \(comparisonPercentText), \(compositionGridStatusText), \(settingsSummaryText), \(cropStatusText)")
     }
 
     public var comparisonPercent: Int { Int((comparisonFraction * 100).rounded()) }
@@ -2216,8 +2218,41 @@ public final class PhotoEditorModel: ObservableObject {
     @discardableResult
     public func showComparisonCenter() -> Double { setComparisonFraction(0.5) }
 
+    public var compositionGridStatusText: String { showsCompositionGrid ? "삼분할 격자 켜짐" : "삼분할 격자 꺼짐" }
+    public var compositionGridButtonTitle: String { showsCompositionGrid ? "✓ 삼분할 격자" : "삼분할 격자" }
+    public var compositionGridAccessibilityText: String { showsCompositionGrid ? "삼분할 격자 가이드 끄기, 지금 켜져 있어요" : "삼분할 격자 가이드 켜기, 지금 꺼져 있어요" }
+
+    @discardableResult
+    public func setShowsCompositionGrid(_ value: Bool) -> Bool {
+        showsCompositionGrid = value
+        defaults?.set(value, forKey: "composition-grid-visible")
+        return showsCompositionGrid
+    }
+
+    @discardableResult
+    public func toggleCompositionGrid() -> Bool {
+        setShowsCompositionGrid(!showsCompositionGrid)
+    }
+
     public func render(_ image: CIImage) -> CGImage? {
         context.createCGImage(image, from: image.extent)
+    }
+}
+
+public struct CompositionGridGuide: Shape {
+    public init() {}
+
+    public func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for fraction in [1.0 / 3.0, 2.0 / 3.0] {
+            let x = rect.minX + rect.width * fraction
+            path.move(to: CGPoint(x: x, y: rect.minY))
+            path.addLine(to: CGPoint(x: x, y: rect.maxY))
+            let y = rect.minY + rect.height * fraction
+            path.move(to: CGPoint(x: rect.minX, y: y))
+            path.addLine(to: CGPoint(x: rect.maxX, y: y))
+        }
+        return path
     }
 }
 
@@ -2240,6 +2275,12 @@ public struct PhotoEditorCanvas: View {
                         .fill(Color.white)
                         .frame(width: 2)
                         .offset(x: geometry.size.width * model.comparisonFraction)
+                    if model.showsCompositionGrid {
+                        CompositionGridGuide()
+                            .stroke(Color.white.opacity(0.85), lineWidth: 1)
+                            .shadow(color: Color.black.opacity(0.55), radius: 1)
+                            .allowsHitTesting(false)
+                    }
                 }
             }
             .aspectRatio(4 / 3, contentMode: .fit)
@@ -2551,6 +2592,10 @@ public struct PhotoEditorCanvas: View {
                     .accessibilityHint("원본 비교 비율을 10% 낮춥니다")
                 Button("비교 높이기") { model.stepComparisonFraction(by: 0.1) }
                     .accessibilityHint("원본 비교 비율을 10% 높입니다")
+                Button(model.compositionGridButtonTitle) { model.toggleCompositionGrid() }
+                    .accessibilityAddTraits(model.showsCompositionGrid ? [.isSelected] : [])
+                    .accessibilityLabel(model.compositionGridAccessibilityText)
+                    .accessibilityHint("사진 위에 구도를 맞추는 삼분할 선을 보이거나 숨깁니다")
             }
             Text(model.currentPresetText)
                 .accessibilityLabel(model.currentPresetAccessibilityText)
