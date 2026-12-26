@@ -397,7 +397,7 @@ public struct PhotoFilterAppShell: View {
                     }
                     if !recentPresets.recent.isEmpty {
                         Text(recentPresets.recentCategorySummaryText)
-                        if let category = favoritePresets.selectedCategory, !recentPresets.recentNames(in: category).isEmpty {
+                        if recentPresets.isVisible, let category = favoritePresets.selectedCategory, !recentPresets.recentNames(in: category).isEmpty {
                             Text(recentPresets.recentNames(in: category))
                         }
                         if let category = favoritePresets.selectedCategory, recentPresets.recentCount(in: category) > 0 {
