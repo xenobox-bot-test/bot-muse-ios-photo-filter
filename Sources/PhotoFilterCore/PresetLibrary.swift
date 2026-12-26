@@ -136,7 +136,7 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
     }
 
     private static func normalizedTags(_ tags: [String]) -> [String] {
-        Array(Set(tags.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().prefix(40)) }.filter { !$0.isEmpty })).sorted().prefix(20).map { $0 }
+        Array(Set(tags.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "#")).lowercased().prefix(40)) }.filter { !$0.isEmpty })).sorted().prefix(20).map { $0 }
     }
 }
 
