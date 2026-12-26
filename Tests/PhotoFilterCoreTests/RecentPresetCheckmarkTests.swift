@@ -7,7 +7,7 @@ final class RecentPresetCheckmarkTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "RecentPresetCheckmarkTests")!
         defaults.removePersistentDomain(forName: "RecentPresetCheckmarkTests")
         let model = RecentPresetModel(defaults: defaults)
-        XCTAssertEqual(model.buttonTitle(for: .vivid, isCurrent: true), "✓ 선명하게")
-        XCTAssertEqual(model.buttonTitle(for: .vivid, isCurrent: false), "선명하게")
+        XCTAssertEqual(model.buttonTitle(for: .vivid, isCurrent: true), "✓ [기본] 선명하게")
+        XCTAssertEqual(model.buttonTitle(for: .vivid, isCurrent: false), "[기본] 선명하게")
     }
 }
