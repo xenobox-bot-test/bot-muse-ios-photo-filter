@@ -453,6 +453,9 @@ public struct PhotoFilterAppShell: View {
                             Button(favoritePresets.clearSearchButtonTitle) { favoritePresets.clearSearch() }
                                 .accessibilityHint("검색어를 지우고 전체 필터를 보여 줍니다")
                         }
+                        if let preset = editor.lastAppliedPreset {
+                            Button("최근 필터 검색 \(preset.displayName)") { favoritePresets.setSearchText(preset.displayName) }
+                        }
                     }
                     HStack {
                         Button(favoritePresets.randomButtonTitle(excluding: editor.selectedPreset)) {
