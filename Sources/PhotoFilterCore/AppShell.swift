@@ -140,7 +140,7 @@ public final class FavoritePresetModel: ObservableObject {
     }
 
     public func isFavorite(_ preset: FilterPreset) -> Bool { favorites.contains(preset) }
-    public func accessibilityText(for preset: FilterPreset) -> String { isFavorite(preset) ? "즐겨찾기 필터 \(preset.displayName)" : "필터 \(preset.displayName)" }
+    public func accessibilityText(for preset: FilterPreset) -> String { isFavorite(preset) ? "즐겨찾기 필터 \(preset.categoryBadgeText)" : "필터 \(preset.categoryBadgeText)" }
     public func accessibilityText(for preset: FilterPreset, isCurrent: Bool) -> String { isCurrent ? "\(accessibilityText(for: preset)), 지금 선택돼 있어요" : accessibilityText(for: preset) }
     public func favoriteToggleAccessibilityText(for preset: FilterPreset) -> String { isFavorite(preset) ? "\(preset.displayName) 즐겨찾기 해제" : "\(preset.displayName) 즐겨찾기 추가" }
     public func favoriteToggleTitle(for preset: FilterPreset) -> String { isFavorite(preset) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기" }
