@@ -385,6 +385,10 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityHint("필터 강도를 10% 낮춥니다")
                         Button("강도 높이기") { presetIntensity.stepIntensity(by: 0.1); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }
                             .accessibilityHint("필터 강도를 10% 높입니다")
+                        if editor.lastAppliedPreset != nil {
+                            Button("추천 강도 적용") { editor.applyRecommendedIntensity(); if let preset = editor.lastAppliedPreset { presetIntensity.setIntensity(preset.recommendedIntensity) } }
+                                .accessibilityHint("선택한 필터의 추천 강도를 적용합니다")
+                        }
                         ForEach(PresetIntensityModel.quickPresetValues, id: \.self) { value in
                             Button(presetIntensity.quickPresetButtonTitle(for: value)) { presetIntensity.setIntensity(value); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }
                                 .accessibilityAddTraits(presetIntensity.isQuickPresetSelected(value) ? [.isSelected] : [])
