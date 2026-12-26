@@ -456,6 +456,7 @@ public struct PhotoFilterAppShell: View {
                                 .accessibilityLabel(favoritePresets.categoryPickerAccessibilityText)
                             if let category = favoritePresets.selectedCategory {
                                 Button(favoritePresets.toggleAllFavoritesTitle(in: category)) { favoritePresets.toggleAllFavorites(in: category) }
+                                Text(favoritePresets.favoriteProgressText(in: category))
                             }
                         }
                     ScrollView(.horizontal, showsIndicators: false) {
