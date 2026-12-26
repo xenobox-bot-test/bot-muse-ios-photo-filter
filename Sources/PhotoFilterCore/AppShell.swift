@@ -475,7 +475,7 @@ public struct PhotoFilterAppShell: View {
                                 Button(favoritePresets.toggleAllFavoritesTitle(in: category)) { favoritePresets.toggleAllFavorites(in: category) }
                                 Text(favoritePresets.favoriteProgressText(in: category))
                                 if !favoritePresets.favoriteNames(in: category).isEmpty {
-                                    Text(favoritePresets.favoriteNames(in: category))
+                                    Text(favoritePresets.favoriteNamesShort(in: category))
                                 }
                             }
                         }
