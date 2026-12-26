@@ -330,6 +330,14 @@ public final class RecentPresetModel: ObservableObject {
         defaults.removeObject(forKey: storageKey)
         return true
     }
+    @discardableResult
+    public func clearRecent(in category: FilterCategory) -> Bool {
+        let before = recent.count
+        recent.removeAll { $0.category == category }
+        guard recent.count != before else { return false }
+        defaults.set(recent.map(\.rawValue), forKey: storageKey)
+        return true
+    }
 }
 
 public struct PhotoFilterAppShell: View {
