@@ -453,6 +453,21 @@ public struct PhotoFilterAppShell: View {
                         .font(.subheadline)
                         .accessibilityLabel(editor.currentPresetAccessibilityText)
                         .accessibilityHint("지금 적용된 필터를 알려줍니다")
+                    if let recommendation = editor.autoEnhanceRecommendation {
+                        VStack {
+                            Text(recommendation.summaryText)
+                                .font(.caption)
+                                .accessibilityLabel(recommendation.summaryText)
+                            Button(recommendation.buttonTitle) {
+                                if let applied = editor.applyAutoEnhanceRecommendation() {
+                                    presetIntensity.setIntensity(applied.intensity)
+                                    recentPresets.record(applied.preset)
+                                }
+                            }
+                            .accessibilityLabel(recommendation.accessibilityText)
+                            .accessibilityHint("사진 밝기에 맞는 추천 필터를 한 번에 적용합니다")
+                        }
+                    }
                     HStack {
                         Text("필터 강도")
                         Slider(value: Binding(get: { presetIntensity.intensity }, set: { presetIntensity.setIntensity($0); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }), in: 0...1)
