@@ -494,6 +494,11 @@ public struct PhotoFilterAppShell: View {
                                 Button(editor.lastAppliedPreset == last ? "✓ 마지막 \(last.displayName)" : "마지막 \(last.displayName)") { editor.applyPreset(last, intensity: presetIntensity.intensity); recentPresets.record(last) }
                                     .accessibilityLabel("마지막 필터 \(last.displayName)")
                             }
+                            if let preset = editor.lastAppliedPreset {
+                                Text(preset.positionInCategoryText)
+                                    .font(.caption)
+                                    .accessibilityLabel(preset.categoryAccessibilityText)
+                            }
                             Button("카테고리 바꾸기") { favoritePresets.cycleCategory() }
                                 .accessibilityLabel(favoritePresets.categoryPickerAccessibilityText)
                             if let category = favoritePresets.selectedCategory {
