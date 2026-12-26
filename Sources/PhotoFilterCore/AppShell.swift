@@ -495,11 +495,11 @@ public struct PhotoFilterAppShell: View {
                         Text(favoritePresets.emptyCategoryMessage)
                     }
                     Text(favoritePresets.visibleCategorySummaryText)
+                        .font(.caption)
+                        .accessibilityLabel("보이는 \(favoritePresets.categorySummaryText)")
                         if let category = favoritePresets.selectedCategory {
                             Text(category.presetNamesText)
                         }
-                        .font(.caption)
-                        .accessibilityLabel("보이는 \(favoritePresets.categorySummaryText)")
                     if !favoritePresets.emptySearchMessage.isEmpty {
                         HStack {
                             Text(favoritePresets.emptySearchMessage)
