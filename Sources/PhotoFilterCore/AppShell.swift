@@ -399,6 +399,7 @@ public struct PhotoFilterAppShell: View {
                         Text(recentPresets.recentCategorySummaryText)
                         if recentPresets.isVisible, let category = favoritePresets.selectedCategory, !recentPresets.recentNames(in: category).isEmpty {
                             Text(recentPresets.recentNamesShort(in: category))
+                                .accessibilityLabel("\(category.displayName) 최근 사용 필터")
                         }
                         if let category = favoritePresets.selectedCategory, recentPresets.recentCount(in: category) > 0 {
                             Button("이 카테고리 최근 사용 지우기") { recentPresets.clearRecent(in: category) }
@@ -476,6 +477,7 @@ public struct PhotoFilterAppShell: View {
                                 Text(favoritePresets.favoriteProgressText(in: category))
                                 if !favoritePresets.favoriteNames(in: category).isEmpty {
                                     Text(favoritePresets.favoriteNamesShort(in: category))
+                                    .accessibilityLabel("\(category.displayName) 즐겨찾기 필터")
                                 }
                             }
                         }
