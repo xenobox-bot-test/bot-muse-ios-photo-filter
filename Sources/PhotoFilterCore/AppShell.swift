@@ -109,6 +109,7 @@ public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var selectedCategory: FilterCategory?
     @Published public private(set) var sortMode: PresetSortMode
     @Published public private(set) var recentSearchTerms: [String]
+    @Published public private(set) var hidesOriginalPreset: Bool
     private let defaults: UserDefaults
     private let storageKey: String
     private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
@@ -129,6 +130,7 @@ public final class FavoritePresetModel: ObservableObject {
             .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)) }
             .filter { !$0.isEmpty && seenTerms.insert($0.lowercased()).inserted }
             .prefix(5))
+        hidesOriginalPreset = defaults.object(forKey: storageKey + "-hides-original-preset") as? Bool ?? false
     }
 
     @discardableResult
@@ -199,9 +201,10 @@ public final class FavoritePresetModel: ObservableObject {
     }
     @discardableResult
     public func clearFilters() -> Bool {
-        let had = selectedCategory != nil || !searchText.isEmpty || showsFavoritesOnly
+        let had = selectedCategory != nil || !searchText.isEmpty || showsFavoritesOnly || hidesOriginalPreset
         setCategory(nil); clearSearch()
         if showsFavoritesOnly { toggleFavoritesOnly() }
+        if hidesOriginalPreset { toggleHidesOriginalPreset() }
         return had
     }
     public var clearFiltersButtonTitle: String { "필터 조건 모두 지우기" }
@@ -268,9 +271,19 @@ public final class FavoritePresetModel: ObservableObject {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && visiblePresets.isEmpty && emptyFavoritesMessage.isEmpty ? "검색 결과가 없어요" : ""
     }
 
+    @discardableResult
+    public func toggleHidesOriginalPreset() -> Bool {
+        hidesOriginalPreset.toggle()
+        defaults.set(hidesOriginalPreset, forKey: storageKey + "-hides-original-preset")
+        return hidesOriginalPreset
+    }
+    public var hidesOriginalPresetButtonTitle: String { hidesOriginalPreset ? "✓ 원본 숨김" : "원본 숨기기" }
+    public var hidesOriginalPresetAccessibilityText: String { hidesOriginalPreset ? "원본 필터 보이기, 지금은 원본을 숨기고 있어요" : "원본 필터 숨기기, 지금은 원본도 보여요" }
+
     public var visiblePresets: [FilterPreset] {
         let categoryBase = selectedCategory.map { category in orderedPresets.filter { $0.category == category } } ?? orderedPresets
-        let base = showsFavoritesOnly ? categoryBase.filter { favorites.contains($0) } : categoryBase
+        let favoriteBase = showsFavoritesOnly ? categoryBase.filter { favorites.contains($0) } : categoryBase
+        let base = hidesOriginalPreset ? favoriteBase.filter { $0 != .original } : favoriteBase
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return sortedByName(base) }
         return sortedByName(base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) || $0.category.displayName.localizedCaseInsensitiveContains(query) || $0.category.rawValue.localizedCaseInsensitiveContains(query) })
@@ -543,6 +556,10 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityAddTraits(favoritePresets.showsFavoritesOnly ? [.isSelected] : [])
                             .accessibilityLabel(favoritePresets.favoritesOnlyAccessibilityText)
                             .accessibilityHint("필터 목록 범위를 바꿉니다")
+                        Button(favoritePresets.hidesOriginalPresetButtonTitle) { favoritePresets.toggleHidesOriginalPreset() }
+                            .accessibilityAddTraits(favoritePresets.hidesOriginalPreset ? [.isSelected] : [])
+                            .accessibilityLabel(favoritePresets.hidesOriginalPresetAccessibilityText)
+                            .accessibilityHint("필터 목록에서 원본을 보이거나 숨깁니다")
                         Button(favoritePresets.sortFavoritesFirstTitle) { favoritePresets.toggleSortsFavoritesFirst() }
                             .accessibilityAddTraits(favoritePresets.sortsFavoritesFirst ? [.isSelected] : [])
                             .accessibilityLabel(favoritePresets.sortFavoritesFirstAccessibilityText)
@@ -598,7 +615,7 @@ public struct PhotoFilterAppShell: View {
                             }
                         }
                     }
-                    if favoritePresets.selectedCategory != nil || !favoritePresets.searchText.isEmpty || favoritePresets.showsFavoritesOnly {
+                    if favoritePresets.selectedCategory != nil || !favoritePresets.searchText.isEmpty || favoritePresets.showsFavoritesOnly || favoritePresets.hidesOriginalPreset {
                         Button(favoritePresets.clearFiltersButtonTitle) { favoritePresets.clearFilters() }
                     }
                     if !favoritePresets.emptyCategoryMessage.isEmpty {
