@@ -487,9 +487,9 @@ public struct PhotoFilterAppShell: View {
                             Button(editor.nextPresetTitle) { editor.applyNextPresetInCategory() }
                                 .disabled(editor.lastAppliedPreset == nil)
                             if let category = favoritePresets.selectedCategory, let first = category.firstPreset, let last = category.lastPreset {
-                                Button("처음 필터") { editor.applyPreset(first, intensity: presetIntensity.intensity); recentPresets.record(first) }
+                                Button("처음 \(first.displayName)") { editor.applyPreset(first, intensity: presetIntensity.intensity); recentPresets.record(first) }
                                     .accessibilityLabel("처음 필터 \(first.displayName)")
-                                Button("마지막 필터") { editor.applyPreset(last, intensity: presetIntensity.intensity); recentPresets.record(last) }
+                                Button("마지막 \(last.displayName)") { editor.applyPreset(last, intensity: presetIntensity.intensity); recentPresets.record(last) }
                                     .accessibilityLabel("마지막 필터 \(last.displayName)")
                             }
                             Button("카테고리 바꾸기") { favoritePresets.cycleCategory() }
