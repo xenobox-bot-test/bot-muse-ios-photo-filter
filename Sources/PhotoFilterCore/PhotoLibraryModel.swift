@@ -35,6 +35,8 @@ public final class PhotoLibraryModel: ObservableObject {
     public var photoLimitText: String { "최대 사진 \(maxPhotoCount)개" }
     public var remainingPhotoText: String { "남은 사진 \(remainingPhotoCount)개" }
     public var photoCountText: String { "사진 \(photoCount)개" }
+    public var pinnedPhotoCount: Int { library.pinnedCount }
+    public var pinnedPhotoText: String { "고정한 사진 \(pinnedPhotoCount)개" }
     public func addButtonTitle(title: String, album: String = "") -> String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanAlbum = album.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -211,6 +213,20 @@ public final class PhotoLibraryModel: ObservableObject {
     }
 
     @discardableResult
+    public func togglePin(_ photo: PhotoItem) -> Bool {
+        guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else {
+            errorMessage = "고정할 사진을 찾을 수 없어요"
+            return false
+        }
+        library.photos[index].isPinned.toggle()
+        return persist()
+    }
+
+    public func pinButtonTitle(for photo: PhotoItem) -> String {
+        photo.isPinned ? "\(photo.title) 고정 해제" : "\(photo.title) 고정"
+    }
+
+    @discardableResult
     public func setRating(_ photo: PhotoItem, rating: Int) -> Bool {
         guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else { return false }
         let clean = PhotoItem.normalizedRating(rating)
@@ -262,7 +278,10 @@ public struct PhotoLibraryManagerView: View {
             Text(model.photoErrorText)
             Text(model.photoSummaryText)
             Text(model.photoFullSummaryText)
-            PhotoLibraryView(library: model.library, onRatingChange: { photo, star in model.setRating(photo, rating: star) }, onDuplicate: { photo in model.duplicate(photo) })
+            if model.pinnedPhotoCount > 0 {
+                Text(model.pinnedPhotoText)
+            }
+            PhotoLibraryView(library: model.library, onRatingChange: { photo, star in model.setRating(photo, rating: star) }, onDuplicate: { photo in model.duplicate(photo) }, onTogglePin: { photo in model.togglePin(photo) })
         }
     }
 }
