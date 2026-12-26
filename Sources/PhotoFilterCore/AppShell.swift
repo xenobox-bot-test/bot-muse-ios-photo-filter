@@ -388,6 +388,7 @@ public struct PhotoFilterAppShell: View {
                         if let preset = editor.lastAppliedPreset, abs(editor.lastAppliedIntensity - preset.recommendedIntensity) > 0.001 {
                             Button(editor.lastAppliedPreset?.recommendedIntensityTitle ?? "추천 강도 적용") { editor.applyRecommendedIntensity(); if let preset = editor.lastAppliedPreset { presetIntensity.setIntensity(preset.recommendedIntensity) } }
                                 .accessibilityHint("선택한 필터의 추천 강도를 적용합니다")
+                                .accessibilityLabel(preset.recommendedIntensityTitle)
                         }
                         ForEach(PresetIntensityModel.quickPresetValues, id: \.self) { value in
                             Button(presetIntensity.quickPresetButtonTitle(for: value)) { presetIntensity.setIntensity(value); editor.reapplyLastPreset(intensity: presetIntensity.intensity) }
