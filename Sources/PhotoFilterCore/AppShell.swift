@@ -495,7 +495,7 @@ public struct PhotoFilterAppShell: View {
                                     .accessibilityLabel("마지막 필터 \(last.displayName)")
                             }
                             if let preset = editor.lastAppliedPreset {
-                                Text(preset.positionInCategoryText)
+                                Text("\(preset.displayName) \(preset.positionInCategoryText)")
                                     .font(.caption)
                                     .accessibilityLabel(preset.categoryAccessibilityText)
                             }
