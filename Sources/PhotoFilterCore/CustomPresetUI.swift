@@ -121,6 +121,7 @@ public final class CustomPresetModel: ObservableObject {
             return false
         }
         presets[index].name = clean
+        errorMessage = nil
         return persist()
     }
 
