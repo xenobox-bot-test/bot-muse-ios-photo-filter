@@ -534,6 +534,7 @@ public struct PhotoFilterAppShell: View {
                         Text(favoritePresets.emptyCategoryMessage)
                     }
                     Text(favoritePresets.selectedCategory?.positionText ?? "전체 카테고리")
+                            .accessibilityLabel(favoritePresets.selectedCategory?.positionText ?? "전체 카테고리")
                             Text(favoritePresets.visibleCategorySummaryText)
                         .font(.caption)
                         .accessibilityLabel("보이는 \(favoritePresets.categorySummaryText)")
