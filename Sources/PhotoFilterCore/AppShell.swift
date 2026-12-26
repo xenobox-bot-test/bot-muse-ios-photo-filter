@@ -453,6 +453,9 @@ public struct PhotoFilterAppShell: View {
                             Button("다음 필터") { editor.applyNextPresetInCategory() }
                             Button("카테고리 바꾸기") { favoritePresets.cycleCategory() }
                                 .accessibilityLabel(favoritePresets.categoryPickerAccessibilityText)
+                            if let category = favoritePresets.selectedCategory {
+                                Button(favoritePresets.toggleAllFavoritesTitle(in: category)) { favoritePresets.toggleAllFavorites(in: category) }
+                            }
                         }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
