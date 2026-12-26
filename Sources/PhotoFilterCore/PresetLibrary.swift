@@ -174,7 +174,7 @@ public struct PhotoLibrary: Equatable, Sendable {
         let normalizedAlbum = trimmedAlbum?.isEmpty == true ? nil : trimmedAlbum
         let normalizedTag = trimmedTag?.isEmpty == true ? nil : trimmedTag
         return photos.filter { photo in
-            (normalizedAlbum == nil || photo.album == normalizedAlbum) && (normalizedTag == nil || photo.tags.contains(normalizedTag!))
+            (normalizedAlbum == nil || photo.album.localizedCaseInsensitiveCompare(normalizedAlbum!) == .orderedSame) && (normalizedTag == nil || photo.tags.contains(normalizedTag!))
         }
     }
 }
