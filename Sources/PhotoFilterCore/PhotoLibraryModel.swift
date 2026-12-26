@@ -179,6 +179,16 @@ public final class PhotoLibraryModel: ObservableObject {
         return persist()
     }
 
+    @discardableResult
+    public func setRating(_ photo: PhotoItem, rating: Int) -> Bool {
+        guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else { return false }
+        let clean = PhotoItem.normalizedRating(rating)
+        let next = library.photos[index].rating == clean && clean != 0 ? 0 : clean
+        guard library.photos[index].rating != next else { return false }
+        library.photos[index].rating = next
+        return persist()
+    }
+
     private func persist() -> Bool {
         do {
             try store.save(library.photos)
@@ -221,7 +231,7 @@ public struct PhotoLibraryManagerView: View {
             Text(model.photoErrorText)
             Text(model.photoSummaryText)
             Text(model.photoFullSummaryText)
-            PhotoLibraryView(library: model.library)
+            PhotoLibraryView(library: model.library) { photo, star in model.setRating(photo, rating: star) }
         }
     }
 }
