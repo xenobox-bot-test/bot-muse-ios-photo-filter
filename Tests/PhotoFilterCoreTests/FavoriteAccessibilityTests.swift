@@ -7,8 +7,8 @@ final class FavoriteAccessibilityTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "favorite-accessibility")!
         defaults.removePersistentDomain(forName: "favorite-accessibility")
         let model = FavoritePresetModel(defaults: defaults)
-        XCTAssertEqual(model.accessibilityText(for: .vivid), "필터 선명하게")
+        XCTAssertEqual(model.accessibilityText(for: .vivid), "필터 [기본] 선명하게")
         _ = model.toggle(.vivid)
-        XCTAssertEqual(model.accessibilityText(for: .vivid), "즐겨찾기 필터 선명하게")
+        XCTAssertEqual(model.accessibilityText(for: .vivid), "즐겨찾기 필터 [기본] 선명하게")
     }
 }
