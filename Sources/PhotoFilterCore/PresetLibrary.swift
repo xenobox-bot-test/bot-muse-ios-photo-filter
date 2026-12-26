@@ -165,7 +165,8 @@ public struct PhotoLibrary: Equatable, Sendable {
     public func search(_ query: String) -> [PhotoItem] {
         let normalized = String(query.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "#")).prefix(120))
         guard !normalized.isEmpty else { return photos }
-        return photos.filter { $0.title.localizedCaseInsensitiveContains(normalized) || $0.album.localizedCaseInsensitiveContains(normalized) || $0.tags.contains { $0.localizedCaseInsensitiveContains(normalized) } }
+        let terms = normalized.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        return photos.filter { photo in terms.allSatisfy { term in photo.title.localizedCaseInsensitiveContains(term) || photo.album.localizedCaseInsensitiveContains(term) || photo.tags.contains { $0.localizedCaseInsensitiveContains(term) } } }
     }
 
     public func photos(album: String?, tag: String?) -> [PhotoItem] {
