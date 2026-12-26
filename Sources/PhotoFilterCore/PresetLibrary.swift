@@ -98,12 +98,16 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
     public var tags: [String] {
         didSet { tags = Self.normalizedTags(tags) }
     }
+    public var rating: Int {
+        didSet { rating = Self.normalizedRating(rating) }
+    }
 
     private enum CodingKeys: String, CodingKey {
         case id
         case title
         case album
         case tags
+        case rating
     }
 
     public init(from decoder: Decoder) throws {
@@ -112,7 +116,8 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
             id: try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID(),
             title: try container.decode(String.self, forKey: .title),
             album: try container.decode(String.self, forKey: .album),
-            tags: try container.decodeIfPresent([String].self, forKey: .tags) ?? []
+            tags: try container.decodeIfPresent([String].self, forKey: .tags) ?? [],
+            rating: try container.decodeIfPresent(Int.self, forKey: .rating) ?? 0
         )
     }
 
@@ -120,11 +125,16 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
         AccessibilityText.bounded(tags.isEmpty ? "사진 \(title), 앨범 \(album), 태그 없음" : "사진 \(title), 앨범 \(album), 태그 \(tags.joined(separator: ", "))")
     }
 
-    public init(id: UUID = UUID(), title: String, album: String, tags: [String] = []) {
+    public init(id: UUID = UUID(), title: String, album: String, tags: [String] = [], rating: Int = 0) {
         self.id = id
         self.title = Self.normalizedTitle(title)
         self.album = Self.normalizedAlbum(album)
         self.tags = Self.normalizedTags(tags)
+        self.rating = Self.normalizedRating(rating)
+    }
+
+    public static func normalizedRating(_ rating: Int) -> Int {
+        min(5, max(0, rating))
     }
 
     private static func normalizedTitle(_ title: String) -> String {
@@ -182,11 +192,13 @@ public struct PhotoLibrary: Equatable, Sendable {
 
 public struct PhotoLibraryView: View {
     public let library: PhotoLibrary
+    private let onRatingChange: ((PhotoItem, Int) -> Void)?
     @State private var selectedAlbum: String?
     @State private var selectedTag: String?
 
-    public init(library: PhotoLibrary) {
+    public init(library: PhotoLibrary, onRatingChange: ((PhotoItem, Int) -> Void)? = nil) {
         self.library = library
+        self.onRatingChange = onRatingChange
     }
 
     public var body: some View {
@@ -204,14 +216,30 @@ public struct PhotoLibraryView: View {
                 }
             }
             List(library.photos(album: selectedAlbum, tag: selectedTag)) { photo in
-                VStack(alignment: .leading) {
-                    Text(photo.title)
-                    Text(photo.tags.joined(separator: ", "))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading) {
+                        Text(photo.title)
+                        Text(photo.tags.joined(separator: ", "))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(photo.accessibilitySummaryText)
+                    HStack(spacing: 2) {
+                        ForEach(1...5, id: \.self) { star in
+                            Button(star <= photo.rating ? "★" : "☆") {
+                                onRatingChange?(photo, star)
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(onRatingChange == nil)
+                            .accessibilityLabel("\(photo.title) 별점 \(star)점")
+                            .accessibilityValue(photo.ratingText)
+                        }
+                        Text(photo.ratingText)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(photo.accessibilitySummaryText)
             }
         }
     }
