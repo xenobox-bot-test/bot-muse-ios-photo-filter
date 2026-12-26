@@ -37,6 +37,10 @@ public final class PhotoLibraryModel: ObservableObject {
     public var photoCountText: String { "사진 \(photoCount)개" }
     public var pinnedPhotoCount: Int { library.pinnedCount }
     public var pinnedPhotoText: String { "고정한 사진 \(pinnedPhotoCount)개" }
+    public var archivedPhotoCount: Int { library.archivedCount }
+    public var activePhotoCount: Int { library.activeCount }
+    public var archivedPhotoText: String { "보관한 사진 \(archivedPhotoCount)개" }
+    public var activePhotoText: String { "보이는 사진 \(activePhotoCount)개" }
     public func addButtonTitle(title: String, album: String = "") -> String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanAlbum = album.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -227,6 +231,20 @@ public final class PhotoLibraryModel: ObservableObject {
     }
 
     @discardableResult
+    public func toggleArchive(_ photo: PhotoItem) -> Bool {
+        guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else {
+            errorMessage = "보관할 사진을 찾을 수 없어요"
+            return false
+        }
+        library.photos[index].isArchived.toggle()
+        return persist()
+    }
+
+    public func archiveButtonTitle(for photo: PhotoItem) -> String {
+        photo.isArchived ? "\(photo.title) 복원" : "\(photo.title) 보관"
+    }
+
+    @discardableResult
     public func setRating(_ photo: PhotoItem, rating: Int) -> Bool {
         guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else { return false }
         let clean = PhotoItem.normalizedRating(rating)
@@ -281,7 +299,11 @@ public struct PhotoLibraryManagerView: View {
             if model.pinnedPhotoCount > 0 {
                 Text(model.pinnedPhotoText)
             }
-            PhotoLibraryView(library: model.library, onRatingChange: { photo, star in model.setRating(photo, rating: star) }, onDuplicate: { photo in model.duplicate(photo) }, onTogglePin: { photo in model.togglePin(photo) })
+            if model.archivedPhotoCount > 0 {
+                Text(model.activePhotoText)
+                Text(model.archivedPhotoText)
+            }
+            PhotoLibraryView(library: model.library, onRatingChange: { photo, star in model.setRating(photo, rating: star) }, onDuplicate: { photo in model.duplicate(photo) }, onTogglePin: { photo in model.togglePin(photo) }, onToggleArchive: { photo in model.toggleArchive(photo) })
         }
     }
 }

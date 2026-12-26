@@ -102,6 +102,7 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
         didSet { rating = Self.normalizedRating(rating) }
     }
     public var isPinned: Bool
+    public var isArchived: Bool
 
     private enum CodingKeys: String, CodingKey {
         case id
@@ -110,6 +111,7 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
         case tags
         case rating
         case isPinned
+        case isArchived
     }
 
     public init(from decoder: Decoder) throws {
@@ -120,21 +122,23 @@ public struct PhotoItem: Codable, Equatable, Identifiable, Sendable {
             album: try container.decode(String.self, forKey: .album),
             tags: try container.decodeIfPresent([String].self, forKey: .tags) ?? [],
             rating: try container.decodeIfPresent(Int.self, forKey: .rating) ?? 0,
-            isPinned: try container.decodeIfPresent(Bool.self, forKey: .isPinned) ?? false
+            isPinned: try container.decodeIfPresent(Bool.self, forKey: .isPinned) ?? false,
+            isArchived: try container.decodeIfPresent(Bool.self, forKey: .isArchived) ?? false
         )
     }
 
     public var accessibilitySummaryText: String {
-        AccessibilityText.bounded((tags.isEmpty ? "사진 \(title), 앨범 \(album), 태그 없음" : "사진 \(title), 앨범 \(album), 태그 \(tags.joined(separator: ", "))") + (isPinned ? ", 고정됨" : ""))
+        AccessibilityText.bounded((tags.isEmpty ? "사진 \(title), 앨범 \(album), 태그 없음" : "사진 \(title), 앨범 \(album), 태그 \(tags.joined(separator: ", "))") + (isPinned ? ", 고정됨" : "") + (isArchived ? ", 보관됨" : ""))
     }
 
-    public init(id: UUID = UUID(), title: String, album: String, tags: [String] = [], rating: Int = 0, isPinned: Bool = false) {
+    public init(id: UUID = UUID(), title: String, album: String, tags: [String] = [], rating: Int = 0, isPinned: Bool = false, isArchived: Bool = false) {
         self.id = id
         self.title = Self.normalizedTitle(title)
         self.album = Self.normalizedAlbum(album)
         self.tags = Self.normalizedTags(tags)
         self.rating = Self.normalizedRating(rating)
         self.isPinned = isPinned
+        self.isArchived = isArchived
     }
 
     public static func normalizedRating(_ rating: Int) -> Int {
@@ -176,6 +180,18 @@ public struct PhotoLibrary: Equatable, Sendable {
         photos.filter(\.isPinned).count
     }
 
+    public var archivedCount: Int {
+        photos.filter(\.isArchived).count
+    }
+
+    public var activeCount: Int {
+        photos.count - archivedCount
+    }
+
+    public var archivedPhotos: [PhotoItem] {
+        Self.pinnedFirst(photos.filter(\.isArchived))
+    }
+
     static func pinnedFirst(_ photos: [PhotoItem]) -> [PhotoItem] {
         photos.filter(\.isPinned) + photos.filter { !$0.isPinned }
     }
@@ -184,20 +200,21 @@ public struct PhotoLibrary: Equatable, Sendable {
         Array(Set(photos.flatMap(\.tags))).sorted()
     }
 
-    public func search(_ query: String) -> [PhotoItem] {
+    public func search(_ query: String, includeArchived: Bool = false) -> [PhotoItem] {
         let normalized = String(query.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "#")).prefix(120))
-        guard !normalized.isEmpty else { return Self.pinnedFirst(photos) }
+        let visible = includeArchived ? photos : photos.filter { !$0.isArchived }
+        guard !normalized.isEmpty else { return Self.pinnedFirst(visible) }
         let terms = normalized.split(whereSeparator: { $0.isWhitespace || $0 == ")" || $0 == "]" || $0 == "}" || $0 == ">" || $0 == "," || $0 == "*" || $0 == "!" || $0 == "?" || $0 == "%" || $0 == "@" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "_" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "/" || $0 == "." || $0 == "|" || $0 == ";" || $0 == ";" || $0 == "," || $0 == "*" || $0 == "!" || $0 == "?" || $0 == "%" || $0 == "@" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "_" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "/" || $0 == "." || $0 == "|" || $0 == ";" || $0 == ";" || $0 == "+" || $0 == "&" || $0 == "|" || $0 == "/" || $0 == "/" || $0 == ":" || $0 == "$" || $0 == "$" || $0 == "'" || $0 == "'" || $0 == "<" || $0 == "<" || $0 == "{" || $0 == "{" || $0 == "[" || $0 == "[" || $0 == "(" || $0 == "(" || $0 == "=" || $0 == "=" || $0 == "^" || $0 == "^" || $0 == "*" || $0 == "*" || $0 == "!" || $0 == "!" || $0 == "?" || $0 == "?" || $0 == "%" || $0 == "%" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "@" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "_" || $0 == "." || $0 == "." || $0 == ";" || $0 == ";" || $0 == "," || $0 == "*" || $0 == "!" || $0 == "?" || $0 == "%" || $0 == "@" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "_" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "/" || $0 == "." || $0 == "|" || $0 == ";" || $0 == ";" || $0 == "," || $0 == "*" || $0 == "!" || $0 == "?" || $0 == "%" || $0 == "@" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "_" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "/" || $0 == "." || $0 == "|" || $0 == ";" || $0 == ";" || $0 == "+" || $0 == "&" || $0 == "|" || $0 == "/" || $0 == "/" || $0 == ":" || $0 == "$" || $0 == "$" || $0 == "'" || $0 == "'" || $0 == "<" || $0 == "<" || $0 == "{" || $0 == "{" || $0 == "[" || $0 == "[" || $0 == "(" || $0 == "(" || $0 == "=" || $0 == "=" || $0 == "^" || $0 == "^" || $0 == "*" || $0 == "*" || $0 == "!" || $0 == "!" || $0 == "?" || $0 == "?" || $0 == "%" || $0 == "%" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "@" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "_" || $0 == "." || $0 == "." || $0 == ";" || $0 == ";" || $0 == "," || $0 == "*" || $0 == "!" || $0 == "?" || $0 == "%" || $0 == "@" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "_" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "/" || $0 == "." || $0 == "|" || $0 == ";" || $0 == ";" || $0 == "," || $0 == "*" || $0 == "!" || $0 == "?" || $0 == "%" || $0 == "@" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "_" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "/" || $0 == "." || $0 == "|" || $0 == ";" || $0 == ";" || $0 == "+" || $0 == "&" || $0 == "|" || $0 == "/" || $0 == "/" || $0 == ":" || $0 == "$" || $0 == "$" || $0 == "'" || $0 == "'" || $0 == "<" || $0 == "<" || $0 == "{" || $0 == "{" || $0 == "[" || $0 == "[" || $0 == "(" || $0 == "(" || $0 == "=" || $0 == "=" || $0 == "^" || $0 == "^" || $0 == "*" || $0 == "*" || $0 == "!" || $0 == "!" || $0 == "?" || $0 == "?" || $0 == "%" || $0 == "%" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "@" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "_" || $0 == "." || $0 == "." || $0 == ";" || $0 == ";" || $0 == "," || $0 == "*" || $0 == "!" || $0 == "?" || $0 == "%" || $0 == "@" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "_" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "/" || $0 == "." || $0 == "|" || $0 == ";" || $0 == ";" || $0 == "," || $0 == "*" || $0 == "!" || $0 == "?" || $0 == "%" || $0 == "@" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "_" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "/" || $0 == "." || $0 == "|" || $0 == ";" || $0 == ";" || $0 == "+" || $0 == "&" || $0 == "|" || $0 == "/" || $0 == "/" || $0 == ":" || $0 == "$" || $0 == "$" || $0 == "'" || $0 == "'" || $0 == "<" || $0 == "<" || $0 == "{" || $0 == "{" || $0 == "[" || $0 == "[" || $0 == "(" || $0 == "(" || $0 == "=" || $0 == "=" || $0 == "^" || $0 == "^" || $0 == "*" || $0 == "*" || $0 == "!" || $0 == "!" || $0 == "?" || $0 == "?" || $0 == "%" || $0 == "%" || $0 == "~" || $0 == "~" || $0 == "@" || $0 == "@" || $0 == "-" || $0 == "-" || $0 == "_" || $0 == "_" || $0 == "." || $0 == "." || $0 == ";" || $0 == ";" || $0 == "+" || $0 == "+" || $0 == "&" || $0 == "&" || $0 == "|" || $0 == "|" || $0 == "/" || $0 == "/" || $0 == ":" || $0 == ":" || $0 == "°" || $0 == "\"" || $0 == "`" || $0 == "$" || $0 == "'" || $0 == "<" || $0 == "{" || $0 == "[" || $0 == "(" || $0 == "\\" || $0 == "=" || $0 == "^" || $0 == "*" || $0 == "!" || $0 == "?" || $0 == "%" || $0 == "~" || $0 == "@" || $0 == "-" || $0 == "_" || $0 == "." || $0 == ":" || $0 == "+" || $0 == "&" || $0 == "|" || $0 == "/" || $0 == ";" }).map { String($0.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) }.filter { !$0.isEmpty }
-        return Self.pinnedFirst(photos.filter { photo in terms.allSatisfy { term in photo.title.localizedCaseInsensitiveContains(term) || photo.album.localizedCaseInsensitiveContains(term) || photo.tags.contains { $0.localizedCaseInsensitiveContains(term) } } })
+        return Self.pinnedFirst(visible.filter { photo in terms.allSatisfy { term in photo.title.localizedCaseInsensitiveContains(term) || photo.album.localizedCaseInsensitiveContains(term) || photo.tags.contains { $0.localizedCaseInsensitiveContains(term) } } })
     }
 
-    public func photos(album: String?, tag: String?) -> [PhotoItem] {
+    public func photos(album: String?, tag: String?, includeArchived: Bool = false) -> [PhotoItem] {
         let trimmedAlbum = album.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80)) }
         let trimmedTag = tag.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "#")).lowercased().prefix(40)) }
         let normalizedAlbum = trimmedAlbum?.isEmpty == true ? nil : trimmedAlbum
         let normalizedTag = trimmedTag?.isEmpty == true ? nil : trimmedTag
         return Self.pinnedFirst(photos.filter { photo in
-            (normalizedAlbum == nil || photo.album.localizedCaseInsensitiveCompare(normalizedAlbum!) == .orderedSame) && (normalizedTag == nil || photo.tags.contains(normalizedTag!))
+            (includeArchived || !photo.isArchived) && (normalizedAlbum == nil || photo.album.localizedCaseInsensitiveCompare(normalizedAlbum!) == .orderedSame) && (normalizedTag == nil || photo.tags.contains(normalizedTag!))
         })
     }
 }
@@ -207,18 +224,24 @@ public struct PhotoLibraryView: View {
     private let onRatingChange: ((PhotoItem, Int) -> Void)?
     private let onDuplicate: ((PhotoItem) -> Void)?
     private let onTogglePin: ((PhotoItem) -> Void)?
+    private let onToggleArchive: ((PhotoItem) -> Void)?
+    @State private var showArchived = false
     @State private var selectedAlbum: String?
     @State private var selectedTag: String?
 
-    public init(library: PhotoLibrary, onRatingChange: ((PhotoItem, Int) -> Void)? = nil, onDuplicate: ((PhotoItem) -> Void)? = nil, onTogglePin: ((PhotoItem) -> Void)? = nil) {
+    public init(library: PhotoLibrary, onRatingChange: ((PhotoItem, Int) -> Void)? = nil, onDuplicate: ((PhotoItem) -> Void)? = nil, onTogglePin: ((PhotoItem) -> Void)? = nil, onToggleArchive: ((PhotoItem) -> Void)? = nil) {
         self.library = library
         self.onRatingChange = onRatingChange
         self.onDuplicate = onDuplicate
         self.onTogglePin = onTogglePin
+        self.onToggleArchive = onToggleArchive
     }
 
     public var body: some View {
         VStack {
+            if library.archivedCount > 0 {
+                Toggle("보관된 사진 \(library.archivedCount)개 보기", isOn: $showArchived)
+            }
             Picker("앨범", selection: $selectedAlbum) {
                 Text("전체").tag(String?.none)
                 ForEach(library.albums, id: \.self) { album in
@@ -231,13 +254,18 @@ public struct PhotoLibraryView: View {
                     Text(tag).tag(String?.some(tag))
                 }
             }
-            List(library.photos(album: selectedAlbum, tag: selectedTag)) { photo in
+            List(library.photos(album: selectedAlbum, tag: selectedTag, includeArchived: showArchived)) { photo in
                 VStack(alignment: .leading, spacing: 4) {
                     VStack(alignment: .leading) {
                         HStack(spacing: 6) {
                             Text(photo.title)
                             if photo.isPinned {
                                 Text("고정됨")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if photo.isArchived {
+                                Text("보관됨")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -267,6 +295,11 @@ public struct PhotoLibraryView: View {
                             .disabled(onTogglePin == nil)
                             .accessibilityLabel(photo.isPinned ? "\(photo.title) 고정 해제" : "\(photo.title) 고정")
                             .accessibilityHint(photo.isPinned ? "고정을 풀어 원래 순서로 돌려요" : "이 사진을 목록 맨 위에 고정해요")
+                        Button(photo.isArchived ? "복원" : "보관") { onToggleArchive?(photo) }
+                            .font(.caption)
+                            .disabled(onToggleArchive == nil)
+                            .accessibilityLabel(photo.isArchived ? "\(photo.title) 복원" : "\(photo.title) 보관")
+                            .accessibilityHint(photo.isArchived ? "보관을 풀어 기본 목록에 다시 보여요" : "기본 목록과 검색에서 숨기고 보관함에 넣어요")
                         Button("복제") { onDuplicate?(photo) }
                             .font(.caption)
                             .disabled(onDuplicate == nil)
