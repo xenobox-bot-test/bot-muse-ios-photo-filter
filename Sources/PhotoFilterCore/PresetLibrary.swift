@@ -193,12 +193,14 @@ public struct PhotoLibrary: Equatable, Sendable {
 public struct PhotoLibraryView: View {
     public let library: PhotoLibrary
     private let onRatingChange: ((PhotoItem, Int) -> Void)?
+    private let onDuplicate: ((PhotoItem) -> Void)?
     @State private var selectedAlbum: String?
     @State private var selectedTag: String?
 
-    public init(library: PhotoLibrary, onRatingChange: ((PhotoItem, Int) -> Void)? = nil) {
+    public init(library: PhotoLibrary, onRatingChange: ((PhotoItem, Int) -> Void)? = nil, onDuplicate: ((PhotoItem) -> Void)? = nil) {
         self.library = library
         self.onRatingChange = onRatingChange
+        self.onDuplicate = onDuplicate
     }
 
     public var body: some View {
@@ -238,6 +240,12 @@ public struct PhotoLibraryView: View {
                         Text(photo.ratingText)
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("복제") { onDuplicate?(photo) }
+                            .font(.caption)
+                            .disabled(onDuplicate == nil)
+                            .accessibilityLabel("\(photo.title) 복제")
+                            .accessibilityHint("같은 앨범에 태그와 별점을 유지한 복사본을 만들어요")
                     }
                 }
             }
