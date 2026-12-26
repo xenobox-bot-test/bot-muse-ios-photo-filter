@@ -205,6 +205,12 @@ public final class FavoritePresetModel: ObservableObject {
         let index = all.firstIndex(of: selectedCategory) ?? 0
         return setCategory(all[(index + 1) % all.count])
     }
+    @discardableResult
+    public func cycleCategoryBackward() -> FilterCategory? {
+        let all: [FilterCategory?] = [nil] + FilterCategory.allCases.map { Optional($0) }
+        let index = all.firstIndex(of: selectedCategory) ?? 0
+        return setCategory(all[(index + all.count - 1) % all.count])
+    }
     public var categorySummaryText: String { selectedCategory.map { "\($0.displayName) 필터 \(visiblePresets.count)개" } ?? "전체 필터 \(visiblePresets.count)개" }
     public func categoryButtonTitle(for category: FilterCategory?) -> String { selectedCategory == category ? "✓ \(category?.displayName ?? "전체")" : (category?.displayName ?? "전체") }
     @discardableResult
@@ -499,8 +505,10 @@ public struct PhotoFilterAppShell: View {
                                     .font(.caption)
                                     .accessibilityLabel(preset.categoryAccessibilityText)
                             }
-                            Button("카테고리 바꾸기 \(favoritePresets.selectedCategory?.displayName ?? "전체")에서 \(favoritePresets.selectedCategory?.nextCategoryName ?? FilterCategory.basic.displayName)") { favoritePresets.cycleCategory() }
-                                .accessibilityLabel(favoritePresets.categoryPickerAccessibilityText)
+                            Button("다음 카테고리 \(favoritePresets.selectedCategory?.displayName ?? "전체")에서 \(favoritePresets.selectedCategory?.nextCategoryName ?? FilterCategory.basic.displayName)") { favoritePresets.cycleCategory() }
+                                .accessibilityLabel("다음 카테고리 \(favoritePresets.selectedCategory?.nextCategoryName ?? FilterCategory.basic.displayName)")
+                            Button("이전 카테고리 \(favoritePresets.selectedCategory?.previousCategoryName ?? FilterCategory.tree.displayName)") { favoritePresets.cycleCategoryBackward() }
+                                .accessibilityLabel("이전 카테고리 \(favoritePresets.selectedCategory?.previousCategoryName ?? FilterCategory.tree.displayName)")
                             if let category = favoritePresets.selectedCategory {
                                 Button(favoritePresets.toggleAllFavoritesTitle(in: category)) { favoritePresets.toggleAllFavorites(in: category) }
                                 Text(favoritePresets.favoriteProgressText(in: category))
