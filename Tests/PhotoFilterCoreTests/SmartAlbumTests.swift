@@ -71,7 +71,7 @@ final class SmartAlbumTests: XCTestCase {
         let model = SmartAlbumModel(store: store)
         XCTAssertTrue(model.rules.isEmpty)
         XCTAssertNotNil(model.errorMessage)
-        let json = #"[{"name":"바다","tag":"#바다"}]"#
+        let json = ##"[{"name":"바다","tag":"#바다"}]"##
         let rules = try JSONDecoder().decode([SmartAlbumRule].self, from: Data(json.utf8))
         XCTAssertEqual(rules.first?.matchMode, .all)
         XCTAssertEqual(rules.first?.isPinned, false)
