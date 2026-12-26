@@ -474,7 +474,7 @@ public struct PhotoFilterAppShell: View {
                     if !favoritePresets.emptyCategoryMessage.isEmpty {
                         Text(favoritePresets.emptyCategoryMessage)
                     }
-                    Text(favoritePresets.categorySummaryText)
+                    Text(favoritePresets.visibleCategorySummaryText)
                         .font(.caption)
                         .accessibilityLabel("보이는 \(favoritePresets.categorySummaryText)")
                     if !favoritePresets.emptySearchMessage.isEmpty {
