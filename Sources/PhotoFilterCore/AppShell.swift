@@ -389,6 +389,9 @@ public struct PhotoFilterAppShell: View {
                     }
                     if !recentPresets.recent.isEmpty {
                         Text(recentPresets.recentCategorySummaryText)
+                        if let category = recentPresets.mostUsedRecentCategory {
+                            Text("자주 쓰는 카테고리 \(category.displayName)")
+                        }
                         Button(recentPresets.visibilityButtonTitle) { recentPresets.toggleVisibility() }
                             .accessibilityHint("최근 사용한 필터 목록을 보이거나 숨깁니다")
                     }
