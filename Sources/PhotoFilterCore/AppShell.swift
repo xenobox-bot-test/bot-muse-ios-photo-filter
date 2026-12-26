@@ -449,6 +449,8 @@ public struct PhotoFilterAppShell: View {
                         }
                     }
                     HStack {
+                            Button("이전 필터") { editor.applyPreviousPresetInCategory() }
+                            Button("다음 필터") { editor.applyNextPresetInCategory() }
                             Button("카테고리 바꾸기") { favoritePresets.cycleCategory() }
                                 .accessibilityLabel(favoritePresets.categoryPickerAccessibilityText)
                         }
