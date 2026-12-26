@@ -465,7 +465,7 @@ public struct PhotoFilterAppShell: View {
                                     recentPresets.record(preset)
                                 }
                             }
-                            .accessibilityLabel("이 카테고리 무작위 필터")
+                            .accessibilityLabel("이 카테고리 무작위 필터 \(category.presets.count)개 중")
                         }
                         Button(favoritePresets.favoritesOnlyButtonTitle) { favoritePresets.toggleFavoritesOnly() }
                             .accessibilityAddTraits(favoritePresets.showsFavoritesOnly ? [.isSelected] : [])
@@ -484,12 +484,14 @@ public struct PhotoFilterAppShell: View {
                     HStack {
                             Button(editor.previousPresetTitle) { editor.applyPreviousPresetInCategory() }
                                 .disabled(editor.lastAppliedPreset == nil)
+                                .accessibilityLabel(editor.previousPresetTitle)
                             Button(editor.nextPresetTitle) { editor.applyNextPresetInCategory() }
                                 .disabled(editor.lastAppliedPreset == nil)
+                                .accessibilityLabel(editor.nextPresetTitle)
                             if let category = favoritePresets.selectedCategory, let first = category.firstPreset, let last = category.lastPreset {
-                                Button("처음 \(first.displayName)") { editor.applyPreset(first, intensity: presetIntensity.intensity); recentPresets.record(first) }
+                                Button(editor.lastAppliedPreset == first ? "✓ 처음 \(first.displayName)" : "처음 \(first.displayName)") { editor.applyPreset(first, intensity: presetIntensity.intensity); recentPresets.record(first) }
                                     .accessibilityLabel("처음 필터 \(first.displayName)")
-                                Button("마지막 \(last.displayName)") { editor.applyPreset(last, intensity: presetIntensity.intensity); recentPresets.record(last) }
+                                Button(editor.lastAppliedPreset == last ? "✓ 마지막 \(last.displayName)" : "마지막 \(last.displayName)") { editor.applyPreset(last, intensity: presetIntensity.intensity); recentPresets.record(last) }
                                     .accessibilityLabel("마지막 필터 \(last.displayName)")
                             }
                             Button("카테고리 바꾸기") { favoritePresets.cycleCategory() }
