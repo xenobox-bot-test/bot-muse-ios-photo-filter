@@ -87,13 +87,13 @@ public final class PhotoLibraryModel: ObservableObject {
 
     @discardableResult
     public func add(title: String, album: String, tagsText: String) -> Bool {
-        let cleanTitle = String(title.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanAlbum = String(album.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanTitle = String(String(title.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        let cleanAlbum = String(String(album.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
         guard !cleanTitle.isEmpty, !cleanAlbum.isEmpty else {
             errorMessage = "제목과 앨범을 입력해 주세요"
             return false
         }
-        guard !library.photos.contains(where: { $0.title == cleanTitle && $0.album == cleanAlbum }) else {
+        guard !library.photos.contains(where: { $0.title.localizedCaseInsensitiveCompare(cleanTitle) == .orderedSame && $0.album.localizedCaseInsensitiveCompare(cleanAlbum) == .orderedSame }) else {
             errorMessage = "같은 제목의 사진이 이미 있어요"
             return false
         }
