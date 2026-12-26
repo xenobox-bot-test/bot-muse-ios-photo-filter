@@ -108,6 +108,9 @@ public final class FavoritePresetModel: ObservableObject {
     @Published public private(set) var searchText: String
     @Published public private(set) var selectedCategory: FilterCategory?
     @Published public private(set) var sortMode: PresetSortMode
+    @Published public private(set) var recentSearchTerms: [String]
+    @Published public private(set) var hidesOriginalPreset: Bool
+    @Published public private(set) var listDensity: PresetListDensity
     private let defaults: UserDefaults
     private let storageKey: String
     private var sortStorageKey: String { storageKey + "-sorts-favorites-first" }
@@ -123,6 +126,13 @@ public final class FavoritePresetModel: ObservableObject {
         searchText = String((defaults.string(forKey: storageKey + "-search-text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
         selectedCategory = defaults.string(forKey: storageKey + "-category").flatMap(FilterCategory.init(rawValue:))
         sortMode = defaults.string(forKey: storageKey + "-sort-mode").flatMap(PresetSortMode.init(rawValue:)) ?? .recommended
+        var seenTerms: Set<String> = []
+        recentSearchTerms = Array((defaults.stringArray(forKey: storageKey + "-recent-search-terms") ?? [])
+            .map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)) }
+            .filter { !$0.isEmpty && seenTerms.insert($0.lowercased()).inserted }
+            .prefix(5))
+        hidesOriginalPreset = defaults.object(forKey: storageKey + "-hides-original-preset") as? Bool ?? false
+        listDensity = defaults.string(forKey: storageKey + "-list-density").flatMap(PresetListDensity.init(rawValue:)) ?? .comfortable
     }
 
     @discardableResult
@@ -193,9 +203,10 @@ public final class FavoritePresetModel: ObservableObject {
     }
     @discardableResult
     public func clearFilters() -> Bool {
-        let had = selectedCategory != nil || !searchText.isEmpty || showsFavoritesOnly
+        let had = selectedCategory != nil || !searchText.isEmpty || showsFavoritesOnly || hidesOriginalPreset
         setCategory(nil); clearSearch()
         if showsFavoritesOnly { toggleFavoritesOnly() }
+        if hidesOriginalPreset { toggleHidesOriginalPreset() }
         return had
     }
     public var clearFiltersButtonTitle: String { "필터 조건 모두 지우기" }
@@ -237,14 +248,44 @@ public final class FavoritePresetModel: ObservableObject {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "필터 검색, 입력 없음" : "필터 검색, \(searchText.trimmingCharacters(in: .whitespacesAndNewlines))"
     }
 
+    @discardableResult
+    public func recordCurrentSearchTerm() -> [String] {
+        let term = String(searchText.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+        guard !term.isEmpty else { return recentSearchTerms }
+        recentSearchTerms = Array(([term] + recentSearchTerms.filter { $0.lowercased() != term.lowercased() }).prefix(5))
+        defaults.set(recentSearchTerms, forKey: storageKey + "-recent-search-terms")
+        return recentSearchTerms
+    }
+    @discardableResult
+    public func clearRecentSearchTerms() -> Int {
+        let count = recentSearchTerms.count
+        guard count > 0 else { return 0 }
+        recentSearchTerms = []
+        defaults.removeObject(forKey: storageKey + "-recent-search-terms")
+        return count
+    }
+    public var clearRecentSearchTermsButtonTitle: String { recentSearchTerms.isEmpty ? "최근 검색어 지우기" : "최근 검색어 \(recentSearchTerms.count)개 지우기" }
+    public func recentSearchTermButtonTitle(_ term: String) -> String { searchText.lowercased() == term.lowercased() ? "✓ \(term)" : term }
+    public func recentSearchTermAccessibilityText(_ term: String) -> String { searchText.lowercased() == term.lowercased() ? "최근 검색어 \(term), 지금 검색 중이에요" : "최근 검색어 \(term)으로 검색" }
+
     public var resultCountText: String { "필터 \(visiblePresets.count)개" }
     public var emptySearchMessage: String {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && visiblePresets.isEmpty && emptyFavoritesMessage.isEmpty ? "검색 결과가 없어요" : ""
     }
 
+    @discardableResult
+    public func toggleHidesOriginalPreset() -> Bool {
+        hidesOriginalPreset.toggle()
+        defaults.set(hidesOriginalPreset, forKey: storageKey + "-hides-original-preset")
+        return hidesOriginalPreset
+    }
+    public var hidesOriginalPresetButtonTitle: String { hidesOriginalPreset ? "✓ 원본 숨김" : "원본 숨기기" }
+    public var hidesOriginalPresetAccessibilityText: String { hidesOriginalPreset ? "원본 필터 보이기, 지금은 원본을 숨기고 있어요" : "원본 필터 숨기기, 지금은 원본도 보여요" }
+
     public var visiblePresets: [FilterPreset] {
         let categoryBase = selectedCategory.map { category in orderedPresets.filter { $0.category == category } } ?? orderedPresets
-        let base = showsFavoritesOnly ? categoryBase.filter { favorites.contains($0) } : categoryBase
+        let favoriteBase = showsFavoritesOnly ? categoryBase.filter { favorites.contains($0) } : categoryBase
+        let base = hidesOriginalPreset ? favoriteBase.filter { $0 != .original } : favoriteBase
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return sortedByName(base) }
         return sortedByName(base.filter { $0.displayName.localizedCaseInsensitiveContains(query) || $0.rawValue.localizedCaseInsensitiveContains(query) || $0.category.displayName.localizedCaseInsensitiveContains(query) || $0.category.rawValue.localizedCaseInsensitiveContains(query) })
@@ -270,6 +311,15 @@ public final class FavoritePresetModel: ObservableObject {
     }
     public var sortModeButtonTitle: String { "정렬 \(sortMode.displayName)" }
     public var sortModeAccessibilityText: String { "필터 정렬, 지금은 \(sortMode.displayName)예요. 누르면 \(sortMode.next.displayName)으로 바꿔요" }
+
+    @discardableResult
+    public func cycleListDensity() -> PresetListDensity {
+        listDensity = listDensity.next
+        defaults.set(listDensity.rawValue, forKey: storageKey + "-list-density")
+        return listDensity
+    }
+    public var listDensityButtonTitle: String { "목록 \(listDensity.displayName)" }
+    public var listDensityAccessibilityText: String { "필터 목록 밀도, 지금은 \(listDensity.displayName)예요. 누르면 \(listDensity.next.displayName)으로 바꿔요" }
 
     public func randomPreset<G: RandomNumberGenerator>(excluding current: FilterPreset?, using generator: inout G) -> FilterPreset? {
         visiblePresets.filter { $0 != current }.randomElement(using: &generator)
@@ -480,6 +530,20 @@ public struct PhotoFilterAppShell: View {
                             Button("최근 필터 검색 \(preset.displayName)") { favoritePresets.setSearchText(preset.displayName) }
                         }
                     }
+                    if !favoritePresets.recentSearchTerms.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack {
+                                Text("최근 검색어")
+                                ForEach(favoritePresets.recentSearchTerms, id: \.self) { term in
+                                    Button(favoritePresets.recentSearchTermButtonTitle(term)) { favoritePresets.setSearchText(term) }
+                                        .accessibilityLabel(favoritePresets.recentSearchTermAccessibilityText(term))
+                                        .accessibilityHint("이 검색어로 필터 목록을 좁힙니다")
+                                }
+                                Button(favoritePresets.clearRecentSearchTermsButtonTitle) { favoritePresets.clearRecentSearchTerms() }
+                                    .accessibilityHint("저장된 최근 검색어를 모두 지웁니다")
+                            }
+                        }
+                    }
                     HStack {
                         Button(favoritePresets.randomButtonTitle(excluding: editor.selectedPreset)) {
                             var generator = SystemRandomNumberGenerator()
@@ -503,6 +567,10 @@ public struct PhotoFilterAppShell: View {
                             .accessibilityAddTraits(favoritePresets.showsFavoritesOnly ? [.isSelected] : [])
                             .accessibilityLabel(favoritePresets.favoritesOnlyAccessibilityText)
                             .accessibilityHint("필터 목록 범위를 바꿉니다")
+                        Button(favoritePresets.hidesOriginalPresetButtonTitle) { favoritePresets.toggleHidesOriginalPreset() }
+                            .accessibilityAddTraits(favoritePresets.hidesOriginalPreset ? [.isSelected] : [])
+                            .accessibilityLabel(favoritePresets.hidesOriginalPresetAccessibilityText)
+                            .accessibilityHint("필터 목록에서 원본을 보이거나 숨깁니다")
                         Button(favoritePresets.sortFavoritesFirstTitle) { favoritePresets.toggleSortsFavoritesFirst() }
                             .accessibilityAddTraits(favoritePresets.sortsFavoritesFirst ? [.isSelected] : [])
                             .accessibilityLabel(favoritePresets.sortFavoritesFirstAccessibilityText)
@@ -510,6 +578,9 @@ public struct PhotoFilterAppShell: View {
                         Button(favoritePresets.sortModeButtonTitle) { favoritePresets.cycleSortMode() }
                             .accessibilityLabel(favoritePresets.sortModeAccessibilityText)
                             .accessibilityHint("추천 순서, 이름순, 이름 역순을 차례로 바꿉니다")
+                        Button(favoritePresets.listDensityButtonTitle) { favoritePresets.cycleListDensity() }
+                            .accessibilityLabel(favoritePresets.listDensityAccessibilityText)
+                            .accessibilityHint("필터 목록을 편하게 또는 촘촘하게 보여 줍니다")
                         if !favoritePresets.favorites.isEmpty {
                             Button(favoritePresets.clearAllButtonTitle) { favoritePresets.clearAll() }
                                 .accessibilityLabel(favoritePresets.clearAllAccessibilityText)
@@ -558,7 +629,7 @@ public struct PhotoFilterAppShell: View {
                             }
                         }
                     }
-                    if favoritePresets.selectedCategory != nil || !favoritePresets.searchText.isEmpty || favoritePresets.showsFavoritesOnly {
+                    if favoritePresets.selectedCategory != nil || !favoritePresets.searchText.isEmpty || favoritePresets.showsFavoritesOnly || favoritePresets.hidesOriginalPreset {
                         Button(favoritePresets.clearFiltersButtonTitle) { favoritePresets.clearFilters() }
                     }
                     if !favoritePresets.emptyCategoryMessage.isEmpty {
@@ -588,12 +659,14 @@ public struct PhotoFilterAppShell: View {
                         }
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack {
+                        HStack(spacing: favoritePresets.listDensity.spacing) {
                             ForEach(favoritePresets.visiblePresets, id: \.self) { preset in
                                 Button("\(editor.isPresetSelected(preset) ? "✓ " : "")\(favoritePresets.isFavorite(preset) ? "★ " : "")\(preset.categoryBadgeText)") {
                                     editor.applyPreset(preset, intensity: presetIntensity.intensity)
                                     recentPresets.record(preset)
+                                    favoritePresets.recordCurrentSearchTerm()
                                 }
+                                .font(.system(size: favoritePresets.listDensity.fontSize))
                                 .accessibilityLabel(favoritePresets.accessibilityText(for: preset, isCurrent: editor.isPresetSelected(preset)))
                                 .accessibilityAddTraits(editor.isPresetSelected(preset) ? .isSelected : [])
                                 .accessibilityHint("필터를 사진에 적용합니다")
