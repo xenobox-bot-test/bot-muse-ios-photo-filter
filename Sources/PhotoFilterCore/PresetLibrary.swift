@@ -225,16 +225,18 @@ public struct PhotoLibraryView: View {
     private let onDuplicate: ((PhotoItem) -> Void)?
     private let onTogglePin: ((PhotoItem) -> Void)?
     private let onToggleArchive: ((PhotoItem) -> Void)?
+    private let onDelete: ((PhotoItem) -> Void)?
     @State private var showArchived = false
     @State private var selectedAlbum: String?
     @State private var selectedTag: String?
 
-    public init(library: PhotoLibrary, onRatingChange: ((PhotoItem, Int) -> Void)? = nil, onDuplicate: ((PhotoItem) -> Void)? = nil, onTogglePin: ((PhotoItem) -> Void)? = nil, onToggleArchive: ((PhotoItem) -> Void)? = nil) {
+    public init(library: PhotoLibrary, onRatingChange: ((PhotoItem, Int) -> Void)? = nil, onDuplicate: ((PhotoItem) -> Void)? = nil, onTogglePin: ((PhotoItem) -> Void)? = nil, onToggleArchive: ((PhotoItem) -> Void)? = nil, onDelete: ((PhotoItem) -> Void)? = nil) {
         self.library = library
         self.onRatingChange = onRatingChange
         self.onDuplicate = onDuplicate
         self.onTogglePin = onTogglePin
         self.onToggleArchive = onToggleArchive
+        self.onDelete = onDelete
     }
 
     public var body: some View {
@@ -313,6 +315,11 @@ public struct PhotoLibraryView: View {
                             .disabled(onToggleArchive == nil)
                             .accessibilityLabel(photo.isArchived ? "\(photo.title) 복원" : "\(photo.title) 보관")
                             .accessibilityHint(photo.isArchived ? "보관을 풀어 기본 목록에 다시 보여요" : "기본 목록과 검색에서 숨기고 보관함에 넣어요")
+                        Button("삭제", role: .destructive) { onDelete?(photo) }
+                            .font(.caption)
+                            .disabled(onDelete == nil)
+                            .accessibilityLabel("\(photo.title) 삭제")
+                            .accessibilityHint("사진을 삭제합니다. 삭제한 뒤에는 삭제 취소로 되돌릴 수 있어요")
                         Button("복제") { onDuplicate?(photo) }
                             .font(.caption)
                             .disabled(onDuplicate == nil)

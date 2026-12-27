@@ -24,6 +24,8 @@ public struct PhotoLibraryStore: Sendable {
 public final class PhotoLibraryModel: ObservableObject {
     @Published public private(set) var library: PhotoLibrary
     @Published public private(set) var errorMessage: String?
+    @Published public private(set) var lastDeletedPhoto: PhotoItem?
+    private var lastDeletedIndex = 0
     private let store: PhotoLibraryStore
     public let maxPhotoCount: Int
     public var photoCount: Int { library.photos.count }
@@ -113,12 +115,55 @@ public final class PhotoLibraryModel: ObservableObject {
         return persist()
     }
 
+    public var canUndoDelete: Bool { lastDeletedPhoto != nil }
+    public var undoDeleteButtonTitle: String {
+        guard let lastDeletedPhoto else { return "삭제 취소" }
+        return "\(lastDeletedPhoto.title) 삭제 취소"
+    }
+    public var lastDeletedText: String {
+        guard let lastDeletedPhoto else { return "삭제한 사진 없음" }
+        return "\(lastDeletedPhoto.title) 사진을 삭제했어요"
+    }
+
     @discardableResult
     public func delete(_ photo: PhotoItem) -> Bool {
-        let count = library.photos.count
-        library.photos.removeAll { $0.id == photo.id }
-        guard library.photos.count < count else { return false }
-        return persist()
+        guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else { return false }
+        let removed = library.photos.remove(at: index)
+        guard persist() else {
+            library.photos.insert(removed, at: min(index, library.photos.count))
+            return false
+        }
+        lastDeletedPhoto = removed
+        lastDeletedIndex = index
+        return true
+    }
+
+    @discardableResult
+    public func undoDelete() -> Bool {
+        guard let photo = lastDeletedPhoto else { return false }
+        guard !library.photos.contains(where: { $0.id == photo.id }) else { return false }
+        guard library.photos.count < maxPhotoCount else {
+            errorMessage = "사진 정보는 최대 \(maxPhotoCount)개까지 저장할 수 있어요"
+            return false
+        }
+        guard !library.photos.contains(where: { $0.title.localizedCaseInsensitiveCompare(photo.title) == .orderedSame && $0.album.localizedCaseInsensitiveCompare(photo.album) == .orderedSame }) else {
+            errorMessage = "같은 제목의 사진이 이미 있어요"
+            return false
+        }
+        library.photos.insert(photo, at: min(lastDeletedIndex, library.photos.count))
+        guard persist() else {
+            library.photos.removeAll { $0.id == photo.id }
+            return false
+        }
+        lastDeletedPhoto = nil
+        return true
+    }
+
+    @discardableResult
+    public func dismissUndoDelete() -> Bool {
+        guard lastDeletedPhoto != nil else { return false }
+        lastDeletedPhoto = nil
+        return true
     }
 
     @discardableResult
@@ -134,6 +179,7 @@ public final class PhotoLibraryModel: ObservableObject {
         let count = library.photos.count
         guard count > 0 else { return 0 }
         library.photos = []
+        lastDeletedPhoto = nil
         return persist() ? count : 0
     }
 
@@ -303,7 +349,16 @@ public struct PhotoLibraryManagerView: View {
                 Text(model.activePhotoText)
                 Text(model.archivedPhotoText)
             }
-            PhotoLibraryView(library: model.library, onRatingChange: { photo, star in model.setRating(photo, rating: star) }, onDuplicate: { photo in model.duplicate(photo) }, onTogglePin: { photo in model.togglePin(photo) }, onToggleArchive: { photo in model.toggleArchive(photo) })
+            if model.canUndoDelete {
+                HStack {
+                    Text(model.lastDeletedText)
+                    Button(model.undoDeleteButtonTitle) { model.undoDelete() }
+                        .accessibilityHint("방금 삭제한 사진을 원래 자리로 되돌립니다")
+                    Button("닫기") { model.dismissUndoDelete() }
+                        .accessibilityLabel("삭제 취소 안내 닫기")
+                }
+            }
+            PhotoLibraryView(library: model.library, onRatingChange: { photo, star in model.setRating(photo, rating: star) }, onDuplicate: { photo in model.duplicate(photo) }, onTogglePin: { photo in model.togglePin(photo) }, onToggleArchive: { photo in model.toggleArchive(photo) }, onDelete: { photo in model.delete(photo) })
         }
     }
 }
