@@ -231,6 +231,47 @@ public final class PhotoLibraryModel: ObservableObject {
         return persist()
     }
 
+    public func photoCount(inAlbum album: String) -> Int {
+        let cleanAlbum = String(String(album.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        return library.photos.filter { $0.album.localizedCaseInsensitiveCompare(cleanAlbum) == .orderedSame }.count
+    }
+
+    @discardableResult
+    public func renameAlbum(from oldAlbum: String, to newAlbum: String) -> Int {
+        let cleanOld = String(String(oldAlbum.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        let cleanNew = String(String(newAlbum.prefix(500)).trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        guard !cleanNew.isEmpty else {
+            errorMessage = "새 앨범 이름을 입력해 주세요"
+            return 0
+        }
+        let indices = library.photos.indices.filter { library.photos[$0].album.localizedCaseInsensitiveCompare(cleanOld) == .orderedSame }
+        guard !indices.isEmpty else {
+            errorMessage = "이름을 바꿀 앨범을 찾을 수 없어요"
+            return 0
+        }
+        guard indices.contains(where: { library.photos[$0].album != cleanNew }) else {
+            errorMessage = "이미 그 앨범 이름이에요"
+            return 0
+        }
+        let renamingTitles = Set(indices.map { library.photos[$0].title.lowercased() })
+        let indexSet = Set(indices)
+        guard !library.photos.indices.contains(where: { !indexSet.contains($0) && library.photos[$0].album.localizedCaseInsensitiveCompare(cleanNew) == .orderedSame && renamingTitles.contains(library.photos[$0].title.lowercased()) }) else {
+            errorMessage = "옮길 앨범에 같은 제목의 사진이 이미 있어요"
+            return 0
+        }
+        let previousAlbums = indices.map { library.photos[$0].album }
+        for index in indices {
+            library.photos[index].album = cleanNew
+        }
+        guard persist() else {
+            for (index, album) in zip(indices, previousAlbums) {
+                library.photos[index].album = album
+            }
+            return 0
+        }
+        return indices.count
+    }
+
     @discardableResult
     public func duplicate(_ photo: PhotoItem) -> Bool {
         guard let index = library.photos.firstIndex(where: { $0.id == photo.id }) else {
@@ -359,6 +400,7 @@ public struct PhotoLibraryManagerView: View {
                 }
             }
             PhotoTopPicksView(library: model.library)
+            PhotoAlbumRenameView(model: model)
             PhotoLibraryView(library: model.library, onRatingChange: { photo, star in model.setRating(photo, rating: star) }, onDuplicate: { photo in model.duplicate(photo) }, onTogglePin: { photo in model.togglePin(photo) }, onToggleArchive: { photo in model.toggleArchive(photo) }, onDelete: { photo in model.delete(photo) })
         }
     }
