@@ -254,6 +254,19 @@ public struct PhotoLibraryView: View {
                     Text(tag).tag(String?.some(tag))
                 }
             }
+            if library.duplicateCandidateGroupCount > 0 {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(library.duplicateCandidateSummaryText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    ForEach(library.duplicateCandidateGroups()) { group in
+                        Text(group.summaryText)
+                            .font(.caption)
+                            .accessibilityLabel(group.accessibilitySummaryText)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             List(library.photos(album: selectedAlbum, tag: selectedTag, includeArchived: showArchived)) { photo in
                 VStack(alignment: .leading, spacing: 4) {
                     VStack(alignment: .leading) {
