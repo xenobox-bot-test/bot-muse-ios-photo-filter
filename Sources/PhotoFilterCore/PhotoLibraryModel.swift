@@ -358,6 +358,7 @@ public struct PhotoLibraryManagerView: View {
                         .accessibilityLabel("삭제 취소 안내 닫기")
                 }
             }
+            PhotoTopPicksView(library: model.library)
             PhotoLibraryView(library: model.library, onRatingChange: { photo, star in model.setRating(photo, rating: star) }, onDuplicate: { photo in model.duplicate(photo) }, onTogglePin: { photo in model.togglePin(photo) }, onToggleArchive: { photo in model.toggleArchive(photo) }, onDelete: { photo in model.delete(photo) })
         }
     }
