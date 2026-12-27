@@ -229,6 +229,7 @@ public struct PhotoLibraryView: View {
     @State private var showArchived = false
     @State private var selectedAlbum: String?
     @State private var selectedTag: String?
+    @State private var searchText = ""
 
     public init(library: PhotoLibrary, onRatingChange: ((PhotoItem, Int) -> Void)? = nil, onDuplicate: ((PhotoItem) -> Void)? = nil, onTogglePin: ((PhotoItem) -> Void)? = nil, onToggleArchive: ((PhotoItem) -> Void)? = nil, onDelete: ((PhotoItem) -> Void)? = nil) {
         self.library = library
@@ -240,7 +241,31 @@ public struct PhotoLibraryView: View {
     }
 
     public var body: some View {
+        let visiblePhotos = library.filteredPhotos(query: searchText, album: selectedAlbum, tag: selectedTag, includeArchived: showArchived)
         VStack {
+            HStack(spacing: 8) {
+                TextField("사진 제목·앨범·태그 검색", text: $searchText)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel("사진 검색")
+                if !searchText.isEmpty {
+                    Button("검색 지우기") { searchText = "" }
+                        .accessibilityHint("검색어를 지우고 전체 사진을 다시 보여요")
+                }
+            }
+            HStack {
+                Text(library.searchResultSummaryText(query: searchText, album: selectedAlbum, tag: selectedTag, includeArchived: showArchived))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if selectedAlbum != nil || selectedTag != nil || !searchText.isEmpty {
+                    Button("필터 초기화") {
+                        searchText = ""
+                        selectedAlbum = nil
+                        selectedTag = nil
+                    }
+                    .font(.caption)
+                }
+            }
             if library.archivedCount > 0 {
                 Toggle("보관된 사진 \(library.archivedCount)개 보기", isOn: $showArchived)
             }
@@ -269,7 +294,14 @@ public struct PhotoLibraryView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            List(library.photos(album: selectedAlbum, tag: selectedTag, includeArchived: showArchived)) { photo in
+            if visiblePhotos.isEmpty {
+                Text(library.searchEmptyMessage(query: searchText, album: selectedAlbum, tag: selectedTag, includeArchived: showArchived))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(library.searchEmptyMessage(query: searchText, album: selectedAlbum, tag: selectedTag, includeArchived: showArchived))
+            }
+            List(visiblePhotos) { photo in
                 VStack(alignment: .leading, spacing: 4) {
                     VStack(alignment: .leading) {
                         HStack(spacing: 6) {
