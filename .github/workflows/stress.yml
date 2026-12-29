@@ -7,34 +7,12 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  intentional-failure:
     runs-on: xenobox-macos-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Build and test
+      - name: Fail on purpose
         run: |
-          swift build
-          swift test
-
-  cache-roundtrip:
-    runs-on: xenobox-macos-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - name: Restore stress cache
-        id: stress-cache
-        uses: actions/cache@v4
-        with:
-          path: .stress-cache
-          key: stress-check-v1
-      - name: Write or verify stress cache
-        run: |
-          mkdir -p .stress-cache
-          if [ -f .stress-cache/marker.txt ]; then
-            cat .stress-cache/marker.txt
-            echo "STRESS_CACHE_RESTORED=true"
-          else
-            date -u +%FT%TZ > .stress-cache/marker.txt
-            echo "STRESS_CACHE_RESTORED=false"
-          fi
+          echo "STRESS_INTENTIONAL_FAILURE=true"
+          exit 1
