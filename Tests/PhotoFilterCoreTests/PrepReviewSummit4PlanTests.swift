@@ -3,7 +3,7 @@ import XCTest
 
 final class PrepReviewSummit4PlanTests: XCTestCase {
     func testSummit4Missing() {
-        var plan = AlbumSummit4Plan(albumTitle: "텐트")
+        var plan = AlbumTentPlan(albumTitle: "텐트")
         XCTAssertThrowsError(try plan.complete(id: UUID()))
     }
     func testRidgeMissing() {
