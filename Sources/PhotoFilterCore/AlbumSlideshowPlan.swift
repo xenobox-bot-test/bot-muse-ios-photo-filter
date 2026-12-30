@@ -113,6 +113,7 @@ public final class AlbumSlideshowPlanModel: ObservableObject {
     public func add(name: String, album: String, secondsPerPhoto: Int, transition: AlbumSlideshowTransition, order: AlbumSlideshowOrder, minimumRating: Int, in library: PhotoLibrary) -> Bool {
         let plan = AlbumSlideshowPlan(name: name, album: album, secondsPerPhoto: secondsPerPhoto, transition: transition, order: order, minimumRating: minimumRating)
         guard plan.isValid else { errorMessage = "이름과 앨범을 입력해 주세요"; return false }
+        guard plans.count < 100 else { errorMessage = "슬라이드쇼 계획은 최대 100개까지 만들 수 있어요"; return false }
         guard !plans.contains(where: { $0.name.localizedCaseInsensitiveCompare(plan.name) == .orderedSame }) else {
             errorMessage = "같은 이름의 슬라이드쇼가 이미 있어요"; return false
         }

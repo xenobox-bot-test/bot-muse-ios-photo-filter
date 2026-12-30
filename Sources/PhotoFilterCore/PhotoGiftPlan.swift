@@ -96,6 +96,7 @@ public final class PhotoGiftPlanModel: ObservableObject {
     public func add(album: String, recipient: String, occasion: String, maximumPhotos: Int, minimumRating: Int, giftDate: Date, in library: PhotoLibrary) -> Bool {
         let plan = PhotoGiftPlan(album: album, recipient: recipient, occasion: occasion, maximumPhotos: maximumPhotos, minimumRating: minimumRating, giftDate: giftDate)
         guard plan.isValid else { errorMessage = "앨범, 받는 사람, 기념일을 입력해 주세요"; return false }
+        guard plans.count < 100 else { errorMessage = "사진 선물 계획은 최대 100개까지 만들 수 있어요"; return false }
         guard !plan.selectedPhotos(in: library).isEmpty else { errorMessage = "이 조건으로 선물할 사진이 없어요"; return false }
         return persist(plans + [plan])
     }

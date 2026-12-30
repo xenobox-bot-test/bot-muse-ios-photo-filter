@@ -110,6 +110,7 @@ public final class PhotoBackupPlanModel: ObservableObject {
     public func add(album: String, destination: PhotoBackupDestination, frequency: PhotoBackupFrequency, includeArchived: Bool) -> Bool {
         let plan = PhotoBackupPlan(album: album, destination: destination, frequency: frequency, includeArchived: includeArchived)
         guard plan.isValid else { errorMessage = "앨범을 입력해 주세요"; return false }
+        guard plans.count < 100 else { errorMessage = "백업 계획은 최대 100개까지 만들 수 있어요"; return false }
         guard !plans.contains(where: { $0.album.localizedCaseInsensitiveCompare(plan.album) == .orderedSame && $0.destination == plan.destination }) else {
             errorMessage = "같은 앨범과 저장 위치의 계획이 이미 있어요"; return false
         }

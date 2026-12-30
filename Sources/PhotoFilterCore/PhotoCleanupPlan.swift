@@ -96,6 +96,7 @@ public final class PhotoCleanupPlanModel: ObservableObject {
     public func add(album: String, maximumRating: Int, targetCount: Int, dueDate: Date, in library: PhotoLibrary) -> Bool {
         let plan = PhotoCleanupPlan(album: album, maximumRating: maximumRating, targetCount: targetCount, dueDate: dueDate)
         guard plan.isValid else { errorMessage = "앨범을 골라 주세요"; return false }
+        guard plans.count < 100 else { errorMessage = "사진 정리 계획은 최대 100개까지 만들 수 있어요"; return false }
         guard !plan.candidatePhotos(in: library).isEmpty else { errorMessage = "이 조건으로 정리할 사진이 없어요"; return false }
         return persist(plans + [plan])
     }

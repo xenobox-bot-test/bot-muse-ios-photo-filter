@@ -82,6 +82,7 @@ public final class AlbumShareChecklistModel: ObservableObject {
     public func add(album: String, minimumRating: Int) -> Bool {
         let checklist = AlbumShareChecklist(album: album, minimumRating: minimumRating)
         guard checklist.isValid else { errorMessage = "앨범을 입력해 주세요"; return false }
+        guard checklists.count < 100 else { errorMessage = "공유 체크리스트는 최대 100개까지 만들 수 있어요"; return false }
         guard !checklists.contains(where: { $0.album.localizedCaseInsensitiveCompare(checklist.album) == .orderedSame }) else {
             errorMessage = "이 앨범의 체크리스트가 이미 있어요"; return false
         }

@@ -73,6 +73,7 @@ public final class AlbumGoalModel: ObservableObject {
     public func add(album: String, targetPhotoCount: Int, minimumAverageRating: Double, dueAt: Date) -> Bool {
         let goal = AlbumGoal(album: album, targetPhotoCount: targetPhotoCount, minimumAverageRating: minimumAverageRating, dueAt: dueAt)
         guard goal.isValid else { errorMessage = "앨범을 입력해 주세요"; return false }
+        guard goals.count < 100 else { errorMessage = "앨범 목표는 최대 100개까지 만들 수 있어요"; return false }
         guard !goals.contains(where: { $0.album.localizedCaseInsensitiveCompare(goal.album) == .orderedSame }) else {
             errorMessage = "이 앨범의 목표가 이미 있어요"; return false
         }

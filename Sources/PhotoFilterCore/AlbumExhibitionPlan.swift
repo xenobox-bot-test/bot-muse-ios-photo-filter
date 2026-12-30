@@ -94,6 +94,7 @@ public final class AlbumExhibitionPlanModel: ObservableObject {
     public func add(album: String, venue: String, maximumPhotos: Int, minimumRating: Int, opensAt: Date, in library: PhotoLibrary) -> Bool {
         let plan = AlbumExhibitionPlan(album: album, venue: venue, maximumPhotos: maximumPhotos, minimumRating: minimumRating, opensAt: opensAt)
         guard plan.isValid else { errorMessage = "앨범과 전시 장소를 입력해 주세요"; return false }
+        guard plans.count < 100 else { errorMessage = "전시 계획은 최대 100개까지 만들 수 있어요"; return false }
         guard !plan.selectedPhotos(in: library).isEmpty else { errorMessage = "이 조건으로 전시할 사진이 없어요"; return false }
         return persist(plans + [plan])
     }

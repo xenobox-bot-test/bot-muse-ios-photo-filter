@@ -97,6 +97,7 @@ public final class AlbumContestEntryModel: ObservableObject {
     public func add(album: String, contestName: String, maximumEntries: Int, minimumRating: Int, deadline: Date, in library: PhotoLibrary) -> Bool {
         let entry = AlbumContestEntry(album: album, contestName: contestName, maximumEntries: maximumEntries, minimumRating: minimumRating, deadline: deadline)
         guard entry.isValid else { errorMessage = "앨범과 공모전 이름을 입력해 주세요"; return false }
+        guard entries.count < 100 else { errorMessage = "공모전 출품 계획은 최대 100개까지 만들 수 있어요"; return false }
         guard !entry.selectedPhotos(in: library).isEmpty else { errorMessage = "이 조건으로 출품할 사진이 없어요"; return false }
         return persist(entries + [entry])
     }

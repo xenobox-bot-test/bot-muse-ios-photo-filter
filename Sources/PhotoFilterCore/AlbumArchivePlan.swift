@@ -86,6 +86,7 @@ public final class AlbumArchivePlanModel: ObservableObject {
     public func add(album: String, maximumRating: Int, includePinned: Bool, reviewAt: Date, in library: PhotoLibrary) -> Bool {
         let plan = AlbumArchivePlan(album: album, maximumRating: maximumRating, includePinned: includePinned, reviewAt: reviewAt)
         guard plan.isValid else { errorMessage = "앨범을 입력해 주세요"; return false }
+        guard plans.count < 100 else { errorMessage = "보관 계획은 최대 100개까지 만들 수 있어요"; return false }
         guard !plan.candidates(in: library).isEmpty else { errorMessage = "이 조건으로 보관할 사진이 없어요"; return false }
         return persist(plans + [plan])
     }
