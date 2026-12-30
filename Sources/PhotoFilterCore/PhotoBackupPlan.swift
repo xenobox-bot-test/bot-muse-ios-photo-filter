@@ -77,10 +77,11 @@ public struct PhotoBackupPlanStore: Sendable {
         try JSONEncoder().encode(Self.normalized(plans)).write(to: fileURL, options: .atomic)
     }
     static func normalized(_ plans: [PhotoBackupPlan]) -> [PhotoBackupPlan] {
-        var seen: Set<String> = []
+        var seenIDs: Set<UUID> = []
+        var seenKeys: Set<String> = []
         let clean = plans.map { PhotoBackupPlan(id: $0.id, album: $0.album, destination: $0.destination, frequency: $0.frequency, includeArchived: $0.includeArchived, lastBackupAt: $0.lastBackupAt, createdAt: $0.createdAt) }
         return Array(clean.filter { plan in
-            plan.isValid && seen.insert("\(plan.album.lowercased())|\(plan.destination.rawValue)").inserted
+            plan.isValid && seenIDs.insert(plan.id).inserted && seenKeys.insert("\(plan.album.lowercased())|\(plan.destination.rawValue)").inserted
         }.prefix(100))
     }
 }

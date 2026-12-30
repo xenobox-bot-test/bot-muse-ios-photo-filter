@@ -59,9 +59,10 @@ public struct PhotoReviewStore: Sendable {
     }
 
     static func normalized(_ items: [PhotoReviewItem]) -> [PhotoReviewItem] {
-        var seen: Set<UUID> = []
+        var seenIDs: Set<UUID> = []
+        var seenPhotoIDs: Set<UUID> = []
         let clean = items.map { PhotoReviewItem(id: $0.id, photoID: $0.photoID, decision: $0.decision, dueAt: $0.dueAt, note: $0.note, updatedAt: $0.updatedAt) }
-        return Array(clean.filter { seen.insert($0.photoID).inserted }.prefix(1000))
+        return Array(clean.filter { seenIDs.insert($0.id).inserted && seenPhotoIDs.insert($0.photoID).inserted }.prefix(1000))
     }
 }
 

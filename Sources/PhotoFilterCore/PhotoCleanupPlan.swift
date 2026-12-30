@@ -113,7 +113,8 @@ public final class PhotoCleanupPlanModel: ObservableObject {
         guard plans[index].status == .inProgress else { errorMessage = "정리 중인 계획만 검토를 기록할 수 있어요"; return false }
         guard count > 0 else { errorMessage = "검토한 장수를 입력해 주세요"; return false }
         var next = plans
-        next[index].reviewedCount = min(next[index].candidatePhotos(in: library).count, next[index].reviewedCount + count)
+        let candidateCount = next[index].candidatePhotos(in: library).count
+        next[index].reviewedCount = min(candidateCount, next[index].reviewedCount + min(count, candidateCount))
         return persist(next)
     }
     @discardableResult

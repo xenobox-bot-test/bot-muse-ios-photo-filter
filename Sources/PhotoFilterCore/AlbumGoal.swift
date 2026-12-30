@@ -50,9 +50,10 @@ public struct AlbumGoalStore: Sendable {
         try JSONEncoder().encode(Self.normalized(goals)).write(to: fileURL, options: .atomic)
     }
     static func normalized(_ goals: [AlbumGoal]) -> [AlbumGoal] {
-        var seen: Set<String> = []
+        var seenIDs: Set<UUID> = []
+        var seenAlbums: Set<String> = []
         let clean = goals.map { AlbumGoal(id: $0.id, album: $0.album, targetPhotoCount: $0.targetPhotoCount, minimumAverageRating: $0.minimumAverageRating, dueAt: $0.dueAt, isCompleted: $0.isCompleted) }
-        return Array(clean.filter { $0.isValid && seen.insert($0.album.lowercased()).inserted }.prefix(100))
+        return Array(clean.filter { $0.isValid && seenIDs.insert($0.id).inserted && seenAlbums.insert($0.album.lowercased()).inserted }.prefix(100))
     }
 }
 
