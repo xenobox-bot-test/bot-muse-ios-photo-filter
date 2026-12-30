@@ -53,7 +53,8 @@ public struct PhotoStoryStore: Sendable {
 
     static func normalized(_ drafts: [PhotoStoryDraft]) -> [PhotoStoryDraft] {
         var seen: Set<UUID> = []
-        return Array(drafts.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
+        let clean = drafts.map { PhotoStoryDraft(id: $0.id, title: $0.title, introduction: $0.introduction, photoIDs: $0.photoIDs, isPublished: $0.isPublished, updatedAt: $0.updatedAt) }
+        return Array(clean.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
     }
 }
 

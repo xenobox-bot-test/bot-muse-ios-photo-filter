@@ -70,7 +70,8 @@ public struct AlbumContestEntryStore: Sendable {
     }
     static func normalized(_ entries: [AlbumContestEntry]) -> [AlbumContestEntry] {
         var seen: Set<UUID> = []
-        return Array(entries.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
+        let clean = entries.map { AlbumContestEntry(id: $0.id, album: $0.album, contestName: $0.contestName, maximumEntries: $0.maximumEntries, minimumRating: $0.minimumRating, deadline: $0.deadline, status: $0.status, submittedAt: $0.submittedAt) }
+        return Array(clean.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
     }
 }
 

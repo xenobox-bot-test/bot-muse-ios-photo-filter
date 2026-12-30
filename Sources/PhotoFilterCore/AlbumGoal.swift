@@ -51,7 +51,8 @@ public struct AlbumGoalStore: Sendable {
     }
     static func normalized(_ goals: [AlbumGoal]) -> [AlbumGoal] {
         var seen: Set<String> = []
-        return Array(goals.filter { $0.isValid && seen.insert($0.album.lowercased()).inserted }.prefix(100))
+        let clean = goals.map { AlbumGoal(id: $0.id, album: $0.album, targetPhotoCount: $0.targetPhotoCount, minimumAverageRating: $0.minimumAverageRating, dueAt: $0.dueAt, isCompleted: $0.isCompleted) }
+        return Array(clean.filter { $0.isValid && seen.insert($0.album.lowercased()).inserted }.prefix(100))
     }
 }
 

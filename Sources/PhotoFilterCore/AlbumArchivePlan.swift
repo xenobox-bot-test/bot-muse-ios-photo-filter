@@ -59,7 +59,8 @@ public struct AlbumArchivePlanStore: Sendable {
     }
     static func normalized(_ plans: [AlbumArchivePlan]) -> [AlbumArchivePlan] {
         var seen: Set<UUID> = []
-        return Array(plans.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
+        let clean = plans.map { AlbumArchivePlan(id: $0.id, album: $0.album, maximumRating: $0.maximumRating, includePinned: $0.includePinned, reviewAt: $0.reviewAt, status: $0.status, activatedAt: $0.activatedAt) }
+        return Array(clean.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
     }
 }
 

@@ -60,7 +60,8 @@ public struct AlbumShareChecklistStore: Sendable {
     }
     static func normalized(_ checklists: [AlbumShareChecklist]) -> [AlbumShareChecklist] {
         var seen: Set<String> = []
-        return Array(checklists.filter { $0.isValid && seen.insert($0.album.lowercased()).inserted }.prefix(100))
+        let clean = checklists.map { AlbumShareChecklist(id: $0.id, album: $0.album, minimumRating: $0.minimumRating, completedChecks: $0.completedChecks, updatedAt: $0.updatedAt) }
+        return Array(clean.filter { $0.isValid && seen.insert($0.album.lowercased()).inserted }.prefix(100))
     }
 }
 
