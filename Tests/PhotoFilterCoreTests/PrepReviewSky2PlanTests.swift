@@ -6,7 +6,7 @@ final class PrepReviewSky2PlanTests: XCTestCase {
         var plan = AlbumStarPlan(albumTitle: "별")
         try plan.addSuggested()
         let data = try plan.encoded()
-        XCTAssertEqual(try AlbumStarPlan.decoded(from: data), plan)
+        XCTAssertEqual(try AlbumStarPlan.decoded(data), plan)
     }
     func testMoonPlanDuplicateSuggestedIdempotent() throws {
         var plan = AlbumMoonPlan(albumTitle: "달")
