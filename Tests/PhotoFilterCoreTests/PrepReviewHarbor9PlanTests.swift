@@ -3,7 +3,8 @@ import XCTest
 
 final class PrepReviewHarbor9PlanTests: XCTestCase {
     func testHarborEmptyTitle() {
-        XCTAssertThrowsError(try AlbumHarborPlan(albumTitle: " ").add("사진"))
+        var plan = AlbumHarborPlan(albumTitle: " ")
+        XCTAssertThrowsError(try plan.add("사진"))
     }
     func testPierMissing() {
         var plan = AlbumPierPlan(albumTitle: "부두")
