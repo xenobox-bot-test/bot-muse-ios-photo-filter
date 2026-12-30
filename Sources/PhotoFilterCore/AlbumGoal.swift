@@ -23,12 +23,13 @@ public struct AlbumGoal: Codable, Equatable, Identifiable, Sendable {
     public func progress(in library: PhotoLibrary) -> (count: Int, averageRating: Double, fraction: Double) {
         let photos = library.photos(album: album, tag: nil, includeArchived: false)
         let average = photos.isEmpty ? 0 : Double(photos.map(\.rating).reduce(0, +)) / Double(photos.count)
-        return (photos.count, average, min(1, Double(photos.count) / Double(targetPhotoCount)))
+        let target = min(1000, max(1, targetPhotoCount))
+        return (photos.count, average, min(1, max(0, Double(photos.count) / Double(target))))
     }
 
     public func isReadyToComplete(in library: PhotoLibrary) -> Bool {
         let value = progress(in: library)
-        return value.count >= targetPhotoCount && value.averageRating >= minimumAverageRating
+        return value.count >= min(1000, max(1, targetPhotoCount)) && value.averageRating >= minimumAverageRating
     }
 
     public func summaryText(in library: PhotoLibrary) -> String {
@@ -83,6 +84,7 @@ public final class AlbumGoalModel: ObservableObject {
     @discardableResult
     public func complete(_ id: UUID, in library: PhotoLibrary) -> Bool {
         guard let index = goals.firstIndex(where: { $0.id == id }) else { errorMessage = "앨범 목표를 찾을 수 없어요"; return false }
+        guard !goals[index].isCompleted else { errorMessage = "이미 완료한 앨범 목표예요"; return false }
         guard goals[index].isReadyToComplete(in: library) else { errorMessage = "아직 목표 장수와 평균 별점에 닿지 않았어요"; return false }
         var next = goals
         next[index].isCompleted = true
