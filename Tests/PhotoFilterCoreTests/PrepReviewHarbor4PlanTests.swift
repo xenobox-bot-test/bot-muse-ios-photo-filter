@@ -1,0 +1,23 @@
+import XCTest
+@testable import PhotoFilterCore
+
+final class PrepReviewHarbor4PlanTests: XCTestCase {
+    func testCapeProgress() throws {
+        var plan = AlbumCapePlan(albumTitle: "곶")
+        try plan.addSuggested()
+        try plan.complete(id: plan.items[0].id)
+        XCTAssertEqual(plan.progressText, "1/3")
+    }
+    func testSoundRemaining() throws {
+        var plan = AlbumSoundPlan(albumTitle: "해협만")
+        try plan.addSuggested()
+        try plan.complete(id: plan.items[1].id)
+        XCTAssertEqual(plan.remainingTitles.count, 2)
+    }
+    func testAtollAlreadyDone() throws {
+        var plan = AlbumAtollPlan(albumTitle: "환초")
+        try plan.addSuggested()
+        try plan.complete(id: plan.items[2].id)
+        XCTAssertThrowsError(try plan.complete(id: plan.items[2].id))
+    }
+}
