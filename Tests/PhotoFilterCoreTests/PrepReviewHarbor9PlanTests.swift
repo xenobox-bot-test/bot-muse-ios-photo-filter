@@ -8,7 +8,7 @@ final class PrepReviewHarbor9PlanTests: XCTestCase {
     }
     func testPierMissing() {
         var plan = AlbumPierPlan(albumTitle: "부두")
-        XCTAssertThrowsError(try plan.complete("없음"))
+        XCTAssertThrowsError(try plan.complete(id: UUID()))
     }
     func testBayDuplicate() throws {
         var plan = AlbumBayPlan(albumTitle: "만")
