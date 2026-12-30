@@ -59,7 +59,8 @@ public struct AlbumArchivePlanStore: Sendable {
     }
     static func normalized(_ plans: [AlbumArchivePlan]) -> [AlbumArchivePlan] {
         var seen: Set<UUID> = []
-        return Array(plans.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
+        let clean = plans.map { AlbumArchivePlan(id: $0.id, album: $0.album, maximumRating: $0.maximumRating, includePinned: $0.includePinned, reviewAt: $0.reviewAt, status: $0.status, activatedAt: $0.activatedAt) }
+        return Array(clean.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
     }
 }
 
@@ -85,6 +86,7 @@ public final class AlbumArchivePlanModel: ObservableObject {
     public func add(album: String, maximumRating: Int, includePinned: Bool, reviewAt: Date, in library: PhotoLibrary) -> Bool {
         let plan = AlbumArchivePlan(album: album, maximumRating: maximumRating, includePinned: includePinned, reviewAt: reviewAt)
         guard plan.isValid else { errorMessage = "앨범을 입력해 주세요"; return false }
+        guard plans.count < 100 else { errorMessage = "보관 계획은 최대 100개까지 만들 수 있어요"; return false }
         guard !plan.candidates(in: library).isEmpty else { errorMessage = "이 조건으로 보관할 사진이 없어요"; return false }
         return persist(plans + [plan])
     }

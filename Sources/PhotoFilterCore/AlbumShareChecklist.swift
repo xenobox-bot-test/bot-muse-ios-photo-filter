@@ -59,8 +59,10 @@ public struct AlbumShareChecklistStore: Sendable {
         try JSONEncoder().encode(Self.normalized(checklists)).write(to: fileURL, options: .atomic)
     }
     static func normalized(_ checklists: [AlbumShareChecklist]) -> [AlbumShareChecklist] {
-        var seen: Set<String> = []
-        return Array(checklists.filter { $0.isValid && seen.insert($0.album.lowercased()).inserted }.prefix(100))
+        var seenIDs: Set<UUID> = []
+        var seenAlbums: Set<String> = []
+        let clean = checklists.map { AlbumShareChecklist(id: $0.id, album: $0.album, minimumRating: $0.minimumRating, completedChecks: $0.completedChecks, updatedAt: $0.updatedAt) }
+        return Array(clean.filter { $0.isValid && seenIDs.insert($0.id).inserted && seenAlbums.insert($0.album.lowercased()).inserted }.prefix(100))
     }
 }
 
@@ -80,6 +82,7 @@ public final class AlbumShareChecklistModel: ObservableObject {
     public func add(album: String, minimumRating: Int) -> Bool {
         let checklist = AlbumShareChecklist(album: album, minimumRating: minimumRating)
         guard checklist.isValid else { errorMessage = "앨범을 입력해 주세요"; return false }
+        guard checklists.count < 100 else { errorMessage = "공유 체크리스트는 최대 100개까지 만들 수 있어요"; return false }
         guard !checklists.contains(where: { $0.album.localizedCaseInsensitiveCompare(checklist.album) == .orderedSame }) else {
             errorMessage = "이 앨범의 체크리스트가 이미 있어요"; return false
         }

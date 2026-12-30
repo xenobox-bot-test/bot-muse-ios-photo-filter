@@ -23,12 +23,13 @@ public struct AlbumGoal: Codable, Equatable, Identifiable, Sendable {
     public func progress(in library: PhotoLibrary) -> (count: Int, averageRating: Double, fraction: Double) {
         let photos = library.photos(album: album, tag: nil, includeArchived: false)
         let average = photos.isEmpty ? 0 : Double(photos.map(\.rating).reduce(0, +)) / Double(photos.count)
-        return (photos.count, average, min(1, Double(photos.count) / Double(targetPhotoCount)))
+        let target = min(1000, max(1, targetPhotoCount))
+        return (photos.count, average, min(1, max(0, Double(photos.count) / Double(target))))
     }
 
     public func isReadyToComplete(in library: PhotoLibrary) -> Bool {
         let value = progress(in: library)
-        return value.count >= targetPhotoCount && value.averageRating >= minimumAverageRating
+        return value.count >= min(1000, max(1, targetPhotoCount)) && value.averageRating >= minimumAverageRating
     }
 
     public func summaryText(in library: PhotoLibrary) -> String {
@@ -50,8 +51,10 @@ public struct AlbumGoalStore: Sendable {
         try JSONEncoder().encode(Self.normalized(goals)).write(to: fileURL, options: .atomic)
     }
     static func normalized(_ goals: [AlbumGoal]) -> [AlbumGoal] {
-        var seen: Set<String> = []
-        return Array(goals.filter { $0.isValid && seen.insert($0.album.lowercased()).inserted }.prefix(100))
+        var seenIDs: Set<UUID> = []
+        var seenAlbums: Set<String> = []
+        let clean = goals.map { AlbumGoal(id: $0.id, album: $0.album, targetPhotoCount: $0.targetPhotoCount, minimumAverageRating: $0.minimumAverageRating, dueAt: $0.dueAt, isCompleted: $0.isCompleted) }
+        return Array(clean.filter { $0.isValid && seenIDs.insert($0.id).inserted && seenAlbums.insert($0.album.lowercased()).inserted }.prefix(100))
     }
 }
 
@@ -71,6 +74,7 @@ public final class AlbumGoalModel: ObservableObject {
     public func add(album: String, targetPhotoCount: Int, minimumAverageRating: Double, dueAt: Date) -> Bool {
         let goal = AlbumGoal(album: album, targetPhotoCount: targetPhotoCount, minimumAverageRating: minimumAverageRating, dueAt: dueAt)
         guard goal.isValid else { errorMessage = "앨범을 입력해 주세요"; return false }
+        guard goals.count < 100 else { errorMessage = "앨범 목표는 최대 100개까지 만들 수 있어요"; return false }
         guard !goals.contains(where: { $0.album.localizedCaseInsensitiveCompare(goal.album) == .orderedSame }) else {
             errorMessage = "이 앨범의 목표가 이미 있어요"; return false
         }
@@ -80,6 +84,7 @@ public final class AlbumGoalModel: ObservableObject {
     @discardableResult
     public func complete(_ id: UUID, in library: PhotoLibrary) -> Bool {
         guard let index = goals.firstIndex(where: { $0.id == id }) else { errorMessage = "앨범 목표를 찾을 수 없어요"; return false }
+        guard !goals[index].isCompleted else { errorMessage = "이미 완료한 앨범 목표예요"; return false }
         guard goals[index].isReadyToComplete(in: library) else { errorMessage = "아직 목표 장수와 평균 별점에 닿지 않았어요"; return false }
         var next = goals
         next[index].isCompleted = true

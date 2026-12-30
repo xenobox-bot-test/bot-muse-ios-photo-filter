@@ -53,7 +53,8 @@ public struct PhotoStoryStore: Sendable {
 
     static func normalized(_ drafts: [PhotoStoryDraft]) -> [PhotoStoryDraft] {
         var seen: Set<UUID> = []
-        return Array(drafts.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
+        let clean = drafts.map { PhotoStoryDraft(id: $0.id, title: $0.title, introduction: $0.introduction, photoIDs: $0.photoIDs, isPublished: $0.isPublished && !$0.photoIDs.isEmpty, updatedAt: $0.updatedAt) }
+        return Array(clean.filter { $0.isValid && seen.insert($0.id).inserted }.prefix(100))
     }
 }
 
@@ -96,6 +97,10 @@ public final class PhotoStoryModel: ObservableObject {
             errorMessage = "사진 이야기를 찾을 수 없어요"
             return false
         }
+        guard !drafts[index].isPublished else {
+            errorMessage = "공개한 이야기는 먼저 비공개로 바꿔 주세요"
+            return false
+        }
         guard !drafts[index].photoIDs.contains(photoID) else {
             errorMessage = "이미 이야기에 들어 있는 사진이에요"
             return false
@@ -114,6 +119,10 @@ public final class PhotoStoryModel: ObservableObject {
     public func movePhoto(in draftID: UUID, from source: Int, to destination: Int) -> Bool {
         guard let index = drafts.firstIndex(where: { $0.id == draftID }) else {
             errorMessage = "사진 이야기를 찾을 수 없어요"
+            return false
+        }
+        guard !drafts[index].isPublished else {
+            errorMessage = "공개한 이야기는 먼저 비공개로 바꿔 주세요"
             return false
         }
         guard drafts[index].photoIDs.indices.contains(source), drafts[index].photoIDs.indices.contains(destination), source != destination else {
