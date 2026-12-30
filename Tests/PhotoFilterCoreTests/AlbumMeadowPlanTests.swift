@@ -3,7 +3,7 @@ import XCTest
 
 final class AlbumMeadowPlanTests: XCTestCase {
     func testFlow() throws {
-        var plan = AlbumMeadowPlan(albumTitle: "숲야영")
+        var plan = AlbumMeadowPlan(albumTitle: "초원")
         try plan.addSuggested()
         try plan.complete(id: plan.items[0].id)
         XCTAssertEqual(plan.progressText, "1/3")
