@@ -19,7 +19,7 @@ public struct AlbumMeadowPlanItem: Codable, Equatable, Identifiable {
 }
 
 public struct AlbumMeadowPlan: Codable, Equatable {
-    public static let suggestedTitles = ["꽃", "풀", "바람"]
+    public static let suggestedTitles = ["배", "등대", "노을"]
     public var albumTitle: String
     public private(set) var items: [AlbumMeadowPlanItem]
     public init(albumTitle: String, items: [AlbumMeadowPlanItem] = []) {
@@ -66,7 +66,7 @@ public struct AlbumMeadowPlanView: View {
     public init(plan: AlbumMeadowPlan) { _plan = State(initialValue: plan) }
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(plan.albumTitle.isEmpty ? "초원" : plan.albumTitle).font(.headline)
+            Text(plan.albumTitle.isEmpty ? "숲야영" : plan.albumTitle).font(.headline)
             Text(plan.progressText).foregroundStyle(.secondary)
             HStack {
                 TextField("새 항목", text: $draft)
