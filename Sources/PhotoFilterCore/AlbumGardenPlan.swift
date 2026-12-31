@@ -19,7 +19,7 @@ public struct AlbumGardenPlanItem: Codable, Equatable, Identifiable {
 }
 
 public struct AlbumGardenPlan: Codable, Equatable {
-    public static let suggestedTitles = ["배", "등대", "노을"]
+    public static let suggestedTitles = ["꽃밭", "돌길", "나무 그늘"]
     public var albumTitle: String
     public private(set) var items: [AlbumGardenPlanItem]
     public init(albumTitle: String, items: [AlbumGardenPlanItem] = []) {
@@ -66,7 +66,7 @@ public struct AlbumGardenPlanView: View {
     public init(plan: AlbumGardenPlan) { _plan = State(initialValue: plan) }
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(plan.albumTitle.isEmpty ? "숲야영" : plan.albumTitle).font(.headline)
+            Text(plan.albumTitle.isEmpty ? "정원" : plan.albumTitle).font(.headline)
             Text(plan.progressText).foregroundStyle(.secondary)
             HStack {
                 TextField("새 항목", text: $draft)
@@ -85,6 +85,9 @@ public struct AlbumGardenPlanView: View {
                     Button(item.isDone ? "완료" : "완료하기") {
                         do { try plan.complete(id: item.id); errorMessage = nil } catch { errorMessage = "완료로 표시할 수 없어요" }
                     }.disabled(item.isDone)
+                    Button("삭제") {
+                        do { try plan.remove(id: item.id); errorMessage = nil } catch { errorMessage = "항목을 삭제할 수 없어요" }
+                    }
                 }
             }
         }.padding()
